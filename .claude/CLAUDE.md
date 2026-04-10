@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+**Beacon** is a market opportunity analysis tool for Dioun Health, a healthcare company expanding adult daycare operations in Massachusetts. The tool identifies underserved areas for new facility placement by overlaying licensed facility locations against 65+ population density, demographic data, and real estate costs.
+
+The client recently acquired Golden Way in Waltham (30 beds, capacity for 60). The framework is designed to be reusable for other care verticals (hospice, group adult daycare) by swapping facility registry data.
+
+## Key Domain Constants
+
+- **MassHealth reimbursement rate:** $156/day (fixed, location-independent)
+- **Operating days:** ~250/year (Mon–Fri minus holidays)
+- **MA space requirement:** 50 sq ft per participant (105 CMR 158.045)
+- **MA staffing ratio:** 1:6 basic care, 1:4 complex care (105 CMR 158.032)
+
+## Planned Architecture
+
+**Status:** Pre-code — planning documents exist in `.claude/plan/`.
+
+### Data Pipeline (Python)
+- Census ACS data via `censusdis` library (65+ population, language, ethnicity by tract)
+- MA DPH licensed facility list (Excel download, geocoded to lat/lng)
+- NPI Registry API as supplement for facility data
+- Zillow ZHVI + Census median rent as real estate cost proxies
+- LoopNet/Crexi scraping for commercial listings in top opportunity zones
+- All data output as static GeoJSON files (no database in wave 1)
+
+### Frontend (Web)
+- Interactive map dashboard using Leaflet or Mapbox
+- Layers: facility pins, 65+ population choropleth, demographic overlays, gap zones, commercial listings
+- Site feasibility calculator with adjustable parameters (bed count, care mix, occupancy, lease rate)
+- Opportunity comparison table ranking top expansion locations
+
+### Gap Analysis Engine
+- Per census tract: distance to nearest licensed adult daycare
+- Configurable radius thresholds (5/10/15 mi)
+- Scoring: 65+ density, competitor distance, demographic alignment, area cost
+- Accepts a "facility type" parameter for reuse across care verticals
+
+## Implementation Waves
+
+- **Wave 1:** Data ingestion, facility map, population heatmap, demographic layers, gap analysis, top 5 opportunities (see `.claude/plan/wave-1-*.md`)
+- **Wave 2:** Commercial RE data, site feasibility calculator, financial projections, scenario modeler (see `.claude/plan/wave-2-*.md`)
+
+## Data Sources & API Keys
+
+- **Census API key** required (free, instant signup at https://api.census.gov/data/key_signup.html)
+- MA DPH facility list: https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities
+- NPI Registry API: https://npiregistry.cms.hhs.gov/api-page (free, no key)
+- Zillow ZHVI: https://www.zillow.com/research/data/ (free CSV download)
+- RentCast API: https://www.rentcast.io/api (free tier: 50 calls/month)

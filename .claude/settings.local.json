@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(git -C \"/Users/kb/Development/_CLIENTS/Dioun Health/beacon\" log --all --oneline)"
+    ]
+  }
+}
