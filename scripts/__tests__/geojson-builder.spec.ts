@@ -64,7 +64,7 @@ describe('buildTractGeoJson', () => {
 
     const feature = result.features[0];
     expect(feature.properties.geoid).toBe('25001010100');
-    expect(feature.properties.age.pop65plus).toBe(500);
+    expect(feature.properties.age_pop65plus).toBe(500);
     expect(feature.properties.totalPop).toBe(2500);
     expect(feature.geometry.type).toBe('Polygon');
   });
@@ -74,7 +74,6 @@ describe('buildTractGeoJson', () => {
     const geos = [makeGeometry('25001010100', 2_589_988)];
 
     const result = buildTractGeoJson(census, geos);
-    // 2,589,988 sq meters ≈ 1.0 sq miles
     expect(result.features[0].properties.areaLandSqMi).toBeCloseTo(1.0, 1);
   });
 
@@ -104,17 +103,19 @@ describe('buildTractGeoJson', () => {
     expect(result.features).toHaveLength(0);
   });
 
-  it('preserves all demographic properties', () => {
+  it('preserves all flattened demographic properties', () => {
     const census = [makeTract('25001010100', 500)];
     const geos = [makeGeometry('25001010100', 2_589_988)];
 
     const result = buildTractGeoJson(census, geos);
     const props = result.features[0].properties;
 
-    expect(props.income.median).toBe(60000);
-    expect(props.race.whiteNonHispanic).toBe(1500);
-    expect(props.language.spanish).toBe(150);
-    expect(props.age.pop85plus).toBe(25);
+    expect(props.income_median).toBe(60000);
+    expect(props.race_whiteNonHispanic).toBe(1500);
+    expect(props.language_spanish).toBe(150);
+    expect(props.age_pop85plus).toBe(25);
+    expect(props.language_total).toBe(2000);
+    expect(props.race_total).toBe(2500);
   });
 
   it('handles zero area without division errors', () => {

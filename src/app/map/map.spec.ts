@@ -10,7 +10,7 @@ describe('MapComponent', () => {
     initialize: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
   };
-  let mockPopulationLayer: { addToMap: ReturnType<typeof vi.fn> };
+  let mockPopulationLayer: { addToMap: ReturnType<typeof vi.fn>; updateChoropleth: ReturnType<typeof vi.fn> };
   let mapOnHandler: Record<string, Function>;
 
   beforeEach(async () => {
@@ -28,6 +28,7 @@ describe('MapComponent', () => {
 
     mockPopulationLayer = {
       addToMap: vi.fn().mockResolvedValue(undefined),
+      updateChoropleth: vi.fn(),
     };
 
     await TestBed.configureTestingModule({

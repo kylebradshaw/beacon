@@ -15,6 +15,7 @@ describe('App', () => {
     };
     const mockPopulationLayer = {
       addToMap: vi.fn().mockResolvedValue(undefined),
+      updateChoropleth: vi.fn(),
     };
 
     await TestBed.configureTestingModule({

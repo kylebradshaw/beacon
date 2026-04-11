@@ -26,14 +26,26 @@ function buildFillColor(property: string): mapboxgl.Expression {
   return ['interpolate', ['linear'], ['get', property], ...stops] as mapboxgl.Expression;
 }
 
+function buildIncomeOpacity(min: number, max: number): mapboxgl.Expression {
+  return [
+    'case',
+    ['all', ['>=', ['get', 'income_median'], min], ['<=', ['get', 'income_median'], max]],
+    0.7,
+    0.05,
+  ] as mapboxgl.Expression;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PopulationLayerService {
   private loaded = false;
+  private map: MapboxMap | null = null;
 
   constructor(private http: HttpClient) {}
 
   async addToMap(map: MapboxMap): Promise<void> {
     if (this.loaded) return;
+
+    this.map = map;
 
     const geojson = await firstValueFrom(
       this.http.get<FeatureCollection>('/assets/data/ma-tracts.geojson'),
@@ -46,7 +58,7 @@ export class PopulationLayerService {
       type: 'fill',
       source: SOURCE_ID,
       paint: {
-        'fill-color': buildFillColor('pop65plus') as unknown as string,
+        'fill-color': buildFillColor('age_pop65plus') as unknown as string,
         'fill-opacity': 0.7,
       },
     });
@@ -65,9 +77,25 @@ export class PopulationLayerService {
     this.loaded = true;
   }
 
+  updateChoropleth(property: string, incomeRange: [number, number] | null): void {
+    if (!this.map || !this.loaded) return;
+
+    this.map.setPaintProperty(FILL_LAYER_ID, 'fill-color', buildFillColor(property));
+
+    if (incomeRange) {
+      this.map.setPaintProperty(
+        FILL_LAYER_ID,
+        'fill-opacity',
+        buildIncomeOpacity(incomeRange[0], incomeRange[1]),
+      );
+    } else {
+      this.map.setPaintProperty(FILL_LAYER_ID, 'fill-opacity', 0.7);
+    }
+  }
+
   isLoaded(): boolean {
     return this.loaded;
   }
 }
 
-export { SOURCE_ID, FILL_LAYER_ID, LINE_LAYER_ID, COLOR_RAMP, buildFillColor };
+export { SOURCE_ID, FILL_LAYER_ID, LINE_LAYER_ID, COLOR_RAMP, buildFillColor, buildIncomeOpacity };

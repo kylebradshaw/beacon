@@ -1,4 +1,13 @@
 import { Component } from '@angular/core';
+import { FilterService } from '../filters/filter.service';
+import {
+  type AgeBracket,
+  type LanguageKey,
+  type IncomeBracket,
+  AGE_OPTIONS,
+  LANGUAGE_OPTIONS,
+  INCOME_OPTIONS,
+} from '../filters/filter.types';
 
 @Component({
   selector: 'app-toolbar',
@@ -6,4 +15,25 @@ import { Component } from '@angular/core';
   templateUrl: './toolbar.html',
   styleUrl: './toolbar.scss',
 })
-export class ToolbarComponent {}
+export class ToolbarComponent {
+  readonly ageOptions = AGE_OPTIONS;
+  readonly languageOptions = LANGUAGE_OPTIONS;
+  readonly incomeOptions = INCOME_OPTIONS;
+
+  constructor(readonly filters: FilterService) {}
+
+  onAgeChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value as AgeBracket;
+    this.filters.ageBracket.set(value);
+  }
+
+  onLanguageChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.filters.language.set(value === '' ? null : (value as LanguageKey));
+  }
+
+  onIncomeChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.filters.incomeBracket.set(value === '' ? null : (value as IncomeBracket));
+  }
+}

@@ -1,3 +1,34 @@
 <header class="toolbar">
   <span class="wordmark">Beacon</span>
+
+  <div class="filters">
+    <label class="filter-group">
+      <span class="filter-label">Age</span>
+      <select (change)="onAgeChange($event)">
+        @for (opt of ageOptions; track opt.value) {
+          <option [value]="opt.value" [selected]="opt.value === filters.ageBracket()">{{ opt.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="filter-group">
+      <span class="filter-label">Language</span>
+      <select (change)="onLanguageChange($event)">
+        <option value="" [selected]="filters.language() === null">All</option>
+        @for (opt of languageOptions; track opt.value) {
+          <option [value]="opt.value" [selected]="opt.value === filters.language()">{{ opt.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="filter-group">
+      <span class="filter-label">Income</span>
+      <select (change)="onIncomeChange($event)">
+        <option value="" [selected]="filters.incomeBracket() === null">All</option>
+        @for (opt of incomeOptions; track opt.value) {
+          <option [value]="opt.value" [selected]="opt.value === filters.incomeBracket()">{{ opt.label }}</option>
+        }
+      </select>
+    </label>
+  </div>
 </header>
