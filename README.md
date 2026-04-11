@@ -1,5 +1,65 @@
 # Beacon
 
+Market opportunity analysis tool for Dioun Health — identifies underserved areas for adult daycare facility placement in Massachusetts.
+
+## Auth gate
+
+The dashboard is protected by a daily-rotating code derived from a shared `AUTH_SEED`. Codes rotate at midnight Eastern Time.
+
+### Getting today's code
+
+```bash
+pnpm today-code            # prints today's code
+pnpm today-code --copy     # copies to clipboard (macOS)
+pnpm today-code --date 2026-04-15  # preview a future date's code
+```
+
+Share the code with stakeholders via any secure channel (email, text, Signal). The code expires at midnight ET.
+
+### Rotating AUTH_SEED
+
+If the seed is compromised or at a project phase boundary:
+
+1. Generate a new seed: `openssl rand -hex 32`
+2. Update `.env` locally (for `pnpm today-code`)
+3. Update Azure SWA Configuration:
+   ```bash
+   az staticwebapp appsettings set \
+     --name beacon-swa \
+     --resource-group beacon-rg \
+     --setting-names "AUTH_SEED=<new-seed>"
+   ```
+4. Redeploy: `git tag v<next> && git push origin v<next>`
+
+All previously issued codes and tokens become invalid immediately.
+
+## Deployment
+
+Beacon is hosted on Azure Static Web Apps at `https://beacon.sdir.cc`.
+
+### Fresh setup (one-time)
+
+1. `az login` — authenticate to the correct Azure subscription
+2. Run `./scripts/deploy/provision-azure.sh` — creates the SWA resource, sets `AUTH_SEED`, and prints the default hostname
+3. Add a CNAME record in Namecheap for `sdir.cc`:
+   - **Type:** CNAME
+   - **Host:** beacon
+   - **Value:** `<random>.azurestaticapps.net` (shown by the provisioning script)
+4. Re-run `./scripts/deploy/provision-azure.sh` to attach the custom domain and provision TLS
+5. Add `AZURE_STATIC_WEB_APPS_API_TOKEN` as a GitHub Actions secret (get it from Azure Portal → SWA resource → Manage deployment token)
+6. Approve the Azure-to-GitHub OAuth connection if prompted in browser
+
+### Deploying
+
+Deploys are triggered by git tags only — ordinary pushes to master do not deploy.
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Manual deploys are also available via `workflow_dispatch` in the GitHub Actions UI.
+
 ## Data ingestion
 
 The ingestion pipeline (`scripts/ingest.ts`, runnable via `pnpm ingest`) fetches Census ACS tract data + TIGER/Line geometry, parses the MA DPH facility Excel, queries the NPI Registry, geocodes every facility, and writes two static GeoJSON files consumed by the Angular app:
