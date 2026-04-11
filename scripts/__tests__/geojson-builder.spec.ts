@@ -17,6 +17,8 @@ function makeTract(geoid: string, pop65plus: number): CensusTractData {
       pop85plus: Math.floor(pop65plus * 0.05),
     },
     income: { median: 60000 },
+    poverty: { total: pop65plus * 5, totalInPoverty: 50, pop65plusInPoverty: 20 },
+    housing: { medianGrossRent: 1500, medianHomeValue: 450000 },
     race: {
       total: pop65plus * 5,
       whiteNonHispanic: pop65plus * 3,

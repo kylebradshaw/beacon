@@ -20,12 +20,13 @@ const COLOR_RAMP: [number, string][] = [
   [4000, '#a63603'],
 ];
 
-function buildFillColor(property: string): mapboxgl.Expression {
+function buildFillColor(valueExpr: string | unknown[]): mapboxgl.Expression {
   const stops: (number | string)[] = [];
   for (const [value, color] of COLOR_RAMP) {
     stops.push(value, color);
   }
-  return ['interpolate', ['linear'], ['get', property], ...stops] as mapboxgl.Expression;
+  const input = typeof valueExpr === 'string' ? ['get', valueExpr] : valueExpr;
+  return ['interpolate', ['linear'], input, ...stops] as unknown as mapboxgl.Expression;
 }
 
 function buildIncomeOpacity(min: number, max: number): mapboxgl.Expression {
@@ -129,10 +130,10 @@ export class PopulationLayerService {
     });
   }
 
-  updateChoropleth(property: string, incomeRange: [number, number] | null): void {
+  updateChoropleth(valueExpr: string | unknown[], incomeRange: [number, number] | null): void {
     if (!this.map || !this.loaded) return;
 
-    this.map.setPaintProperty(FILL_LAYER_ID, 'fill-color', buildFillColor(property));
+    this.map.setPaintProperty(FILL_LAYER_ID, 'fill-color', buildFillColor(valueExpr));
 
     if (incomeRange) {
       this.map.setPaintProperty(

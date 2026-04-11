@@ -1,7 +1,7 @@
 import type { TractGeometry } from './types';
 
 const TIGERWEB_BASE =
-  'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2022/MapServer/8/query';
+  'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2022/MapServer/6/query';
 
 const PAGE_SIZE = 1000;
 

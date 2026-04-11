@@ -14,6 +14,11 @@ export interface TractProperties {
   age_pop80plus: number;
   age_pop85plus: number;
   income_median: number;
+  poverty_total: number;
+  poverty_totalInPoverty: number;
+  poverty_pop65plusInPoverty: number;
+  housing_medianGrossRent: number;
+  housing_medianHomeValue: number;
   race_total: number;
   race_whiteNonHispanic: number;
   race_blackNonHispanic: number;

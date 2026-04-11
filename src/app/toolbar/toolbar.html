@@ -21,6 +21,22 @@
       </select>
     </label>
 
+    <div class="filter-group race-group">
+      <span class="filter-label">Race / Ethnicity</span>
+      <div class="race-checkboxes">
+        @for (opt of raceOptions; track opt.value) {
+          <label class="race-option">
+            <input
+              type="checkbox"
+              [checked]="isRaceSelected(opt.value)"
+              (change)="onRaceToggle(opt.value)"
+            />
+            <span>{{ opt.label }}</span>
+          </label>
+        }
+      </div>
+    </div>
+
     <label class="filter-group">
       <span class="filter-label">Income</span>
       <select (change)="onIncomeChange($event)">

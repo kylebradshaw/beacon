@@ -49,12 +49,30 @@ const LANGUAGE_VARS = {
   C16001_033E: 'arabic',
 } as const;
 
+// Poverty (B17001): totals and elderly sub-buckets
+const POVERTY_VARS = [
+  'B17001_001E', // Total
+  'B17001_002E', // Total in poverty
+  'B17001_015E', // Male 65-74 in poverty
+  'B17001_016E', // Male 75+ in poverty
+  'B17001_029E', // Female 65-74 in poverty
+  'B17001_030E', // Female 75+ in poverty
+];
+
+// Housing cost proxies
+const HOUSING_VARS = [
+  'B25064_001E', // Median gross rent
+  'B25077_001E', // Median value (owner-occupied)
+];
+
 const ALL_VARS = [
   'NAME',
   'B01001_001E',
   ...Object.keys(AGE_VARS_MALE),
   ...Object.keys(AGE_VARS_FEMALE),
   'B19013_001E',
+  ...POVERTY_VARS,
+  ...HOUSING_VARS,
   ...Object.keys(RACE_VARS),
   ...Object.keys(LANGUAGE_VARS),
 ];
@@ -106,6 +124,19 @@ function parseRow(row: Record<string, string>): CensusTractData {
     age,
     income: {
       median: parseNum(row['B19013_001E']),
+    },
+    poverty: {
+      total: parseNum(row['B17001_001E']),
+      totalInPoverty: parseNum(row['B17001_002E']),
+      pop65plusInPoverty:
+        parseNum(row['B17001_015E']) +
+        parseNum(row['B17001_016E']) +
+        parseNum(row['B17001_029E']) +
+        parseNum(row['B17001_030E']),
+    },
+    housing: {
+      medianGrossRent: parseNum(row['B25064_001E']),
+      medianHomeValue: parseNum(row['B25077_001E']),
     },
     race: {
       total: parseNum(row['B03002_001E']),

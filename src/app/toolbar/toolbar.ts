@@ -4,9 +4,11 @@ import { MapCoreService } from '../map/map-core.service';
 import {
   type AgeBracket,
   type LanguageKey,
+  type RaceKey,
   type IncomeBracket,
   AGE_OPTIONS,
   LANGUAGE_OPTIONS,
+  RACE_OPTIONS,
   INCOME_OPTIONS,
   RADIUS_OPTIONS,
 } from '../filters/filter.types';
@@ -21,8 +23,17 @@ import type { RadiusMiles } from '../map/facility-layer.service';
 export class ToolbarComponent {
   readonly ageOptions = AGE_OPTIONS;
   readonly languageOptions = LANGUAGE_OPTIONS;
+  readonly raceOptions = RACE_OPTIONS;
   readonly incomeOptions = INCOME_OPTIONS;
   readonly radiusOptions = RADIUS_OPTIONS;
+
+  isRaceSelected(key: RaceKey): boolean {
+    return this.filters.races().has(key);
+  }
+
+  onRaceToggle(key: RaceKey): void {
+    this.filters.toggleRace(key);
+  }
 
   constructor(
     readonly filters: FilterService,

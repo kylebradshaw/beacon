@@ -41,8 +41,6 @@ Create the Angular 21 project, integrate Mapbox GL JS, and deploy to Azure Stati
 - [ ] `scripts/` directory created with a placeholder `ingest.ts` entry point
 - [ ] Project README or CLAUDE.md updated with build/run/deploy commands
 
-<promise>NO MORE TASKS</promise>
-
 ---
 
 ## Phase 2: Census Data Pipeline + Basic Choropleth
@@ -63,9 +61,6 @@ Build the TypeScript data ingestion scripts that pull Census ACS 5-year estimate
 - [ ] The 65+ heatmap is the default view on page load (no filter interaction required)
 - [ ] Unit tests for census fetcher: given mocked API responses, outputs correctly structured tract data with valid FIPS codes and expected numeric fields
 - [ ] Unit tests for GeoJSON builder: given sample tract data + geometry, outputs valid GeoJSON with correct properties joined
-
-<promise>NO MORE TASKS</promise>.
-
 
 ---
 
@@ -90,8 +85,6 @@ Add filter controls to the top toolbar that re-paint the choropleth in real time
 - [ ] Angular unit tests for toolbar component: verify default state, event emission on change
 - [ ] Playwright E2E test: changing the age filter updates the toolbar UI state
 
-<promise>NO MORE TASKS</promise>.
-
 ---
 
 ## Phase 4: Tract Detail Interaction
@@ -112,9 +105,6 @@ Clicking or hovering over a census tract on the map opens a floating detail card
 - [ ] Detail card content reflects the raw tract data (not filtered values) so the user sees the full picture regardless of active filters
 - [ ] Angular unit tests for detail panel component: renders correct content given tract data input
 - [ ] Playwright E2E test: clicking a tract area shows a detail panel with demographic content
-
-<promise>NO MORE TASKS</promise>.
-
 
 ---
 
@@ -140,8 +130,6 @@ Build the facility data ingestion script that parses the MA DPH licensed facilit
 - [ ] Unit tests for facility fetcher: given sample Excel data, outputs correctly parsed facility records
 - [ ] Unit tests for spatial join: given known facility coordinates and tract geometries, computes correct 65+ within radius counts
 - [ ] Playwright E2E test: facility pins are visible on the map, clicking a pin shows a detail card
-
-<promise>NO MORE TASKS</promise>.
 
 ---
 

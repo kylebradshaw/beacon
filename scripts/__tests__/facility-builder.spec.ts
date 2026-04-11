@@ -24,6 +24,11 @@ function makeTractFeature(
       age_pop80plus: Math.floor(pop65plus * 0.2),
       age_pop85plus: Math.floor(pop65plus * 0.05),
       income_median: 60000,
+      poverty_total: 0,
+      poverty_totalInPoverty: 0,
+      poverty_pop65plusInPoverty: 0,
+      housing_medianGrossRent: 0,
+      housing_medianHomeValue: 0,
       race_total: 0,
       race_whiteNonHispanic: 0,
       race_blackNonHispanic: 0,
@@ -75,6 +80,7 @@ const FACILITY: FacilityData = {
   capacity: 40,
   lat: 42.36,
   lng: -71.06,
+  source: 'dph',
 };
 
 describe('computePopWithinRadius', () => {

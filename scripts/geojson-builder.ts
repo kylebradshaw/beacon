@@ -1,5 +1,8 @@
 import type { FeatureCollection, Feature, Polygon, MultiPolygon } from 'geojson';
+import simplify from '@turf/simplify';
 import type { CensusTractData, TractGeometry, FlatTractProperties } from './types';
+
+const SIMPLIFY_TOLERANCE = 0.0005;
 
 const SQ_METERS_PER_SQ_MILE = 2_589_988.11;
 
@@ -16,6 +19,11 @@ function flattenTract(tract: CensusTractData): Omit<FlatTractProperties, 'areaLa
     age_pop80plus: tract.age.pop80plus,
     age_pop85plus: tract.age.pop85plus,
     income_median: tract.income.median,
+    poverty_total: tract.poverty.total,
+    poverty_totalInPoverty: tract.poverty.totalInPoverty,
+    poverty_pop65plusInPoverty: tract.poverty.pop65plusInPoverty,
+    housing_medianGrossRent: tract.housing.medianGrossRent,
+    housing_medianHomeValue: tract.housing.medianHomeValue,
     race_total: tract.race.total,
     race_whiteNonHispanic: tract.race.whiteNonHispanic,
     race_blackNonHispanic: tract.race.blackNonHispanic,
@@ -59,6 +67,11 @@ export function buildTractGeoJson(
     const areaLandSqMi = geo.areaLand / SQ_METERS_PER_SQ_MILE;
     const pop65plusDensity = areaLandSqMi > 0 ? tract.age.pop65plus / areaLandSqMi : 0;
 
+    const simplified = simplify(
+      { type: 'Feature', properties: {}, geometry: geo.geometry },
+      { tolerance: SIMPLIFY_TOLERANCE, highQuality: false, mutate: true },
+    );
+
     features.push({
       type: 'Feature',
       properties: {
@@ -66,7 +79,7 @@ export function buildTractGeoJson(
         areaLandSqMi: Math.round(areaLandSqMi * 100) / 100,
         pop65plusDensity: Math.round(pop65plusDensity),
       },
-      geometry: geo.geometry,
+      geometry: simplified.geometry as Polygon | MultiPolygon,
     });
   }
 

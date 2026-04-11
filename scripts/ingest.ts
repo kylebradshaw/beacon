@@ -1,18 +1,35 @@
 import { config } from 'dotenv';
 import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'fs';
-import { resolve } from 'path';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 import { fetchCensusData } from './census-fetcher';
 import { fetchTractGeometries } from './geometry-fetcher';
 import { buildTractGeoJson } from './geojson-builder';
 import { fetchFacilities } from './facility-fetcher';
+import { fetchNpiFacilities } from './npi-fetcher';
 import { buildFacilityGeoJson } from './facility-builder';
 import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
-import type { FlatTractProperties } from './types';
+import type { FlatTractProperties, FacilityData } from './types';
+
+function dedupeFacilities(all: FacilityData[]): FacilityData[] {
+  const seen = new Map<string, FacilityData>();
+  for (const f of all) {
+    const key = `${f.name.toLowerCase().replace(/[^a-z0-9]/g, '')}|${f.zip}`;
+    const existing = seen.get(key);
+    // Prefer DPH over NPI when both sources name the same facility
+    if (!existing || (existing.source === 'npi' && f.source === 'dph')) {
+      seen.set(key, f);
+    }
+  }
+  return [...seen.values()];
+}
 
 config();
 
-const OUTPUT_DIR = resolve(import.meta.dirname, '..', 'src', 'assets', 'data');
-const DPH_EXCEL_PATH = resolve(import.meta.dirname, '..', 'data', 'dph-facilities.xlsx');
+const OUTPUT_DIR = resolve(__dirname, '..', 'src', 'assets', 'data');
+const DPH_EXCEL_PATH = resolve(__dirname, '..', 'data', 'dph-facilities.xlsx');
 
 async function main() {
   console.log('Beacon data ingestion pipeline');
@@ -42,28 +59,42 @@ async function main() {
   const tractSizeMb = (Buffer.byteLength(JSON.stringify(tractGeojson)) / 1_048_576).toFixed(1);
   console.log(`  File size: ${tractSizeMb} MB`);
 
+  const allFacilities: FacilityData[] = [];
+
   if (existsSync(DPH_EXCEL_PATH)) {
-    console.log('\n[4/5] Parsing DPH facility Excel + geocoding...');
+    console.log('\n[4/6] Parsing DPH facility Excel + geocoding...');
     const excelBuffer = readFileSync(DPH_EXCEL_PATH);
-    const facilities = await fetchFacilities(excelBuffer.buffer as ArrayBuffer);
-    console.log(`  Got ${facilities.length} geocoded facilities\n`);
-
-    console.log('[5/5] Building facility GeoJSON with spatial stats...');
-    const facilityGeojson = buildFacilityGeoJson(
-      facilities,
-      tractGeojson as FeatureCollection<Polygon | MultiPolygon, FlatTractProperties>,
-    );
-
-    const facilityOutPath = resolve(OUTPUT_DIR, 'ma-facilities.geojson');
-    writeFileSync(facilityOutPath, JSON.stringify(facilityGeojson));
-    console.log(`\n  Wrote ${facilityGeojson.features.length} features to ${facilityOutPath}`);
-
-    const facilitySizeMb = (Buffer.byteLength(JSON.stringify(facilityGeojson)) / 1_048_576).toFixed(1);
-    console.log(`  File size: ${facilitySizeMb} MB`);
+    const dph = await fetchFacilities(excelBuffer.buffer as ArrayBuffer);
+    console.log(`  Got ${dph.length} geocoded DPH facilities`);
+    allFacilities.push(...dph);
   } else {
-    console.log(`\nSkipping facility pipeline — DPH Excel not found at ${DPH_EXCEL_PATH}`);
-    console.log('Place the MA DPH licensed facility Excel file there and re-run.');
+    console.log(`\n[4/6] Skipping DPH Excel — not found at ${DPH_EXCEL_PATH}`);
   }
+
+  console.log('\n[5/6] Fetching NPI Registry facilities...');
+  const npi = await fetchNpiFacilities();
+  console.log(`  Got ${npi.length} geocoded NPI facilities`);
+  allFacilities.push(...npi);
+
+  const merged = dedupeFacilities(allFacilities);
+  console.log(
+    `  Merged: ${allFacilities.length} raw → ${merged.length} unique (` +
+      `${merged.filter((f) => f.source === 'dph').length} DPH, ` +
+      `${merged.filter((f) => f.source === 'npi').length} NPI)`,
+  );
+
+  console.log('\n[6/6] Building facility GeoJSON with spatial stats...');
+  const facilityGeojson = buildFacilityGeoJson(
+    merged,
+    tractGeojson as FeatureCollection<Polygon | MultiPolygon, FlatTractProperties>,
+  );
+
+  const facilityOutPath = resolve(OUTPUT_DIR, 'ma-facilities.geojson');
+  writeFileSync(facilityOutPath, JSON.stringify(facilityGeojson));
+  console.log(`\n  Wrote ${facilityGeojson.features.length} features to ${facilityOutPath}`);
+
+  const facilitySizeMb = (Buffer.byteLength(JSON.stringify(facilityGeojson)) / 1_048_576).toFixed(2);
+  console.log(`  File size: ${facilitySizeMb} MB`);
 
   console.log('\nDone.');
 }

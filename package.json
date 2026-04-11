@@ -26,6 +26,7 @@
     "@turf/circle": "^7.3.4",
     "@turf/distance": "^7.3.4",
     "@turf/helpers": "^7.3.4",
+    "@turf/simplify": "^7.3.4",
     "@types/geojson": "7946.0.16",
     "mapbox-gl": "^3.21.0",
     "ngx-mapbox-gl": "^14.0.0",

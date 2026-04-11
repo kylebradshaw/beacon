@@ -121,6 +121,7 @@ export async function fetchFacilities(
         capacity: raw.capacity,
         lat: coords.lat,
         lng: coords.lng,
+        source: 'dph',
       });
     } else {
       failed++;

@@ -11,6 +11,9 @@ export interface FacilityProperties {
   city: string;
   zip: string;
   capacity: number;
+  source?: 'dph' | 'npi';
+  npi?: string;
+  phone?: string;
   pop65plus_5mi: number;
   pop65plus_10mi: number;
   pop65plus_15mi: number;

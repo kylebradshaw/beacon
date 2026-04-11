@@ -14,6 +14,15 @@ export interface CensusTractData {
   income: {
     median: number;
   };
+  poverty: {
+    total: number;
+    totalInPoverty: number;
+    pop65plusInPoverty: number;
+  };
+  housing: {
+    medianGrossRent: number;
+    medianHomeValue: number;
+  };
   race: {
     total: number;
     whiteNonHispanic: number;
@@ -55,6 +64,11 @@ export interface FlatTractProperties {
   age_pop80plus: number;
   age_pop85plus: number;
   income_median: number;
+  poverty_total: number;
+  poverty_totalInPoverty: number;
+  poverty_pop65plusInPoverty: number;
+  housing_medianGrossRent: number;
+  housing_medianHomeValue: number;
   race_total: number;
   race_whiteNonHispanic: number;
   race_blackNonHispanic: number;
@@ -84,6 +98,9 @@ export interface FacilityData {
   capacity: number;
   lat: number;
   lng: number;
+  source: 'dph' | 'npi';
+  npi?: string;
+  phone?: string;
 }
 
 export interface FlatFacilityProperties {
@@ -92,6 +109,9 @@ export interface FlatFacilityProperties {
   city: string;
   zip: string;
   capacity: number;
+  source: 'dph' | 'npi';
+  npi?: string;
+  phone?: string;
   pop65plus_5mi: number;
   pop65plus_10mi: number;
   pop65plus_15mi: number;

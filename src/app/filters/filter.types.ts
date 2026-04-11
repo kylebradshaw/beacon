@@ -7,6 +7,12 @@ export type AgeBracket =
   | 'age_pop80plus'
   | 'age_pop85plus';
 
+export type RaceKey =
+  | 'race_whiteNonHispanic'
+  | 'race_blackNonHispanic'
+  | 'race_asianNonHispanic'
+  | 'race_hispanicLatino';
+
 export type LanguageKey =
   | 'language_spanish'
   | 'language_frenchHaitianCajun'
@@ -28,6 +34,13 @@ export const AGE_OPTIONS: { value: AgeBracket; label: string }[] = [
   { value: 'age_pop75plus', label: '75+' },
   { value: 'age_pop80plus', label: '80+' },
   { value: 'age_pop85plus', label: '85+' },
+];
+
+export const RACE_OPTIONS: { value: RaceKey; label: string }[] = [
+  { value: 'race_whiteNonHispanic', label: 'White (non-Hispanic)' },
+  { value: 'race_blackNonHispanic', label: 'Black (non-Hispanic)' },
+  { value: 'race_asianNonHispanic', label: 'Asian (non-Hispanic)' },
+  { value: 'race_hispanicLatino', label: 'Hispanic / Latino' },
 ];
 
 export const LANGUAGE_OPTIONS: { value: LanguageKey; label: string }[] = [

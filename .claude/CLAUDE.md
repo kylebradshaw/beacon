@@ -28,6 +28,8 @@ The client recently acquired Golden Way in Waltham (30 beds, capacity for 60). T
 - All data output as static GeoJSON files (no database in wave 1)
 
 ### Frontend (Web)
+- pnpm for package management
+- Angular 21 framework (component-based, good for complex state)
 - Interactive map dashboard using Leaflet or Mapbox
 - Layers: facility pins, 65+ population choropleth, demographic overlays, gap zones, commercial listings
 - Site feasibility calculator with adjustable parameters (bed count, care mix, occupancy, lease rate)
@@ -46,7 +48,7 @@ The client recently acquired Golden Way in Waltham (30 beds, capacity for 60). T
 
 ## Data Sources & API Keys
 
-- **Census API key** required (free, instant signup at https://api.census.gov/data/key_signup.html)
+- Census API key: REDACTED_CENSUS_API_KEY REDACTED_EMAIL https://api.census.gov/data/
 - MA DPH facility list: https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities
 - NPI Registry API: https://npiregistry.cms.hhs.gov/api-page (free, no key)
 - Zillow ZHVI: https://www.zillow.com/research/data/ (free CSV download)

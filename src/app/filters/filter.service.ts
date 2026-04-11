@@ -2,19 +2,30 @@ import { Injectable, computed, signal } from '@angular/core';
 import {
   type AgeBracket,
   type LanguageKey,
+  type RaceKey,
   type IncomeBracket,
   INCOME_OPTIONS,
 } from './filter.types';
 import type { RadiusMiles } from '../map/facility-layer.service';
 
+export type ColorValueExpression = string | unknown[];
+
 @Injectable({ providedIn: 'root' })
 export class FilterService {
   readonly ageBracket = signal<AgeBracket>('age_pop65plus');
   readonly language = signal<LanguageKey | null>(null);
+  readonly races = signal<ReadonlySet<RaceKey>>(new Set());
   readonly incomeBracket = signal<IncomeBracket | null>(null);
   readonly facilityRadius = signal<RadiusMiles | null>(null);
 
-  readonly activeColorProperty = computed<string>(() => {
+  readonly activeColorProperty = computed<ColorValueExpression>(() => {
+    const selectedRaces = Array.from(this.races());
+    if (selectedRaces.length === 1) {
+      return selectedRaces[0];
+    }
+    if (selectedRaces.length > 1) {
+      return ['+', ...selectedRaces.map((key) => ['get', key])];
+    }
     return this.language() ?? this.ageBracket();
   });
 
@@ -24,4 +35,14 @@ export class FilterService {
     const opt = INCOME_OPTIONS.find((o) => o.value === bracket);
     return opt ? [opt.min, opt.max] : null;
   });
+
+  toggleRace(key: RaceKey): void {
+    const next = new Set(this.races());
+    if (next.has(key)) {
+      next.delete(key);
+    } else {
+      next.add(key);
+    }
+    this.races.set(next);
+  }
 }
