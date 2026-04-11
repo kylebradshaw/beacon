@@ -9,11 +9,18 @@ import {
 import { MapCoreService } from './map-core.service';
 import { PopulationLayerService } from './population-layer.service';
 import { FilterService } from '../filters/filter.service';
+import { TractDetailComponent } from './tract-detail';
 
 @Component({
   selector: 'app-map',
   standalone: true,
-  template: '<div #mapContainer class="map-container"></div>',
+  imports: [TractDetailComponent],
+  template: `
+    <div #mapContainer class="map-container"></div>
+    @if (populationLayer.selectedTract(); as tract) {
+      <app-tract-detail [tract]="tract" />
+    }
+  `,
   styleUrl: './map.scss',
 })
 export class MapComponent implements AfterViewInit, OnDestroy {
@@ -21,7 +28,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 
   constructor(
     private mapCore: MapCoreService,
-    private populationLayer: PopulationLayerService,
+    protected populationLayer: PopulationLayerService,
     private filters: FilterService,
   ) {
     effect(() => {

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapComponent } from './map';
 import { MapCoreService } from './map-core.service';
@@ -10,7 +11,11 @@ describe('MapComponent', () => {
     initialize: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
   };
-  let mockPopulationLayer: { addToMap: ReturnType<typeof vi.fn>; updateChoropleth: ReturnType<typeof vi.fn> };
+  let mockPopulationLayer: {
+    addToMap: ReturnType<typeof vi.fn>;
+    updateChoropleth: ReturnType<typeof vi.fn>;
+    selectedTract: ReturnType<typeof signal>;
+  };
   let mapOnHandler: Record<string, Function>;
 
   beforeEach(async () => {
@@ -29,6 +34,7 @@ describe('MapComponent', () => {
     mockPopulationLayer = {
       addToMap: vi.fn().mockResolvedValue(undefined),
       updateChoropleth: vi.fn(),
+      selectedTract: signal(null),
     };
 
     await TestBed.configureTestingModule({

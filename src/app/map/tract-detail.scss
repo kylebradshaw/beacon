@@ -1,0 +1,135 @@
+.tract-detail {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 280px;
+  background: rgba(20, 20, 40, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 14px;
+  color: #e0e0e0;
+  font-size: 12px;
+  z-index: 5;
+  backdrop-filter: blur(8px);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tract-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.total-pop {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.section {
+  margin-bottom: 12px;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 6px;
+}
+
+.bar-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bar-label {
+  width: 32px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.bar-label.lang-label {
+  width: 90px;
+  text-align: left;
+  font-size: 10px;
+}
+
+.bar-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #3a7ca5;
+  border-radius: 3px;
+  min-width: 1px;
+}
+
+.bar-fill.lang-fill {
+  background: #81c3d7;
+}
+
+.bar-value {
+  width: 36px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.metrics {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.metric {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  padding: 6px;
+  text-align: center;
+}
+
+.metric-label {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 2px;
+}
+
+.metric-value {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.empty {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.35);
+  font-style: italic;
+}

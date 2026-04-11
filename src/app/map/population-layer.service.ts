@@ -1,12 +1,14 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import type { Map as MapboxMap } from 'mapbox-gl';
+import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import type { FeatureCollection } from 'geojson';
+import type { TractProperties } from './tract-detail';
 
 const SOURCE_ID = 'ma-tracts';
 const FILL_LAYER_ID = 'tract-fill';
 const LINE_LAYER_ID = 'tract-line';
+const HIGHLIGHT_LAYER_ID = 'tract-highlight';
 
 const COLOR_RAMP: [number, string][] = [
   [0, '#0d1b2a'],
@@ -39,6 +41,9 @@ function buildIncomeOpacity(min: number, max: number): mapboxgl.Expression {
 export class PopulationLayerService {
   private loaded = false;
   private map: MapboxMap | null = null;
+  private hoveredId: string | null = null;
+
+  readonly selectedTract = signal<TractProperties | null>(null);
 
   constructor(private http: HttpClient) {}
 
@@ -74,7 +79,54 @@ export class PopulationLayerService {
       },
     });
 
+    map.addLayer({
+      id: HIGHLIGHT_LAYER_ID,
+      type: 'line',
+      source: SOURCE_ID,
+      paint: {
+        'line-color': '#ffffff',
+        'line-width': 2,
+        'line-opacity': 0.9,
+      },
+      filter: ['==', ['get', 'geoid'], ''],
+    });
+
+    this.setupInteraction(map);
     this.loaded = true;
+  }
+
+  private setupInteraction(map: MapboxMap): void {
+    map.on('mousemove', FILL_LAYER_ID, (e: MapMouseEvent) => {
+      const feature = map.queryRenderedFeatures(e.point, { layers: [FILL_LAYER_ID] })[0];
+      if (!feature) return;
+
+      const geoid = feature.properties?.['geoid'] as string | undefined;
+      if (geoid && geoid !== this.hoveredId) {
+        this.hoveredId = geoid;
+        map.setFilter(HIGHLIGHT_LAYER_ID, ['==', ['get', 'geoid'], geoid]);
+        map.getCanvas().style.cursor = 'pointer';
+      }
+    });
+
+    map.on('mouseleave', FILL_LAYER_ID, () => {
+      this.hoveredId = null;
+      map.setFilter(HIGHLIGHT_LAYER_ID, ['==', ['get', 'geoid'], '']);
+      map.getCanvas().style.cursor = '';
+    });
+
+    map.on('click', FILL_LAYER_ID, (e: MapMouseEvent) => {
+      const feature = map.queryRenderedFeatures(e.point, { layers: [FILL_LAYER_ID] })[0];
+      if (feature?.properties) {
+        this.selectedTract.set(feature.properties as unknown as TractProperties);
+      }
+    });
+
+    map.on('click', (e: MapMouseEvent) => {
+      const features = map.queryRenderedFeatures(e.point, { layers: [FILL_LAYER_ID] });
+      if (features.length === 0) {
+        this.selectedTract.set(null);
+      }
+    });
   }
 
   updateChoropleth(property: string, incomeRange: [number, number] | null): void {
@@ -98,4 +150,4 @@ export class PopulationLayerService {
   }
 }
 
-export { SOURCE_ID, FILL_LAYER_ID, LINE_LAYER_ID, COLOR_RAMP, buildFillColor, buildIncomeOpacity };
+export { SOURCE_ID, FILL_LAYER_ID, LINE_LAYER_ID, HIGHLIGHT_LAYER_ID, COLOR_RAMP, buildFillColor, buildIncomeOpacity };

@@ -1,0 +1,74 @@
+import { Component, Input } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { AGE_OPTIONS, LANGUAGE_OPTIONS } from '../filters/filter.types';
+
+export interface TractProperties {
+  geoid: string;
+  name: string;
+  totalPop: number;
+  age_pop55plus: number;
+  age_pop60plus: number;
+  age_pop65plus: number;
+  age_pop70plus: number;
+  age_pop75plus: number;
+  age_pop80plus: number;
+  age_pop85plus: number;
+  income_median: number;
+  race_total: number;
+  race_whiteNonHispanic: number;
+  race_blackNonHispanic: number;
+  race_asianNonHispanic: number;
+  race_hispanicLatino: number;
+  language_total: number;
+  language_englishOnly: number;
+  language_spanish: number;
+  language_frenchHaitianCajun: number;
+  language_russianPolishSlavic: number;
+  language_otherIndoEuropean: number;
+  language_chinese: number;
+  language_vietnamese: number;
+  language_tagalog: number;
+  language_otherAsianPacific: number;
+  language_arabic: number;
+  areaLandSqMi: number;
+  pop65plusDensity: number;
+}
+
+@Component({
+  selector: 'app-tract-detail',
+  standalone: true,
+  imports: [DecimalPipe],
+  templateUrl: './tract-detail.html',
+  styleUrl: './tract-detail.scss',
+})
+export class TractDetailComponent {
+  @Input({ required: true }) tract!: TractProperties;
+
+  readonly ageRows = AGE_OPTIONS;
+  readonly languageRows = LANGUAGE_OPTIONS;
+
+  get tractLabel(): string {
+    return this.tract.name.replace('Census Tract ', 'Tract ');
+  }
+
+  getAgePop(key: string): number {
+    return (this.tract as unknown as Record<string, unknown>)[key] as number ?? 0;
+  }
+
+  getLanguagePop(key: string): number {
+    return (this.tract as unknown as Record<string, unknown>)[key] as number ?? 0;
+  }
+
+  get topLanguages(): { label: string; count: number }[] {
+    return this.languageRows
+      .map((l) => ({ label: l.label, count: this.getLanguagePop(l.value) }))
+      .filter((l) => l.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+  }
+
+  formatIncome(val: number): string {
+    if (val >= 1000) return `$${Math.round(val / 1000)}k`;
+    return `$${val}`;
+  }
+}

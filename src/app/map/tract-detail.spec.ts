@@ -1,0 +1,109 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TractDetailComponent, type TractProperties } from './tract-detail';
+
+const SAMPLE_TRACT: TractProperties = {
+  geoid: '25025000201',
+  name: 'Census Tract 2.01, Suffolk County',
+  totalPop: 3842,
+  age_pop55plus: 1150,
+  age_pop60plus: 890,
+  age_pop65plus: 654,
+  age_pop70plus: 420,
+  age_pop75plus: 265,
+  age_pop80plus: 130,
+  age_pop85plus: 45,
+  income_median: 78500,
+  race_total: 3842,
+  race_whiteNonHispanic: 2100,
+  race_blackNonHispanic: 650,
+  race_asianNonHispanic: 580,
+  race_hispanicLatino: 380,
+  language_total: 3600,
+  language_englishOnly: 2200,
+  language_spanish: 320,
+  language_frenchHaitianCajun: 85,
+  language_russianPolishSlavic: 45,
+  language_otherIndoEuropean: 120,
+  language_chinese: 410,
+  language_vietnamese: 95,
+  language_tagalog: 30,
+  language_otherAsianPacific: 55,
+  language_arabic: 40,
+  areaLandSqMi: 0.18,
+  pop65plusDensity: 3633,
+};
+
+describe('TractDetailComponent', () => {
+  let fixture: ComponentFixture<TractDetailComponent>;
+  let component: TractDetailComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TractDetailComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TractDetailComponent);
+    component = fixture.componentInstance;
+    component.tract = SAMPLE_TRACT;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should display tract name abbreviated', () => {
+    expect(component.tractLabel).toBe('Tract 2.01, Suffolk County');
+  });
+
+  it('should render the tract name in the header', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const name = el.querySelector('.tract-name');
+    expect(name?.textContent).toContain('Tract 2.01');
+  });
+
+  it('should render total population', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const pop = el.querySelector('.total-pop');
+    expect(pop?.textContent).toContain('3,842');
+  });
+
+  it('should render age distribution rows', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const rows = el.querySelectorAll('.bar-row');
+    expect(rows.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it('should return correct age population', () => {
+    expect(component.getAgePop('age_pop65plus')).toBe(654);
+    expect(component.getAgePop('age_pop85plus')).toBe(45);
+  });
+
+  it('should compute top languages sorted by count', () => {
+    const top = component.topLanguages;
+    expect(top.length).toBe(5);
+    expect(top[0].label).toBe('Chinese');
+    expect(top[0].count).toBe(410);
+    expect(top[1].label).toBe('Spanish');
+    expect(top[1].count).toBe(320);
+  });
+
+  it('should format income correctly', () => {
+    expect(component.formatIncome(78500)).toBe('$79k');
+    expect(component.formatIncome(500)).toBe('$500');
+  });
+
+  it('should render median income metric', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const metrics = el.querySelectorAll('.metric-value');
+    const incomeMetric = metrics[0];
+    expect(incomeMetric?.textContent).toContain('$79k');
+  });
+
+  it('should render area and density metrics', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const metrics = el.querySelectorAll('.metric-value');
+    expect(metrics[1]?.textContent).toContain('0.2');
+    expect(metrics[2]?.textContent).toContain('3,633');
+  });
+});

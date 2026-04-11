@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { MapCoreService } from './map/map-core.service';
@@ -16,6 +17,7 @@ describe('App', () => {
     const mockPopulationLayer = {
       addToMap: vi.fn().mockResolvedValue(undefined),
       updateChoropleth: vi.fn(),
+      selectedTract: signal(null),
     };
 
     await TestBed.configureTestingModule({
