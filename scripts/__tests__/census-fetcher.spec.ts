@@ -1,0 +1,149 @@
+import { describe, it, expect, vi } from 'vitest';
+import { fetchCensusData, parseNum, parseRow } from '../census-fetcher';
+
+const MOCK_HEADERS = [
+  'NAME',
+  'B01001_001E',
+  'B01001_017E', 'B01001_018E', 'B01001_019E',
+  'B01001_020E', 'B01001_021E', 'B01001_022E', 'B01001_023E', 'B01001_024E', 'B01001_025E',
+  'B01001_041E', 'B01001_042E', 'B01001_043E',
+  'B01001_044E', 'B01001_045E', 'B01001_046E', 'B01001_047E', 'B01001_048E', 'B01001_049E',
+  'B19013_001E',
+  'B03002_001E', 'B03002_003E', 'B03002_004E', 'B03002_006E', 'B03002_012E',
+  'C16001_001E', 'C16001_002E', 'C16001_003E', 'C16001_006E', 'C16001_012E',
+  'C16001_015E', 'C16001_021E', 'C16001_024E', 'C16001_027E', 'C16001_030E', 'C16001_033E',
+  'state', 'county', 'tract',
+];
+
+const MOCK_ROW = [
+  'Census Tract 101, Barnstable County, Massachusetts',
+  '5000',
+  '200', '80', '90',
+  '100', '120', '150', '130', '80', '50',
+  '180', '70', '85',
+  '95', '110', '140', '120', '75', '45',
+  '78500',
+  '5000', '3500', '600', '400', '350',
+  '4800', '3000', '500', '100', '50',
+  '200', '300', '80', '40', '60', '30',
+  '25', '001', '010100',
+];
+
+function makeMockFetch(headers: string[], rows: string[][]) {
+  return vi.fn().mockResolvedValue({
+    ok: true,
+    json: () => Promise.resolve([headers, ...rows]),
+  });
+}
+
+describe('parseNum', () => {
+  it('parses valid integers', () => {
+    expect(parseNum('42')).toBe(42);
+    expect(parseNum('0')).toBe(0);
+  });
+
+  it('returns 0 for invalid values', () => {
+    expect(parseNum(null)).toBe(0);
+    expect(parseNum(undefined)).toBe(0);
+    expect(parseNum('-')).toBe(0);
+    expect(parseNum('')).toBe(0);
+  });
+});
+
+describe('parseRow', () => {
+  it('constructs correct GEOID from state+county+tract', () => {
+    const record: Record<string, string> = {};
+    MOCK_HEADERS.forEach((h, i) => {
+      record[h] = MOCK_ROW[i];
+    });
+    const result = parseRow(record);
+    expect(result.geoid).toBe('25001010100');
+  });
+
+  it('computes correct age bracket totals', () => {
+    const record: Record<string, string> = {};
+    MOCK_HEADERS.forEach((h, i) => {
+      record[h] = MOCK_ROW[i];
+    });
+    const result = parseRow(record);
+
+    // 65+: male(100+120+150+130+80+50) + female(95+110+140+120+75+45) = 630+585 = 1215
+    expect(result.age.pop65plus).toBe(1215);
+
+    // 85+: male(50) + female(45) = 95
+    expect(result.age.pop85plus).toBe(95);
+
+    // 55+: all male(200+80+90+100+120+150+130+80+50) + all female(180+70+85+95+110+140+120+75+45)
+    // = 1000 + 920 = 1920
+    expect(result.age.pop55plus).toBe(1920);
+  });
+
+  it('parses income, race, and language fields', () => {
+    const record: Record<string, string> = {};
+    MOCK_HEADERS.forEach((h, i) => {
+      record[h] = MOCK_ROW[i];
+    });
+    const result = parseRow(record);
+
+    expect(result.income.median).toBe(78500);
+    expect(result.race.whiteNonHispanic).toBe(3500);
+    expect(result.race.hispanicLatino).toBe(350);
+    expect(result.language.spanish).toBe(500);
+    expect(result.language.vietnamese).toBe(80);
+  });
+});
+
+describe('fetchCensusData', () => {
+  it('fetches and parses Census API response', async () => {
+    const mockFetch = makeMockFetch(MOCK_HEADERS, [MOCK_ROW]);
+    const result = await fetchCensusData('test-key', mockFetch as unknown as typeof fetch);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const url = mockFetch.mock.calls[0][0] as string;
+    expect(url).toContain('api.census.gov');
+    expect(url).toContain('key=test-key');
+    expect(url).toContain('state:25');
+
+    expect(result).toHaveLength(1);
+    expect(result[0].geoid).toBe('25001010100');
+    expect(result[0].totalPop).toBe(5000);
+  });
+
+  it('throws on non-ok response', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      statusText: 'Internal Server Error',
+    });
+
+    await expect(fetchCensusData('key', mockFetch as unknown as typeof fetch)).rejects.toThrow(
+      'Census API error: 500',
+    );
+  });
+
+  it('throws when no data rows returned', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([MOCK_HEADERS]),
+    });
+
+    await expect(fetchCensusData('key', mockFetch as unknown as typeof fetch)).rejects.toThrow(
+      'no data rows',
+    );
+  });
+
+  it('handles multiple rows', async () => {
+    const row2 = [...MOCK_ROW];
+    row2[row2.length - 3] = '25';
+    row2[row2.length - 2] = '017';
+    row2[row2.length - 1] = '345400';
+    row2[0] = 'Census Tract 3454, Middlesex County, Massachusetts';
+
+    const mockFetch = makeMockFetch(MOCK_HEADERS, [MOCK_ROW, row2]);
+    const result = await fetchCensusData('key', mockFetch as unknown as typeof fetch);
+
+    expect(result).toHaveLength(2);
+    expect(result[0].geoid).toBe('25001010100');
+    expect(result[1].geoid).toBe('25017345400');
+  });
+});

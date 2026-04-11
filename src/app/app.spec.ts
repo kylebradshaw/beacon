@@ -1,21 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { MapCoreService } from './map/map-core.service';
+import { PopulationLayerService } from './map/population-layer.service';
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
   let component: App;
 
   beforeEach(async () => {
+    const fakeMap = { on: vi.fn() };
     const mockMapCoreService = {
-      initialize: vi.fn(),
+      initialize: vi.fn().mockReturnValue(fakeMap),
       destroy: vi.fn(),
+    };
+    const mockPopulationLayer = {
+      addToMap: vi.fn().mockResolvedValue(undefined),
     };
 
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
         { provide: MapCoreService, useValue: mockMapCoreService },
+        { provide: PopulationLayerService, useValue: mockPopulationLayer },
       ],
     }).compileComponents();
 
