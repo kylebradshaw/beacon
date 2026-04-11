@@ -12,61 +12,85 @@ export interface RawFacilityRow {
   capacity: number;
 }
 
+/**
+ * Parse the MA DPH "Licensed or Certified Health Care Facility/Agency Listing" Excel.
+ *
+ * Schema (from the real file):
+ *   - Sheet: "operatingstatus" (first sheet as fallback).
+ *   - Rows 0–7: banner/title (agency name, address, etc.).
+ *   - Row 8:  header part 1 (top line of a two-line header). Col 7="Bed Count", col 8="Adult Day Health".
+ *   - Row 9:  header part 2. Cols: Facility type | ID | Name | Street | City/Town | Zip | Telephone | (bed count) | (ADH capacity).
+ *   - Rows 10+: data. Col 0 holds the facility type as a literal string.
+ *
+ * For "Adult Day Health" rows capacity lives in column 8; for other facility types (e.g. Nursing
+ * Home) it lives in column 7. Both columns use the literal string "Not Applicable" when unused.
+ */
+const COL_TYPE = 0;
+const COL_NAME = 2;
+const COL_STREET = 3;
+const COL_CITY = 4;
+const COL_ZIP = 5;
+const COL_BED_COUNT = 7;
+const COL_ADH_CAPACITY = 8;
+
+function parseCapacity(value: unknown): number {
+  if (value == null) return 0;
+  const s = String(value).trim();
+  if (!s || /not applicable/i.test(s) || s === 'N/A') return 0;
+  const digits = s.replace(/[^\d]/g, '');
+  if (!digits) return 0;
+  const n = parseInt(digits, 10);
+  return isNaN(n) ? 0 : n;
+}
+
+function cellString(value: unknown): string {
+  return value == null ? '' : String(value).trim();
+}
+
 export function parseExcel(
   buffer: ArrayBuffer,
   facilityType = 'Adult Day Health',
 ): RawFacilityRow[] {
   const workbook = XLSX.read(buffer, { type: 'array' });
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  const rows: Record<string, unknown>[] = XLSX.utils.sheet_to_json(sheet);
+  const sheetName =
+    workbook.SheetNames.find((n) => /operat/i.test(n)) ?? workbook.SheetNames[0];
+  const sheet = workbook.Sheets[sheetName];
+  const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+    header: 1,
+    defval: null,
+  });
+
+  const targetLower = facilityType.toLowerCase();
+  const isAdh = targetLower === 'adult day health';
+  const capacityCol = isAdh ? COL_ADH_CAPACITY : COL_BED_COUNT;
 
   const facilities: RawFacilityRow[] = [];
 
   for (const row of rows) {
-    const typeCol = findColumn(row, ['facility type', 'type', 'fac_type', 'factype']);
-    if (typeCol && !String(row[typeCol]).toLowerCase().includes(facilityType.toLowerCase())) {
-      continue;
-    }
+    if (!Array.isArray(row) || row.length <= capacityCol) continue;
 
-    const name = findValue(row, ['facility name', 'name', 'fac_name', 'facname', 'facility']);
-    const address = findValue(row, ['address', 'street', 'street address', 'addr']);
-    const city = findValue(row, ['city', 'town']);
-    const state = findValue(row, ['state']) || 'MA';
-    const zip = findValue(row, ['zip', 'zipcode', 'zip code', 'postal']);
-    const capacity = parseInt(
-      findValue(row, ['capacity', 'licensed capacity', 'beds', 'licensed beds']) || '0',
-      10,
-    );
+    const type = cellString(row[COL_TYPE]).toLowerCase();
+    if (type !== targetLower) continue;
+
+    const name = cellString(row[COL_NAME]);
+    const address = cellString(row[COL_STREET]);
+    const city = cellString(row[COL_CITY]);
+    const zip = cellString(row[COL_ZIP]);
+    const capacity = parseCapacity(row[capacityCol]);
 
     if (name && address && city) {
       facilities.push({
         facilityName: name,
         address,
         city,
-        state,
-        zip: zip || '',
-        capacity: isNaN(capacity) ? 0 : capacity,
+        state: 'MA',
+        zip,
+        capacity,
       });
     }
   }
 
   return facilities;
-}
-
-function findColumn(row: Record<string, unknown>, candidates: string[]): string | null {
-  const keys = Object.keys(row);
-  for (const candidate of candidates) {
-    const match = keys.find((k) => k.toLowerCase().trim() === candidate.toLowerCase());
-    if (match) return match;
-  }
-  return null;
-}
-
-function findValue(row: Record<string, unknown>, candidates: string[]): string {
-  const col = findColumn(row, candidates);
-  if (!col) return '';
-  const val = row[col];
-  return val != null ? String(val).trim() : '';
 }
 
 export async function geocodeAddress(

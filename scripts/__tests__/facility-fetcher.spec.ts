@@ -2,92 +2,199 @@ import { describe, it, expect, vi } from 'vitest';
 import { parseExcel, geocodeAddress } from '../facility-fetcher';
 import * as XLSX from 'xlsx';
 
-function makeExcelBuffer(rows: Record<string, unknown>[]): ArrayBuffer {
+type DataRow = (string | number | null)[];
+
+const BANNER_AND_HEADER: DataRow[] = [
+  ['The Commonwealth of Massachusetts'],
+  ['Executive Office of Health and Human Services'],
+  ['Department of Public Health'],
+  ['Division of Health Care Facility Licensure and Certification'],
+  ['67 Forest Street, Marlborough, MA 01752'],
+  ['617-753-8000'],
+  [46090],
+  ['Massachusetts Licensed or Certified Health Care Facility/Agency Listing'],
+  ['Type of', 'DPH Facility', null, null, null, null, null, 'Bed Count', 'Adult Day Health'],
+  [
+    'Facility',
+    'ID Number',
+    'Name of Facility',
+    'Street',
+    'City/Town',
+    'Zip Code',
+    'Telephone',
+    '(if applicable)',
+    'Capacity (if applicable)',
+  ],
+];
+
+function makeDphBuffer(dataRows: DataRow[]): ArrayBuffer {
   const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.json_to_sheet(rows);
-  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
-  return out;
+  const ws = XLSX.utils.aoa_to_sheet([...BANNER_AND_HEADER, ...dataRows]);
+  XLSX.utils.book_append_sheet(wb, ws, 'operatingstatus');
+  return XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
 }
 
 describe('parseExcel', () => {
-  it('extracts adult daycare facilities from Excel data', () => {
-    const rows = [
-      {
-        'Facility Name': 'Golden Way ADH',
-        'Facility Type': 'Adult Day Health',
-        Address: '107 Bear Hill Rd',
-        City: 'Waltham',
-        State: 'MA',
-        Zip: '02451',
-        Capacity: 60,
-      },
-      {
-        'Facility Name': 'Some Nursing Home',
-        'Facility Type': 'Nursing Facility',
-        Address: '200 Main St',
-        City: 'Boston',
-        State: 'MA',
-        Zip: '02101',
-        Capacity: 120,
-      },
-    ];
-    const buffer = makeExcelBuffer(rows);
+  it('extracts adult day health facilities from the real DPH schema', () => {
+    const buffer = makeDphBuffer([
+      [
+        'Adult Day Health',
+        'DALP',
+        'GOLDEN WAY ADH',
+        '107 BEAR HILL RD',
+        'WALTHAM',
+        '02451',
+        '(781)555-0100',
+        'Not Applicable',
+        '            60',
+      ],
+      [
+        'Nursing Home',
+        '0320',
+        'SOME NURSING HOME',
+        '28 ESSEX ST',
+        'LYNN',
+        '01902',
+        '(781)595-5500',
+        '            46',
+        'Not Applicable',
+      ],
+    ]);
+
     const result = parseExcel(buffer, 'Adult Day Health');
 
     expect(result).toHaveLength(1);
-    expect(result[0].facilityName).toBe('Golden Way ADH');
-    expect(result[0].address).toBe('107 Bear Hill Rd');
-    expect(result[0].city).toBe('Waltham');
-    expect(result[0].capacity).toBe(60);
+    expect(result[0]).toMatchObject({
+      facilityName: 'GOLDEN WAY ADH',
+      address: '107 BEAR HILL RD',
+      city: 'WALTHAM',
+      state: 'MA',
+      zip: '02451',
+      capacity: 60,
+    });
   });
 
-  it('handles missing capacity as 0', () => {
-    const rows = [
-      {
-        'Facility Name': 'Test Facility',
-        'Facility Type': 'Adult Day Health',
-        Address: '1 Main St',
-        City: 'Boston',
-        State: 'MA',
-        Zip: '02101',
-      },
-    ];
-    const buffer = makeExcelBuffer(rows);
-    const result = parseExcel(buffer, 'Adult Day Health');
+  it('treats "Not Applicable" / blank capacity as 0', () => {
+    const buffer = makeDphBuffer([
+      [
+        'Adult Day Health',
+        'DAAA',
+        'TEST FACILITY A',
+        '1 MAIN ST',
+        'BOSTON',
+        '02101',
+        '(617)555-0000',
+        'Not Applicable',
+        'Not Applicable',
+      ],
+      [
+        'Adult Day Health',
+        'DABB',
+        'TEST FACILITY B',
+        '2 MAIN ST',
+        'BOSTON',
+        '02101',
+        '(617)555-0001',
+        'Not Applicable',
+        null,
+      ],
+    ]);
 
-    expect(result).toHaveLength(1);
+    const result = parseExcel(buffer, 'Adult Day Health');
+    expect(result).toHaveLength(2);
     expect(result[0].capacity).toBe(0);
+    expect(result[1].capacity).toBe(0);
   });
 
-  it('skips rows missing name or address', () => {
-    const rows = [
-      {
-        'Facility Name': '',
-        'Facility Type': 'Adult Day Health',
-        Address: '1 Main St',
-        City: 'Boston',
-      },
-      {
-        'Facility Name': 'Test',
-        'Facility Type': 'Adult Day Health',
-        Address: '',
-        City: 'Boston',
-      },
-    ];
-    const buffer = makeExcelBuffer(rows);
+  it('skips rows missing name, address, or city', () => {
+    const buffer = makeDphBuffer([
+      [
+        'Adult Day Health',
+        'D001',
+        '',
+        '1 MAIN ST',
+        'BOSTON',
+        '02101',
+        '(617)555-0000',
+        'Not Applicable',
+        '30',
+      ],
+      [
+        'Adult Day Health',
+        'D002',
+        'TEST',
+        '',
+        'BOSTON',
+        '02101',
+        '(617)555-0000',
+        'Not Applicable',
+        '30',
+      ],
+      [
+        'Adult Day Health',
+        'D003',
+        'TEST',
+        '3 MAIN ST',
+        '',
+        '02101',
+        '(617)555-0000',
+        'Not Applicable',
+        '30',
+      ],
+    ]);
+
     const result = parseExcel(buffer, 'Adult Day Health');
     expect(result).toHaveLength(0);
   });
 
-  it('includes all rows when no type column exists', () => {
-    const rows = [
-      { 'Facility Name': 'Test A', Address: '1 Main', City: 'Boston' },
-      { 'Facility Name': 'Test B', Address: '2 Main', City: 'Lynn' },
-    ];
-    const buffer = makeExcelBuffer(rows);
-    const result = parseExcel(buffer);
-    expect(result).toHaveLength(2);
+  it('ignores rows whose facility type does not match', () => {
+    const buffer = makeDphBuffer([
+      [
+        'Nursing Home',
+        '0320',
+        'SOME NURSING HOME',
+        '28 ESSEX ST',
+        'LYNN',
+        '01902',
+        '(781)595-5500',
+        '            46',
+        'Not Applicable',
+      ],
+      [
+        'Clinic',
+        'C001',
+        'SOME CLINIC',
+        '1 CLINIC WAY',
+        'BOSTON',
+        '02101',
+        '(617)555-1234',
+        'Not Applicable',
+        'Not Applicable',
+      ],
+    ]);
+
+    const result = parseExcel(buffer, 'Adult Day Health');
+    expect(result).toHaveLength(0);
+  });
+
+  it('reads Bed Count column when facility type is not Adult Day Health', () => {
+    const buffer = makeDphBuffer([
+      [
+        'Nursing Home',
+        '0320',
+        'ABBOTT REHAB',
+        '28 ESSEX ST',
+        'LYNN',
+        '01902',
+        '(781)595-5500',
+        '            46',
+        'Not Applicable',
+      ],
+    ]);
+
+    const result = parseExcel(buffer, 'Nursing Home');
+    expect(result).toHaveLength(1);
+    expect(result[0].capacity).toBe(46);
   });
 });
 

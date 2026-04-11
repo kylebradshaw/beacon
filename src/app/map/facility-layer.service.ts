@@ -77,6 +77,8 @@ export class FacilityLayerService {
         'circle-color': '#e63946',
         'circle-stroke-width': 2,
         'circle-stroke-color': '#ffffff',
+        'circle-radius-transition': { duration: 250 },
+        'circle-color-transition': { duration: 200 },
       },
     });
 
@@ -129,9 +131,40 @@ export class FacilityLayerService {
     map.on('click', POINTS_LAYER_ID, (e: MapMouseEvent) => {
       const feature = map.queryRenderedFeatures(e.point, { layers: [POINTS_LAYER_ID] })[0];
       if (feature?.properties) {
-        this.selectedFacility.set(feature.properties as unknown as FacilityProperties);
+        const props = feature.properties as unknown as FacilityProperties;
+        this.selectedFacility.set(props);
+        this.applySelectionStyle(props.name);
       }
     });
+  }
+
+  private applySelectionStyle(selectedName: string | null): void {
+    if (!this.map || !this.loaded) return;
+    const match = ['==', ['get', 'name'], selectedName ?? '__none__'];
+
+    this.map.setPaintProperty(POINTS_LAYER_ID, 'circle-radius', [
+      'case',
+      match,
+      11,
+      6,
+    ]);
+    this.map.setPaintProperty(POINTS_LAYER_ID, 'circle-color', [
+      'case',
+      match,
+      '#ffd60a',
+      '#e63946',
+    ]);
+    this.map.setPaintProperty(POINTS_LAYER_ID, 'circle-stroke-color', [
+      'case',
+      match,
+      '#1a1a1a',
+      '#ffffff',
+    ]);
+  }
+
+  clearSelection(): void {
+    this.selectedFacility.set(null);
+    this.applySelectionStyle(null);
   }
 
   updateRadius(radiusMiles: RadiusMiles | null): void {

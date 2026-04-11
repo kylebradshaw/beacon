@@ -13,13 +13,15 @@ import { FacilityLayerService } from './facility-layer.service';
 import { FilterService } from '../filters/filter.service';
 import { TractDetailComponent } from './tract-detail';
 import { FacilityDetailComponent } from './facility-detail';
+import { LegendComponent } from './legend';
 
 @Component({
   selector: 'app-map',
   standalone: true,
-  imports: [TractDetailComponent, FacilityDetailComponent],
+  imports: [TractDetailComponent, FacilityDetailComponent, LegendComponent],
   template: `
     <div #mapContainer class="map-container"></div>
+    <app-legend />
     @if (populationLayer.selectedTract(); as tract) {
       <app-tract-detail [tract]="tract" />
     }

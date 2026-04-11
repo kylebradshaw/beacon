@@ -67,8 +67,28 @@ async function main() {
     const dph = await fetchFacilities(excelBuffer.buffer as ArrayBuffer);
     console.log(`  Got ${dph.length} geocoded DPH facilities`);
     allFacilities.push(...dph);
+  } else if (process.env['BEACON_ALLOW_NPI_ONLY'] === '1') {
+    console.warn(
+      `\n[4/6] WARNING: DPH Excel not found at ${DPH_EXCEL_PATH}. ` +
+        `Proceeding NPI-only because BEACON_ALLOW_NPI_ONLY=1 is set. ` +
+        `Facility capacity will be 0 for every record.`,
+    );
   } else {
-    console.log(`\n[4/6] Skipping DPH Excel — not found at ${DPH_EXCEL_PATH}`);
+    console.error(
+      `\n[4/6] ERROR: DPH Excel not found at ${DPH_EXCEL_PATH}\n` +
+        `\n` +
+        `  The NPI Registry does not publish licensed capacity. Without the DPH list,\n` +
+        `  every facility's capacity will be 0 and the site feasibility calculator will\n` +
+        `  be meaningless.\n` +
+        `\n` +
+        `  Download "Adult Day Health" facilities from:\n` +
+        `    https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities\n` +
+        `  and save the Excel file to:\n` +
+        `    ${DPH_EXCEL_PATH}\n` +
+        `\n` +
+        `  To proceed NPI-only anyway (not recommended), rerun with BEACON_ALLOW_NPI_ONLY=1.\n`,
+    );
+    process.exit(1);
   }
 
   console.log('\n[5/6] Fetching NPI Registry facilities...');

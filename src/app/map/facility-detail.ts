@@ -13,10 +13,17 @@ import type { FacilityProperties, RadiusMiles } from './facility-layer.service';
       </div>
       <div class="address">{{ facility.address }}, {{ facility.city }} {{ facility.zip }}</div>
       <div class="metrics">
-        <div class="metric">
-          <span class="metric-label">Capacity</span>
-          <span class="metric-value">{{ facility.capacity }}</span>
-        </div>
+        @if (facility.capacity > 0) {
+          <div class="metric">
+            <span class="metric-label">Capacity</span>
+            <span class="metric-value">{{ facility.capacity }}</span>
+          </div>
+        } @else {
+          <div class="metric unknown" title="Capacity is only published in the MA DPH license list. This facility is NPI-only.">
+            <span class="metric-label">Capacity</span>
+            <span class="metric-value">—</span>
+          </div>
+        }
         <div class="metric highlight">
           <span class="metric-label">65+ within {{ activeRadiusLabel }}</span>
           <span class="metric-value">{{ activePop | number }}</span>
