@@ -43,6 +43,7 @@ __screenshots__/
 # Environment
 .env
 .env.local
+/src/environments/environment.local.ts
 
 # System files
 .DS_Store
