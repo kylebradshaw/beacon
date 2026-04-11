@@ -1,4 +1,6 @@
-@if (isTooNarrow()) {
+@if (!auth.isAuthenticated()) {
+  <app-login />
+} @else if (isTooNarrow()) {
   <div class="responsive-gate">
     <div class="gate-content">
       <h1>Beacon</h1>
