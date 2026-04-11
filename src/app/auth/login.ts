@@ -8,13 +8,13 @@ import { AuthService } from './auth.service';
     <div class="login-gate">
       <div class="login-content">
         <h1>Beacon</h1>
-        <p>Enter the password to continue</p>
+        <p>Enter today's code to continue</p>
         <form (submit)="onSubmit($event)">
           <input
-            #passwordInput
-            type="password"
-            placeholder="Password"
-            autocomplete="current-password"
+            #codeInput
+            type="text"
+            placeholder="BEACON-XXXX-XXXX"
+            autocomplete="off"
             [disabled]="auth.loading()"
           />
           <button type="submit" [disabled]="auth.loading()">

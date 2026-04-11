@@ -3,6 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 import { AuthService } from './auth.service';
 
+const FAKE_TOKEN = `${Date.now()}:${Date.now() + 86400000}:fakesig`;
+const EXPIRED_TOKEN = `${Date.now() - 86400000}:${Date.now() - 1000}:fakesig`;
+
 describe('AuthService', () => {
   let service: AuthService;
   let httpMock: HttpTestingController;
@@ -25,24 +28,24 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBe(true);
   });
 
-  it('should start as authenticated when session exists', () => {
-    sessionStorage.setItem('beacon_auth', 'true');
+  it('should start as authenticated when a valid token exists in session', () => {
+    sessionStorage.setItem('beacon_token', FAKE_TOKEN);
     const freshService = TestBed.inject(AuthService);
     expect(freshService.isAuthenticated()).toBe(true);
   });
 
-  it('should set authenticated on successful login', () => {
+  it('should set authenticated on successful login with token', () => {
     service.isAuthenticated.set(false);
-    service.login('correct');
+    service.login('BEACON-1234-5678');
 
     const req = httpMock.expectOne('/api/authenticate');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ password: 'correct' });
-    req.flush({ authenticated: true });
+    expect(req.request.body).toEqual({ password: 'BEACON-1234-5678' });
+    req.flush({ token: FAKE_TOKEN });
 
     expect(service.isAuthenticated()).toBe(true);
     expect(service.error()).toBeNull();
-    expect(sessionStorage.getItem('beacon_auth')).toBe('true');
+    expect(sessionStorage.getItem('beacon_token')).toBe(FAKE_TOKEN);
   });
 
   it('should set error on 401 response', () => {
@@ -50,10 +53,10 @@ describe('AuthService', () => {
     service.login('wrong');
 
     const req = httpMock.expectOne('/api/authenticate');
-    req.flush({ error: 'Invalid password' }, { status: 401, statusText: 'Unauthorized' });
+    req.flush({ error: 'Invalid code' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(service.isAuthenticated()).toBe(false);
-    expect(service.error()).toBe('Invalid password');
+    expect(service.error()).toBe('Invalid code');
   });
 
   it('should set error on server error', () => {
@@ -75,17 +78,17 @@ describe('AuthService', () => {
     expect(service.loading()).toBe(true);
 
     const req = httpMock.expectOne('/api/authenticate');
-    req.flush({ authenticated: true });
+    req.flush({ token: FAKE_TOKEN });
     expect(service.loading()).toBe(false);
   });
 
   it('should clear session on logout', () => {
     service.isAuthenticated.set(true);
-    sessionStorage.setItem('beacon_auth', 'true');
+    sessionStorage.setItem('beacon_token', FAKE_TOKEN);
 
     service.logout();
 
     expect(service.isAuthenticated()).toBe(false);
-    expect(sessionStorage.getItem('beacon_auth')).toBeNull();
+    expect(sessionStorage.getItem('beacon_token')).toBeNull();
   });
 });

@@ -36,9 +36,9 @@ describe('LoginComponent', () => {
     expect(el.querySelector('h1')?.textContent).toBe('Beacon');
   });
 
-  it('should render a password input', () => {
+  it('should render a text input for code entry', () => {
     const el: HTMLElement = fixture.nativeElement;
-    const input = el.querySelector('input[type="password"]');
+    const input = el.querySelector('input[type="text"]');
     expect(input).toBeTruthy();
   });
 
@@ -53,15 +53,15 @@ describe('LoginComponent', () => {
     const input = el.querySelector('input') as HTMLInputElement;
     const form = el.querySelector('form') as HTMLFormElement;
 
-    input.value = 'test-password';
+    input.value = 'BEACON-1234-5678';
     input.dispatchEvent(new Event('input'));
     form.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
-    expect(mockAuth.login).toHaveBeenCalledWith('test-password');
+    expect(mockAuth.login).toHaveBeenCalledWith('BEACON-1234-5678');
   });
 
-  it('should not call auth.login with empty password', () => {
+  it('should not call auth.login with empty code', () => {
     const el: HTMLElement = fixture.nativeElement;
     const form = el.querySelector('form') as HTMLFormElement;
 
@@ -72,12 +72,12 @@ describe('LoginComponent', () => {
   });
 
   it('should display error message when auth has error', () => {
-    mockAuth.error.set('Invalid password');
+    mockAuth.error.set('Invalid code');
     fixture.detectChanges();
 
     const el: HTMLElement = fixture.nativeElement;
     const errorEl = el.querySelector('.error');
-    expect(errorEl?.textContent).toContain('Invalid password');
+    expect(errorEl?.textContent).toContain('Invalid code');
   });
 
   it('should show loading state on button', () => {

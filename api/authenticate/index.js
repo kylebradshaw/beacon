@@ -1,10 +1,11 @@
-const crypto = require('crypto');
+const { deriveCodeForDate } = require('./lib/code-derivation');
+const { sign, TOKEN_TTL_MS } = require('./lib/token');
 
 module.exports = async function (context, req) {
   const password = req.body?.password;
-  const expected = process.env.AUTH_PASSWORD;
+  const seed = process.env.AUTH_SEED;
 
-  if (!expected) {
+  if (!seed) {
     context.res = {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
@@ -17,28 +18,35 @@ module.exports = async function (context, req) {
     context.res = {
       status: 401,
       headers: { 'Content-Type': 'application/json' },
-      body: { error: 'Invalid password' },
+      body: { error: 'Invalid code' },
     };
     return;
   }
 
-  const pwBuf = Buffer.from(password);
+  const expected = deriveCodeForDate(seed, new Date());
+  const normalizedInput = password.trim().toUpperCase();
+
+  const crypto = require('crypto');
+  const inputBuf = Buffer.from(normalizedInput);
   const expectedBuf = Buffer.from(expected);
   const valid =
-    pwBuf.length === expectedBuf.length &&
-    crypto.timingSafeEqual(pwBuf, expectedBuf);
+    inputBuf.length === expectedBuf.length &&
+    crypto.timingSafeEqual(inputBuf, expectedBuf);
 
   if (valid) {
+    const iat = Date.now();
+    const exp = iat + TOKEN_TTL_MS;
+    const token = sign(seed, iat, exp);
     context.res = {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: { authenticated: true },
+      body: { token },
     };
   } else {
     context.res = {
       status: 401,
       headers: { 'Content-Type': 'application/json' },
-      body: { error: 'Invalid password' },
+      body: { error: 'Invalid code' },
     };
   }
 };

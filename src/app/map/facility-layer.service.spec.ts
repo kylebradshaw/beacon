@@ -29,6 +29,7 @@ function createMockMap() {
       const fn = handler ?? (layerOrHandler as Function);
       (handlers[key] ??= []).push(fn);
     }),
+    setPaintProperty: vi.fn(),
     _handlers: handlers,
     _sources: sources,
   };
