@@ -42,6 +42,12 @@ export const LANGUAGE_OPTIONS: { value: LanguageKey; label: string }[] = [
   { value: 'language_arabic', label: 'Arabic' },
 ];
 
+export const RADIUS_OPTIONS: { value: string; label: string }[] = [
+  { value: '5', label: '5 mi' },
+  { value: '10', label: '10 mi' },
+  { value: '15', label: '15 mi' },
+];
+
 export const MA_MEDIAN_INCOME = 89_026;
 
 export const INCOME_OPTIONS: { value: IncomeBracket; label: string; min: number; max: number }[] = [

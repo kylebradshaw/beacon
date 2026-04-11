@@ -28,9 +28,9 @@ describe('ToolbarComponent', () => {
     expect(wordmark?.textContent).toContain('Beacon');
   });
 
-  it('should render age, language, and income selects', () => {
+  it('should render age, language, income, and radius selects', () => {
     const selects = fixture.nativeElement.querySelectorAll('select');
-    expect(selects.length).toBe(3);
+    expect(selects.length).toBe(4);
   });
 
   it('should default age select to 65+', async () => {
@@ -70,5 +70,22 @@ describe('ToolbarComponent', () => {
     incomeSelect.value = 'well-below';
     incomeSelect.dispatchEvent(new Event('change'));
     expect(filters.incomeBracket()).toBe('well-below');
+  });
+
+  it('should update filter service on radius change', () => {
+    const selects: NodeListOf<HTMLSelectElement> = fixture.nativeElement.querySelectorAll('select');
+    const radiusSelect = selects[3];
+    radiusSelect.value = '10';
+    radiusSelect.dispatchEvent(new Event('change'));
+    expect(filters.facilityRadius()).toBe(10);
+  });
+
+  it('should clear radius filter when Off selected', () => {
+    filters.facilityRadius.set(10);
+    const selects: NodeListOf<HTMLSelectElement> = fixture.nativeElement.querySelectorAll('select');
+    const radiusSelect = selects[3];
+    radiusSelect.value = '';
+    radiusSelect.dispatchEvent(new Event('change'));
+    expect(filters.facilityRadius()).toBeNull();
   });
 });

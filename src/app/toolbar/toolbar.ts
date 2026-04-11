@@ -7,7 +7,9 @@ import {
   AGE_OPTIONS,
   LANGUAGE_OPTIONS,
   INCOME_OPTIONS,
+  RADIUS_OPTIONS,
 } from '../filters/filter.types';
+import type { RadiusMiles } from '../map/facility-layer.service';
 
 @Component({
   selector: 'app-toolbar',
@@ -19,6 +21,7 @@ export class ToolbarComponent {
   readonly ageOptions = AGE_OPTIONS;
   readonly languageOptions = LANGUAGE_OPTIONS;
   readonly incomeOptions = INCOME_OPTIONS;
+  readonly radiusOptions = RADIUS_OPTIONS;
 
   constructor(readonly filters: FilterService) {}
 
@@ -35,5 +38,10 @@ export class ToolbarComponent {
   onIncomeChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
     this.filters.incomeBracket.set(value === '' ? null : (value as IncomeBracket));
+  }
+
+  onRadiusChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.filters.facilityRadius.set(value === '' ? null : (Number(value) as RadiusMiles));
   }
 }

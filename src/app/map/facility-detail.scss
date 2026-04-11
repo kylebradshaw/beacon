@@ -1,0 +1,86 @@
+.facility-detail {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: 260px;
+  background: rgba(20, 20, 40, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 14px;
+  color: #e0e0e0;
+  font-size: 12px;
+  z-index: 5;
+  backdrop-filter: blur(8px);
+}
+
+.header {
+  margin-bottom: 4px;
+}
+
+.facility-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.address {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.metrics {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.metric {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  padding: 6px;
+  text-align: center;
+}
+
+.metric.highlight {
+  background: rgba(230, 57, 70, 0.15);
+  border: 1px solid rgba(230, 57, 70, 0.3);
+}
+
+.metric-label {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 2px;
+}
+
+.metric-value {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.radius-pops {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.radius-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 4px;
+}
+
+.radius-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.radius-value {
+  font-size: 11px;
+  font-weight: 500;
+}

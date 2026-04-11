@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapComponent } from './map';
 import { MapCoreService } from './map-core.service';
 import { PopulationLayerService } from './population-layer.service';
+import { FacilityLayerService } from './facility-layer.service';
 
 describe('MapComponent', () => {
   let fixture: ComponentFixture<MapComponent>;
@@ -15,6 +16,12 @@ describe('MapComponent', () => {
     addToMap: ReturnType<typeof vi.fn>;
     updateChoropleth: ReturnType<typeof vi.fn>;
     selectedTract: ReturnType<typeof signal>;
+  };
+  let mockFacilityLayer: {
+    addToMap: ReturnType<typeof vi.fn>;
+    updateRadius: ReturnType<typeof vi.fn>;
+    selectedFacility: ReturnType<typeof signal>;
+    radiusMiles: ReturnType<typeof signal>;
   };
   let mapOnHandler: Record<string, Function>;
 
@@ -37,11 +44,19 @@ describe('MapComponent', () => {
       selectedTract: signal(null),
     };
 
+    mockFacilityLayer = {
+      addToMap: vi.fn().mockResolvedValue(undefined),
+      updateRadius: vi.fn(),
+      selectedFacility: signal(null),
+      radiusMiles: signal(null),
+    };
+
     await TestBed.configureTestingModule({
       imports: [MapComponent],
       providers: [
         { provide: MapCoreService, useValue: mockMapCoreService },
         { provide: PopulationLayerService, useValue: mockPopulationLayer },
+        { provide: FacilityLayerService, useValue: mockFacilityLayer },
       ],
     }).compileComponents();
 
@@ -60,11 +75,12 @@ describe('MapComponent', () => {
     );
   });
 
-  it('should add population layer on map load', () => {
+  it('should add population and facility layers on map load', () => {
     fixture.detectChanges();
     expect(mapOnHandler['load']).toBeDefined();
     mapOnHandler['load']();
     expect(mockPopulationLayer.addToMap).toHaveBeenCalled();
+    expect(mockFacilityLayer.addToMap).toHaveBeenCalled();
   });
 
   it('should destroy map on component destroy', () => {

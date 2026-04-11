@@ -1,0 +1,75 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Golden Way Adult Day Health",
+        "address": "107 Bear Hill Rd",
+        "city": "Waltham",
+        "zip": "02451",
+        "capacity": 60,
+        "pop65plus_5mi": 45200,
+        "pop65plus_10mi": 142800,
+        "pop65plus_15mi": 298500
+      },
+      "geometry": { "type": "Point", "coordinates": [-71.2357, 42.3917] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Element Care Adult Day Program",
+        "address": "10 Crest Ave",
+        "city": "Lynn",
+        "zip": "01905",
+        "capacity": 40,
+        "pop65plus_5mi": 32100,
+        "pop65plus_10mi": 95400,
+        "pop65plus_15mi": 215600
+      },
+      "geometry": { "type": "Point", "coordinates": [-70.9495, 42.4668] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Brockton Adult Day Health",
+        "address": "1015 Main St",
+        "city": "Brockton",
+        "zip": "02301",
+        "capacity": 50,
+        "pop65plus_5mi": 18900,
+        "pop65plus_10mi": 68200,
+        "pop65plus_15mi": 195700
+      },
+      "geometry": { "type": "Point", "coordinates": [-71.0184, 42.0834] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Greater Springfield Senior Services",
+        "address": "66 Industry Ave",
+        "city": "Springfield",
+        "zip": "01104",
+        "capacity": 45,
+        "pop65plus_5mi": 22300,
+        "pop65plus_10mi": 51700,
+        "pop65plus_15mi": 89400
+      },
+      "geometry": { "type": "Point", "coordinates": [-72.5898, 42.1015] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Worcester Adult Day Health Center",
+        "address": "489 Main St",
+        "city": "Worcester",
+        "zip": "01608",
+        "capacity": 55,
+        "pop65plus_5mi": 25600,
+        "pop65plus_10mi": 58900,
+        "pop65plus_15mi": 112300
+      },
+      "geometry": { "type": "Point", "coordinates": [-71.8023, 42.2626] }
+    }
+  ]
+}

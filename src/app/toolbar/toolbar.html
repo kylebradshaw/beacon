@@ -30,5 +30,17 @@
         }
       </select>
     </label>
+
+    <span class="separator"></span>
+
+    <label class="filter-group">
+      <span class="filter-label">Radius</span>
+      <select (change)="onRadiusChange($event)">
+        <option value="" [selected]="filters.facilityRadius() === null">Off</option>
+        @for (opt of radiusOptions; track opt.value) {
+          <option [value]="opt.value" [selected]="opt.value === '' + filters.facilityRadius()">{{ opt.label }}</option>
+        }
+      </select>
+    </label>
   </div>
 </header>

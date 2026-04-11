@@ -5,12 +5,14 @@ import {
   type IncomeBracket,
   INCOME_OPTIONS,
 } from './filter.types';
+import type { RadiusMiles } from '../map/facility-layer.service';
 
 @Injectable({ providedIn: 'root' })
 export class FilterService {
   readonly ageBracket = signal<AgeBracket>('age_pop65plus');
   readonly language = signal<LanguageKey | null>(null);
   readonly incomeBracket = signal<IncomeBracket | null>(null);
+  readonly facilityRadius = signal<RadiusMiles | null>(null);
 
   readonly activeColorProperty = computed<string>(() => {
     return this.language() ?? this.ageBracket();

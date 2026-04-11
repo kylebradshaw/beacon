@@ -74,3 +74,25 @@ export interface FlatTractProperties {
   areaLandSqMi: number;
   pop65plusDensity: number;
 }
+
+export interface FacilityData {
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  zip: string;
+  capacity: number;
+  lat: number;
+  lng: number;
+}
+
+export interface FlatFacilityProperties {
+  name: string;
+  address: string;
+  city: string;
+  zip: string;
+  capacity: number;
+  pop65plus_5mi: number;
+  pop65plus_10mi: number;
+  pop65plus_15mi: number;
+}
