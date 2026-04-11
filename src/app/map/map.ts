@@ -6,6 +6,7 @@ import {
   ViewChild,
   effect,
 } from '@angular/core';
+import mapboxgl from 'mapbox-gl';
 import { MapCoreService } from './map-core.service';
 import { PopulationLayerService } from './population-layer.service';
 import { FacilityLayerService } from './facility-layer.service';
@@ -51,10 +52,24 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     const map = this.mapCore.initialize(this.mapContainer.nativeElement);
-    map.on('load', () => {
-      this.populationLayer.addToMap(map);
-      this.facilityLayer.addToMap(map);
+    map.on('load', () => this.addLayers(map));
+    map.on('style.load', () => {
+      if (this.populationLayer.isLoaded() || this.facilityLayer.isLoaded()) {
+        this.populationLayer.resetLoaded();
+        this.facilityLayer.resetLoaded();
+        this.addLayers(map);
+      }
     });
+  }
+
+  private async addLayers(map: mapboxgl.Map): Promise<void> {
+    await this.populationLayer.addToMap(map);
+    await this.facilityLayer.addToMap(map);
+    this.populationLayer.updateChoropleth(
+      this.filters.activeColorProperty(),
+      this.filters.incomeRange(),
+    );
+    this.facilityLayer.updateRadius(this.filters.facilityRadius());
   }
 
   ngOnDestroy(): void {

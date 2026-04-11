@@ -42,5 +42,11 @@
         }
       </select>
     </label>
+
+    <span class="separator"></span>
+
+    <button class="style-toggle" (click)="mapCore.toggleStyle()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
+      {{ mapCore.mapStyle() === 'dark' ? 'Light' : 'Dark' }}
+    </button>
   </div>
 </header>

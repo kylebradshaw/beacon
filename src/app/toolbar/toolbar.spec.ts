@@ -1,15 +1,26 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToolbarComponent } from './toolbar';
 import { FilterService } from '../filters/filter.service';
+import { MapCoreService } from '../map/map-core.service';
 
 describe('ToolbarComponent', () => {
   let fixture: ComponentFixture<ToolbarComponent>;
   let component: ToolbarComponent;
   let filters: FilterService;
+  let mockMapCore: { mapStyle: ReturnType<typeof signal>; toggleStyle: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
+    mockMapCore = {
+      mapStyle: signal<'dark' | 'light'>('dark'),
+      toggleStyle: vi.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [ToolbarComponent],
+      providers: [
+        { provide: MapCoreService, useValue: mockMapCore },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ToolbarComponent);
@@ -87,5 +98,24 @@ describe('ToolbarComponent', () => {
     radiusSelect.value = '';
     radiusSelect.dispatchEvent(new Event('change'));
     expect(filters.facilityRadius()).toBeNull();
+  });
+
+  it('should render a style toggle button', () => {
+    const btn = fixture.nativeElement.querySelector('.style-toggle');
+    expect(btn).toBeTruthy();
+    expect(btn.textContent.trim()).toBe('Light');
+  });
+
+  it('should call toggleStyle on button click', () => {
+    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.style-toggle');
+    btn.click();
+    expect(mockMapCore.toggleStyle).toHaveBeenCalled();
+  });
+
+  it('should show Dark label when in light mode', () => {
+    mockMapCore.mapStyle.set('light');
+    fixture.detectChanges();
+    const btn = fixture.nativeElement.querySelector('.style-toggle');
+    expect(btn.textContent.trim()).toBe('Dark');
   });
 });

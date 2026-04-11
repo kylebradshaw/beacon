@@ -8,55 +8,68 @@ import { FacilityLayerService } from './facility-layer.service';
 describe('MapComponent', () => {
   let fixture: ComponentFixture<MapComponent>;
   let component: MapComponent;
-  let mockMapCoreService: {
+  let mockMapCore: {
     initialize: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
+    mapStyle: ReturnType<typeof signal<'dark' | 'light'>>;
+    toggleStyle: ReturnType<typeof vi.fn>;
   };
-  let mockPopulationLayer: {
+  let mockPopLayer: {
     addToMap: ReturnType<typeof vi.fn>;
     updateChoropleth: ReturnType<typeof vi.fn>;
     selectedTract: ReturnType<typeof signal>;
+    isLoaded: ReturnType<typeof vi.fn>;
+    resetLoaded: ReturnType<typeof vi.fn>;
   };
-  let mockFacilityLayer: {
+  let mockFacLayer: {
     addToMap: ReturnType<typeof vi.fn>;
     updateRadius: ReturnType<typeof vi.fn>;
     selectedFacility: ReturnType<typeof signal>;
     radiusMiles: ReturnType<typeof signal>;
+    isLoaded: ReturnType<typeof vi.fn>;
+    resetLoaded: ReturnType<typeof vi.fn>;
   };
-  let mapOnHandler: Record<string, Function>;
+  let mapHandlers: Record<string, Function[]>;
 
   beforeEach(async () => {
-    mapOnHandler = {};
+    mapHandlers = {};
     const fakeMap = {
       on: vi.fn((event: string, handler: Function) => {
-        mapOnHandler[event] = handler;
+        if (!mapHandlers[event]) mapHandlers[event] = [];
+        mapHandlers[event].push(handler);
       }),
     };
 
-    mockMapCoreService = {
+    mockMapCore = {
       initialize: vi.fn().mockReturnValue(fakeMap),
       destroy: vi.fn(),
+      mapStyle: signal<'dark' | 'light'>('dark'),
+      toggleStyle: vi.fn(),
     };
 
-    mockPopulationLayer = {
+    mockPopLayer = {
       addToMap: vi.fn().mockResolvedValue(undefined),
       updateChoropleth: vi.fn(),
       selectedTract: signal(null),
+      isLoaded: vi.fn().mockReturnValue(false),
+      resetLoaded: vi.fn(),
     };
 
-    mockFacilityLayer = {
+    mockFacLayer = {
       addToMap: vi.fn().mockResolvedValue(undefined),
       updateRadius: vi.fn(),
       selectedFacility: signal(null),
       radiusMiles: signal(null),
+      isLoaded: vi.fn().mockReturnValue(false),
+      resetLoaded: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
       imports: [MapComponent],
       providers: [
-        { provide: MapCoreService, useValue: mockMapCoreService },
-        { provide: PopulationLayerService, useValue: mockPopulationLayer },
-        { provide: FacilityLayerService, useValue: mockFacilityLayer },
+        { provide: MapCoreService, useValue: mockMapCore },
+        { provide: PopulationLayerService, useValue: mockPopLayer },
+        { provide: FacilityLayerService, useValue: mockFacLayer },
       ],
     }).compileComponents();
 
@@ -70,22 +83,45 @@ describe('MapComponent', () => {
 
   it('should initialize map on view init', () => {
     fixture.detectChanges();
-    expect(mockMapCoreService.initialize).toHaveBeenCalledWith(
+    expect(mockMapCore.initialize).toHaveBeenCalledWith(
       expect.any(HTMLElement),
     );
   });
 
-  it('should add population and facility layers on map load', () => {
+  it('should add population and facility layers on map load', async () => {
     fixture.detectChanges();
-    expect(mapOnHandler['load']).toBeDefined();
-    mapOnHandler['load']();
-    expect(mockPopulationLayer.addToMap).toHaveBeenCalled();
-    expect(mockFacilityLayer.addToMap).toHaveBeenCalled();
+    expect(mapHandlers['load']).toBeDefined();
+    await mapHandlers['load'][0]();
+    expect(mockPopLayer.addToMap).toHaveBeenCalled();
+    expect(mockFacLayer.addToMap).toHaveBeenCalled();
+  });
+
+  it('should re-add layers on style change', async () => {
+    fixture.detectChanges();
+    await mapHandlers['load'][0]();
+    mockPopLayer.isLoaded.mockReturnValue(true);
+    mockPopLayer.addToMap.mockClear();
+    mockFacLayer.addToMap.mockClear();
+
+    const styleLoadHandler = mapHandlers['style.load'][0];
+    await styleLoadHandler();
+
+    expect(mockPopLayer.resetLoaded).toHaveBeenCalled();
+    expect(mockFacLayer.resetLoaded).toHaveBeenCalled();
+    expect(mockPopLayer.addToMap).toHaveBeenCalled();
+    expect(mockFacLayer.addToMap).toHaveBeenCalled();
+  });
+
+  it('should not re-add layers on initial style.load', async () => {
+    fixture.detectChanges();
+    const styleLoadHandler = mapHandlers['style.load'][0];
+    await styleLoadHandler();
+    expect(mockPopLayer.resetLoaded).not.toHaveBeenCalled();
   });
 
   it('should destroy map on component destroy', () => {
     fixture.detectChanges();
     component.ngOnDestroy();
-    expect(mockMapCoreService.destroy).toHaveBeenCalled();
+    expect(mockMapCore.destroy).toHaveBeenCalled();
   });
 });

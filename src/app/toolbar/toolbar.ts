@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FilterService } from '../filters/filter.service';
+import { MapCoreService } from '../map/map-core.service';
 import {
   type AgeBracket,
   type LanguageKey,
@@ -23,7 +24,10 @@ export class ToolbarComponent {
   readonly incomeOptions = INCOME_OPTIONS;
   readonly radiusOptions = RADIUS_OPTIONS;
 
-  constructor(readonly filters: FilterService) {}
+  constructor(
+    readonly filters: FilterService,
+    readonly mapCore: MapCoreService,
+  ) {}
 
   onAgeChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value as AgeBracket;

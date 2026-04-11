@@ -148,6 +148,10 @@ export class PopulationLayerService {
   isLoaded(): boolean {
     return this.loaded;
   }
+
+  resetLoaded(): void {
+    this.loaded = false;
+  }
 }
 
 export { SOURCE_ID, FILL_LAYER_ID, LINE_LAYER_ID, HIGHLIGHT_LAYER_ID, COLOR_RAMP, buildFillColor, buildIncomeOpacity };

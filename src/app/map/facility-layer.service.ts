@@ -150,6 +150,10 @@ export class FacilityLayerService {
   isLoaded(): boolean {
     return this.loaded;
   }
+
+  resetLoaded(): void {
+    this.loaded = false;
+  }
 }
 
 export {

@@ -35,6 +35,12 @@ export class MapCoreService {
     return this.map;
   }
 
+  toggleStyle(): void {
+    if (!this.map) return;
+    this.mapStyle.set(this.mapStyle() === 'dark' ? 'light' : 'dark');
+    this.map.setStyle(this.styleUrl);
+  }
+
   destroy(): void {
     this.map?.remove();
     this.map = null;
