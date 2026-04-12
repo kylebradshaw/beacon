@@ -20,7 +20,12 @@
       "Bash(curl -s \"https://npiregistry.cms.hhs.gov/api/?taxonomy_description=Adult+Day+Care&state=MA&limit=200&skip=200&version=2.1\")",
       "Bash(pnpm test:scripts)",
       "Bash(gh repo:*)",
-      "Bash(gh run:*)"
+      "Bash(gh run:*)",
+      "WebFetch(domain:angular.dev)",
+      "Bash(npx ng:*)",
+      "WebFetch(domain:api.github.com)",
+      "Bash(gh auth:*)",
+      "Bash(gh issue:*)"
     ]
   },
   "sandbox": {
