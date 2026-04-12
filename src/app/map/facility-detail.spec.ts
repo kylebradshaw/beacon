@@ -32,6 +32,12 @@ describe('FacilityDetailComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should render with overlay card data-slot', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const card = el.querySelector('[data-slot="overlay-card"]');
+    expect(card).toBeTruthy();
+  });
+
   it('should display facility name', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.facility-name')?.textContent).toContain('Test Adult Day Health');
@@ -69,5 +75,28 @@ describe('FacilityDetailComponent', () => {
   it('should display all three radius population rows', () => {
     const rows = fixture.nativeElement.querySelectorAll('.radius-row');
     expect(rows.length).toBe(3);
+  });
+
+  it('should have a close button', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const btn = el.querySelector('.close-btn');
+    expect(btn).toBeTruthy();
+    expect(btn?.getAttribute('aria-label')).toBe('Close facility detail');
+  });
+
+  it('should emit closed when close button is clicked', () => {
+    let emitted = false;
+    component.closed.subscribe(() => (emitted = true));
+    const el: HTMLElement = fixture.nativeElement;
+    const btn = el.querySelector<HTMLButtonElement>('.close-btn');
+    btn?.click();
+    expect(emitted).toBe(true);
+  });
+
+  it('should render highlight metric for 65+ population', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const highlight = el.querySelector('.metric.highlight');
+    expect(highlight).toBeTruthy();
+    expect(highlight?.textContent).toContain('65+');
   });
 });

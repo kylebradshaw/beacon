@@ -1,0 +1,47 @@
+<div class="facility-detail" hlmOverlayCard>
+  <button class="close-btn" (click)="closed.emit()" aria-label="Close facility detail">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <line x1="18" y1="6" x2="6" y2="18"/>
+      <line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+  </button>
+
+  <div class="header">
+    <a class="facility-name" [href]="searchUrl" target="_blank" rel="noopener">{{ facility.name }} ↗</a>
+  </div>
+  <a class="address" [href]="mapsUrl" target="_blank" rel="noopener">{{ facility.address }}, {{ facility.city }} {{ facility.zip }} ↗</a>
+  <div class="metrics">
+    @if (facility.capacity > 0) {
+      <div class="metric">
+        <span class="metric-label">Capacity</span>
+        <span class="metric-value">{{ facility.capacity }}</span>
+      </div>
+    } @else {
+      <div class="metric unknown" title="Capacity is only published in the MA DPH license list. This facility is NPI-only.">
+        <span class="metric-label">Capacity</span>
+        <span class="metric-value">—</span>
+      </div>
+    }
+    <div class="metric highlight">
+      <span class="metric-label">65+ within {{ activeRadiusLabel }}</span>
+      <span class="metric-value">{{ activePop | number }}</span>
+    </div>
+  </div>
+  <div class="radius-pops">
+    <div class="radius-row">
+      <span class="radius-label">5 mi</span>
+      <span class="radius-value">{{ facility.pop65plus_5mi | number }}</span>
+    </div>
+    <div class="radius-row">
+      <span class="radius-label">10 mi</span>
+      <span class="radius-value">{{ facility.pop65plus_10mi | number }}</span>
+    </div>
+    <div class="radius-row">
+      <span class="radius-label">15 mi</span>
+      <span class="radius-value">{{ facility.pop65plus_15mi | number }}</span>
+    </div>
+  </div>
+  @if (facility.npi) {
+    <a class="npi-link" [href]="npiUrl" target="_blank" rel="noopener">NPI Registry ↗</a>
+  }
+</div>

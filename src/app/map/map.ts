@@ -26,7 +26,7 @@ import { LegendComponent } from './legend';
       <app-tract-detail [tract]="tract" (closed)="populationLayer.selectedTract.set(null)" />
     }
     @if (facilityLayer.selectedFacility(); as facility) {
-      <app-facility-detail [facility]="facility" [activeRadius]="facilityLayer.radiusMiles()" />
+      <app-facility-detail [facility]="facility" [activeRadius]="facilityLayer.radiusMiles()" (closed)="facilityLayer.selectedFacility.set(null)" />
     }
   `,
   styleUrl: './map.scss',
