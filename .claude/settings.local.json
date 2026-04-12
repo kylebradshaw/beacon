@@ -25,7 +25,8 @@
       "Bash(npx ng:*)",
       "WebFetch(domain:api.github.com)",
       "Bash(gh auth:*)",
-      "Bash(gh issue:*)"
+      "Bash(gh issue:*)",
+      "Bash(pnpm run:*)"
     ]
   },
   "sandbox": {

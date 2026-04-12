@@ -101,7 +101,13 @@ Rerun `pnpm ingest` any time the DPH Excel is refreshed or the Census vintage ch
 
 `./ralph/once.sh "./plans/admin-analytics-plan.md ./prd/admin-analytics-prd.md"`
 
+### LOCAL AFK
+
 `./ralph/afk.sh "./plans/beacon-mvp.md ./prd/beacon-mvp.md" 20`
+
+### GH ISSUES AFK
+
+`./ralph/afk.sh 20`
 
 ## RESOURCES
 
