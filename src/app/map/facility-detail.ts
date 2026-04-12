@@ -9,9 +9,9 @@ import type { FacilityProperties, RadiusMiles } from './facility-layer.service';
   template: `
     <div class="facility-detail">
       <div class="header">
-        <span class="facility-name">{{ facility.name }}</span>
+        <a class="facility-name" [href]="searchUrl" target="_blank" rel="noopener">{{ facility.name }} ↗</a>
       </div>
-      <div class="address">{{ facility.address }}, {{ facility.city }} {{ facility.zip }}</div>
+      <a class="address" [href]="mapsUrl" target="_blank" rel="noopener">{{ facility.address }}, {{ facility.city }} {{ facility.zip }} ↗</a>
       <div class="metrics">
         @if (facility.capacity > 0) {
           <div class="metric">
@@ -43,6 +43,9 @@ import type { FacilityProperties, RadiusMiles } from './facility-layer.service';
           <span class="radius-value">{{ facility.pop65plus_15mi | number }}</span>
         </div>
       </div>
+      @if (facility.npi) {
+        <a class="npi-link" [href]="npiUrl" target="_blank" rel="noopener">NPI Registry ↗</a>
+      }
     </div>
   `,
   styleUrl: './facility-detail.scss',
@@ -53,6 +56,20 @@ export class FacilityDetailComponent {
 
   get activeRadiusLabel(): string {
     return this.activeRadius ? `${this.activeRadius} mi` : '10 mi';
+  }
+
+  get searchUrl(): string {
+    const q = encodeURIComponent(`${this.facility.name} ${this.facility.city}, MA`);
+    return `https://www.google.com/search?q=${q}`;
+  }
+
+  get mapsUrl(): string {
+    const q = encodeURIComponent(`${this.facility.address}, ${this.facility.city}, MA ${this.facility.zip}`);
+    return `https://www.google.com/maps/search/?api=1&query=${q}`;
+  }
+
+  get npiUrl(): string {
+    return `https://npiregistry.cms.hhs.gov/provider-view/${this.facility.npi}`;
   }
 
   get activePop(): number {

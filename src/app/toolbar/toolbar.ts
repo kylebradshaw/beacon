@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed, ElementRef, HostListener } from '@angular/core';
 import { FilterService } from '../filters/filter.service';
 import { MapCoreService } from '../map/map-core.service';
 import {
@@ -27,6 +27,18 @@ export class ToolbarComponent {
   readonly incomeOptions = INCOME_OPTIONS;
   readonly radiusOptions = RADIUS_OPTIONS;
 
+  raceOpen = false;
+
+  readonly raceSummary = computed(() => {
+    const selected = this.filters.races();
+    if (selected.size === 0) return 'All';
+    if (selected.size === 1) {
+      const key = Array.from(selected)[0];
+      return RACE_OPTIONS.find((o) => o.value === key)?.label ?? 'All';
+    }
+    return `${selected.size} selected`;
+  });
+
   isRaceSelected(key: RaceKey): boolean {
     return this.filters.races().has(key);
   }
@@ -35,9 +47,21 @@ export class ToolbarComponent {
     this.filters.toggleRace(key);
   }
 
+  toggleRaceMenu(): void {
+    this.raceOpen = !this.raceOpen;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (this.raceOpen && !this.elRef.nativeElement.querySelector('.race-dropdown')?.contains(event.target as Node)) {
+      this.raceOpen = false;
+    }
+  }
+
   constructor(
     readonly filters: FilterService,
     readonly mapCore: MapCoreService,
+    private elRef: ElementRef,
   ) {}
 
   onAgeChange(event: Event): void {
@@ -58,5 +82,10 @@ export class ToolbarComponent {
   onRadiusChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
     this.filters.facilityRadius.set(value === '' ? null : (Number(value) as RadiusMiles));
+  }
+
+  onOpacityChange(event: Event): void {
+    const value = (event.target as HTMLInputElement).valueAsNumber;
+    this.filters.populationOpacity.set(value);
   }
 }

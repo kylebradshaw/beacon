@@ -38,14 +38,39 @@
 .facility-name {
   font-size: 13px;
   font-weight: 600;
+  color: #e0e0e0;
+  text-decoration: none;
+
+  &:hover {
+    color: #81c3d7;
+  }
 }
 
 .address {
+  display: block;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.5);
   margin-bottom: 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  text-decoration: none;
+
+  &:hover {
+    color: #81c3d7;
+  }
+}
+
+.npi-link {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  text-decoration: none;
+  text-align: right;
+
+  &:hover {
+    color: #81c3d7;
+  }
 }
 
 .metrics {

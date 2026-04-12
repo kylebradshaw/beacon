@@ -17,6 +17,7 @@ export class FilterService {
   readonly races = signal<ReadonlySet<RaceKey>>(new Set());
   readonly incomeBracket = signal<IncomeBracket | null>(null);
   readonly facilityRadius = signal<RadiusMiles | null>(null);
+  readonly populationOpacity = signal<number>(0.7);
 
   readonly activeColorProperty = computed<ColorValueExpression>(() => {
     const selectedRaces = Array.from(this.races());

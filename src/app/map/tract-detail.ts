@@ -56,6 +56,10 @@ export class TractDetailComponent {
     return this.tract.name.replace('Census Tract ', 'Tract ');
   }
 
+  get censusReporterUrl(): string {
+    return `https://censusreporter.org/profiles/14000US${this.tract.geoid}/`;
+  }
+
   getAgePop(key: string): number {
     return (this.tract as unknown as Record<string, unknown>)[key] as number ?? 0;
   }

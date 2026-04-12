@@ -1,6 +1,6 @@
 <div class="tract-detail">
   <div class="header">
-    <span class="tract-name">{{ tractLabel }}</span>
+    <a class="tract-name" [href]="censusReporterUrl" target="_blank" rel="noopener">{{ tractLabel }} ↗</a>
     <span class="total-pop">Pop {{ tract.totalPop | number }}</span>
   </div>
 

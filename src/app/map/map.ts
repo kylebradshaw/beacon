@@ -43,7 +43,8 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     effect(() => {
       const property = this.filters.activeColorProperty();
       const incomeRange = this.filters.incomeRange();
-      this.populationLayer.updateChoropleth(property, incomeRange);
+      const opacity = this.filters.populationOpacity();
+      this.populationLayer.updateChoropleth(property, incomeRange, opacity);
     });
 
     effect(() => {
@@ -70,6 +71,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     this.populationLayer.updateChoropleth(
       this.filters.activeColorProperty(),
       this.filters.incomeRange(),
+      this.filters.populationOpacity(),
     );
     this.facilityLayer.updateRadius(this.filters.facilityRadius());
   }

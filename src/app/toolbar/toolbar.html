@@ -1,5 +1,5 @@
 <header class="toolbar">
-  <span class="wordmark">Beacon</span>
+  <span class="wordmark playfair-display-regular">Beacon</span>
 
   <div class="filters">
     <label class="filter-group">
@@ -21,20 +21,26 @@
       </select>
     </label>
 
-    <div class="filter-group race-group">
+    <div class="filter-group race-dropdown" (click)="toggleRaceMenu()">
       <span class="filter-label">Race / Ethnicity</span>
-      <div class="race-checkboxes">
-        @for (opt of raceOptions; track opt.value) {
-          <label class="race-option">
-            <input
-              type="checkbox"
-              [checked]="isRaceSelected(opt.value)"
-              (change)="onRaceToggle(opt.value)"
-            />
-            <span>{{ opt.label }}</span>
-          </label>
-        }
+      <div class="race-trigger">
+        <span class="race-summary">{{ raceSummary() }}</span>
+        <span class="race-caret"></span>
       </div>
+      @if (raceOpen) {
+        <div class="race-menu" (click)="$event.stopPropagation()">
+          @for (opt of raceOptions; track opt.value) {
+            <label class="race-menu-item">
+              <input
+                type="checkbox"
+                [checked]="isRaceSelected(opt.value)"
+                (change)="onRaceToggle(opt.value)"
+              />
+              <span>{{ opt.label }}</span>
+            </label>
+          }
+        </div>
+      }
     </div>
 
     <label class="filter-group">
@@ -61,7 +67,22 @@
 
     <span class="separator"></span>
 
-    <button class="style-toggle" (click)="mapCore.toggleStyle()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
+    <label class="filter-group opacity-group">
+      <span class="filter-label">Opacity</span>
+      <input
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        [value]="filters.populationOpacity()"
+        (input)="onOpacityChange($event)"
+        class="opacity-slider"
+      />
+    </label>
+
+    <span class="hide separator"></span>
+
+    <button class="hide style-toggle" (click)="mapCore.toggleStyle()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
       {{ mapCore.mapStyle() === 'dark' ? 'Light' : 'Dark' }}
     </button>
   </div>

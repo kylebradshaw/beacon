@@ -29,11 +29,11 @@ function buildFillColor(valueExpr: string | unknown[]): mapboxgl.Expression {
   return ['interpolate', ['linear'], input, ...stops] as unknown as mapboxgl.Expression;
 }
 
-function buildIncomeOpacity(min: number, max: number): mapboxgl.Expression {
+function buildIncomeOpacity(min: number, max: number, baseOpacity = 0.7): mapboxgl.Expression {
   return [
     'case',
     ['all', ['>=', ['get', 'income_median'], min], ['<=', ['get', 'income_median'], max]],
-    0.7,
+    baseOpacity,
     0.05,
   ] as mapboxgl.Expression;
 }
@@ -130,7 +130,7 @@ export class PopulationLayerService {
     });
   }
 
-  updateChoropleth(valueExpr: string | unknown[], incomeRange: [number, number] | null): void {
+  updateChoropleth(valueExpr: string | unknown[], incomeRange: [number, number] | null, baseOpacity = 0.7): void {
     if (!this.map || !this.loaded) return;
 
     this.map.setPaintProperty(FILL_LAYER_ID, 'fill-color', buildFillColor(valueExpr));
@@ -139,10 +139,10 @@ export class PopulationLayerService {
       this.map.setPaintProperty(
         FILL_LAYER_ID,
         'fill-opacity',
-        buildIncomeOpacity(incomeRange[0], incomeRange[1]),
+        buildIncomeOpacity(incomeRange[0], incomeRange[1], baseOpacity),
       );
     } else {
-      this.map.setPaintProperty(FILL_LAYER_ID, 'fill-opacity', 0.7);
+      this.map.setPaintProperty(FILL_LAYER_ID, 'fill-opacity', baseOpacity);
     }
   }
 

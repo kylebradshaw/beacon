@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "typecheck:scripts": "tsc --noEmit -p tsconfig.scripts.json",
     "ingest": "tsx scripts/ingest.ts",
-    "today-code": "tsx scripts/today-code.ts"
+    "code": "tsx scripts/today-code.ts"
   },
   "private": true,
   "packageManager": "pnpm@10.33.0",

@@ -4,14 +4,14 @@ import { MapComponent } from './map/map';
 import { LoginComponent } from './auth/login';
 import { AuthService } from './auth/auth.service';
 
-const MIN_WIDTH = 1024;
+const MIN_WIDTH = 600;
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [ToolbarComponent, MapComponent, LoginComponent],
   templateUrl: './app.html',
-  styleUrl: './app.scss',
+  styleUrls: ['./app.scss'],
 })
 export class App implements OnInit, OnDestroy {
   readonly isTooNarrow = signal(false);

@@ -27,6 +27,12 @@
 .tract-name {
   font-size: 13px;
   font-weight: 600;
+  color: #e0e0e0;
+  text-decoration: none;
+
+  &:hover {
+    color: #81c3d7;
+  }
 }
 
 .total-pop {
