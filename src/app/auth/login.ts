@@ -36,7 +36,7 @@ import { AuthService } from './auth.service';
       width: 100%;
       background: #0f0f23;
       margin-top: 20vh;
-      scale: 2;
+      scale: 1.5;
     }
 
     .login-content {

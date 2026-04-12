@@ -4,7 +4,7 @@ import { MapComponent } from './map/map';
 import { LoginComponent } from './auth/login';
 import { AuthService } from './auth/auth.service';
 
-const MIN_WIDTH = 600;
+const MIN_WIDTH = 800;
 
 @Component({
   selector: 'app-root',
