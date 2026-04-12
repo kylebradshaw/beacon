@@ -11,7 +11,7 @@ export class HlmOverlayCard {
 	constructor() {
 		classes(
 			() =>
-				'bg-card border border-border rounded-lg backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.35)] z-[5] text-card-foreground',
+				'bg-card border border-border rounded-lg backdrop-blur-md shadow-[0_8px_24px_oklch(0_0_0/0.35)] z-[5] text-card-foreground',
 		);
 	}
 }

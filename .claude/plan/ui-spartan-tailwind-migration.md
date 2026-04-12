@@ -1,6 +1,6 @@
 # Plan: Migrate UI to spartan.ng + Tailwind CSS Design System
 
-> Source PRD: #5
+> Source PRD: [.claude/prd/ui-spartan-tailwind-migration.md](../.claude/prd/ui-spartan-tailwind-migration.md) — [GitHub Issue #5](https://github.com/kylebradshaw/beacon/issues/5)
 
 ## Architectural decisions
 

@@ -7,7 +7,7 @@
   padding: 14px;
   color: var(--foreground);
   font-size: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px oklch(from var(--highlight) l c h / 0.08);
+  box-shadow: 0 8px 24px oklch(0 0 0 / 0.35), 0 0 0 1px oklch(from var(--highlight) l c h / 0.08);
   transform-origin: bottom right;
   animation: facility-detail-pop 260ms cubic-bezier(0.22, 1, 0.36, 1);
 
