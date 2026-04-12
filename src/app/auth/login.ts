@@ -1,29 +1,39 @@
 import { Component } from '@angular/core';
 import { AuthService } from './auth.service';
+import { HlmCardImports } from '../ui/card';
+import { HlmButton } from '../ui/button';
+import { HlmInput } from '../ui/input';
 
 @Component({
   selector: 'app-login',
   standalone: true,
+  imports: [HlmCardImports, HlmButton, HlmInput],
   template: `
     <div class="login-gate">
-      <div class="login-content">
-        <h1 class="font-serif">Beacon</h1>
-        <p>Enter today's code to continue</p>
-        <form (submit)="onSubmit($event)">
-          <input
-            #codeInput
-            type="text"
-            placeholder="BEACON-XXXX-XXXX"
-            autocomplete="off"
-            [disabled]="auth.loading()"
-          />
-          <button type="submit" [disabled]="auth.loading()">
-            {{ auth.loading() ? 'Verifying…' : 'Enter' }}
-          </button>
-        </form>
-        @if (auth.error(); as errorMsg) {
-          <p class="error">{{ errorMsg }}</p>
-        }
+      <div hlmCard class="login-card">
+        <div hlmCardHeader class="login-header">
+          <h1 hlmCardTitle class="font-serif text-2xl font-semibold tracking-wide text-foreground">Beacon</h1>
+          <p hlmCardDescription class="text-base text-muted-foreground">Enter today's code to continue</p>
+        </div>
+        <div hlmCardContent>
+          <form (submit)="onSubmit($event)" class="flex flex-col gap-3">
+            <input
+              hlmInput
+              #codeInput
+              type="text"
+              placeholder="BEACON-XXXX-XXXX"
+              autocomplete="off"
+              [disabled]="auth.loading()"
+              class="h-11 text-base"
+            />
+            <button hlmBtn type="submit" [disabled]="auth.loading()" class="h-11 text-base font-medium">
+              {{ auth.loading() ? 'Verifying\u2026' : 'Enter' }}
+            </button>
+          </form>
+          @if (auth.error(); as errorMsg) {
+            <p class="error">{{ errorMsg }}</p>
+          }
+        </div>
       </div>
     </div>
   `,
@@ -34,81 +44,32 @@ import { AuthService } from './auth.service';
       justify-content: center;
       height: 100%;
       width: 100%;
-      background: #0f0f23;
+      background: var(--background);
       margin-top: 20vh;
       scale: 1.5;
     }
 
-    .login-content {
+    .login-card {
       text-align: center;
       width: 320px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
 
-      h1 {
-        font-size: 32px;
-        font-weight: 600;
-        letter-spacing: 1px;
-        color: #e0e0e0;
-        margin-bottom: 8px;
-      }
+    .login-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding-bottom: 24px;
+    }
 
-      p {
-        font-size: 16px;
-        color: rgba(255, 255, 255, 0.5);
-        margin-bottom: 24px;
-      }
-
-      form {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      input {
-        padding: 12px 16px;
-        border-radius: 6px;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        background: rgba(255, 255, 255, 0.05);
-        color: #e0e0e0;
-        font-size: 16px;
-        outline: none;
-        transition: border-color 0.15s;
-
-        &:focus {
-          border-color: rgba(255, 255, 255, 0.4);
-        }
-
-        &::placeholder {
-          color: rgba(255, 255, 255, 0.3);
-        }
-      }
-
-      button {
-        padding: 12px 16px;
-        border-radius: 6px;
-        border: none;
-        background: #3a7ca5;
-        color: #fff;
-        font-size: 16px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: background 0.15s;
-
-        &:hover:not(:disabled) {
-          background: #4a8cb5;
-        }
-
-        &:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-      }
-
-      .error {
-        color: #e63946;
-        font-size: 14px;
-        margin-top: 16px;
-        margin-bottom: 0;
-      }
+    .error {
+      color: var(--destructive);
+      font-size: 14px;
+      margin-top: 16px;
+      margin-bottom: 0;
     }
   `,
 })
