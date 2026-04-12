@@ -6,6 +6,7 @@ import {
   LANGUAGE_OPTIONS,
 } from '../filters/filter.types';
 import { COLOR_RAMP } from './population-layer.service';
+import { HlmOverlayCard } from '../ui/overlay-card';
 
 function formatStop(n: number): string {
   if (n >= 1000) return `${n / 1000}k`;
@@ -30,8 +31,9 @@ const LANGUAGE_LABEL = new Map(LANGUAGE_OPTIONS.map((o) => [o.value, o.label]));
 @Component({
   selector: 'app-legend',
   standalone: true,
+  imports: [HlmOverlayCard],
   template: `
-    <div class="legend">
+    <div class="legend" hlmOverlayCard>
       <div class="title">{{ title() }}</div>
       <div class="subtitle">People per tract</div>
       <div class="bar" [style.background]="gradient"></div>
