@@ -57,6 +57,12 @@ describe('TractDetailComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should render with overlay card data-slot', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const card = el.querySelector('[data-slot="overlay-card"]');
+    expect(card).toBeTruthy();
+  });
+
   it('should display tract name abbreviated', () => {
     expect(component.tractLabel).toBe('Tract 2.01, Suffolk County');
   });
@@ -110,5 +116,21 @@ describe('TractDetailComponent', () => {
     const metrics = el.querySelectorAll('.metric-value');
     expect(metrics[1]?.textContent).toContain('0.2');
     expect(metrics[2]?.textContent).toContain('3,633');
+  });
+
+  it('should have a close button', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const btn = el.querySelector('.close-btn');
+    expect(btn).toBeTruthy();
+    expect(btn?.getAttribute('aria-label')).toBe('Close tract detail');
+  });
+
+  it('should emit closed when close button is clicked', () => {
+    let emitted = false;
+    component.closed.subscribe(() => (emitted = true));
+    const el: HTMLElement = fixture.nativeElement;
+    const btn = el.querySelector<HTMLButtonElement>('.close-btn');
+    btn?.click();
+    expect(emitted).toBe(true);
   });
 });

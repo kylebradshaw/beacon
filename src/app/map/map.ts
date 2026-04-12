@@ -23,7 +23,7 @@ import { LegendComponent } from './legend';
     <div #mapContainer class="map-container"></div>
     <app-legend />
     @if (populationLayer.selectedTract(); as tract) {
-      <app-tract-detail [tract]="tract" />
+      <app-tract-detail [tract]="tract" (closed)="populationLayer.selectedTract.set(null)" />
     }
     @if (facilityLayer.selectedFacility(); as facility) {
       <app-facility-detail [facility]="facility" [activeRadius]="facilityLayer.radiusMiles()" />

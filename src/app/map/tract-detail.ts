@@ -1,6 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { AGE_OPTIONS, LANGUAGE_OPTIONS } from '../filters/filter.types';
+import { HlmOverlayCard } from '../ui/overlay-card';
 
 export interface TractProperties {
   geoid: string;
@@ -42,12 +43,13 @@ export interface TractProperties {
 @Component({
   selector: 'app-tract-detail',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, HlmOverlayCard],
   templateUrl: './tract-detail.html',
   styleUrl: './tract-detail.scss',
 })
 export class TractDetailComponent {
   @Input({ required: true }) tract!: TractProperties;
+  @Output() closed = new EventEmitter<void>();
 
   readonly ageRows = AGE_OPTIONS;
   readonly languageRows = LANGUAGE_OPTIONS;
