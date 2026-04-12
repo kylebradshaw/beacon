@@ -17,15 +17,11 @@ set -euo pipefail
 #   SWA_NAME         — Static Web App name          (default: beacon-swa)
 #   LOCATION         — Azure region                 (default: eastus2)
 #   CUSTOM_DOMAIN    — Custom domain to attach      (default: beacon.sdir.cc)
-#   GITHUB_REPO_URL  — GitHub repo URL              (default: https://github.com/kylebradshaw/beacon)
-#   GITHUB_BRANCH    — Branch for SWA source        (default: master)
 
 RESOURCE_GROUP="${RESOURCE_GROUP:-beacon-rg}"
 SWA_NAME="${SWA_NAME:-beacon-swa}"
 LOCATION="${LOCATION:-eastus2}"
 CUSTOM_DOMAIN="${CUSTOM_DOMAIN:-beacon.sdir.cc}"
-GITHUB_REPO_URL="${GITHUB_REPO_URL:-https://github.com/kylebradshaw/beacon}"
-GITHUB_BRANCH="${GITHUB_BRANCH:-master}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -50,18 +46,19 @@ echo "==> Checking if Static Web App '$SWA_NAME' exists..."
 if az staticwebapp show --name "$SWA_NAME" --resource-group "$RESOURCE_GROUP" --output none 2>/dev/null; then
   echo "    Static Web App already exists, skipping creation."
 else
-  echo "    Creating Static Web App '$SWA_NAME'..."
-  az staticwebapp create \
-    --name "$SWA_NAME" \
-    --resource-group "$RESOURCE_GROUP" \
-    --location "$LOCATION" \
-    --source "$GITHUB_REPO_URL" \
-    --branch "$GITHUB_BRANCH" \
-    --app-location "/" \
-    --api-location "api" \
-    --output-location "dist/beacon/browser" \
-    --sku Free
-  echo "    Created. NOTE: Approve the GitHub OAuth prompt in your browser if this is the first time."
+  echo "    Creating Static Web App '$SWA_NAME' (disconnected, no GitHub binding)..."
+  # `az staticwebapp create` always tries to authenticate to GitHub, even when
+  # --source is omitted. We create the SWA resource directly via the ARM REST
+  # API so no GitHub PAT is required. Deploys are driven by our own workflow
+  # in .github/workflows/deploy.yml using the deployment token.
+  SUBSCRIPTION_ID=$(az account show --query id --output tsv)
+  az rest --method put \
+    --uri "https://management.azure.com/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RESOURCE_GROUP/providers/Microsoft.Web/staticSites/$SWA_NAME?api-version=2022-03-01" \
+    --body "{\"location\":\"$LOCATION\",\"sku\":{\"name\":\"Free\",\"tier\":\"Free\"},\"properties\":{}}" \
+    --output none
+  echo "    Created. Grab the deployment token from the Azure Portal"
+  echo "    (SWA → Manage deployment token) and add it to GitHub as"
+  echo "    AZURE_STATIC_WEB_APPS_API_TOKEN."
 fi
 
 echo "==> Setting AUTH_SEED application setting..."
@@ -114,7 +111,7 @@ echo "  Default hostname: $DEFAULT_HOSTNAME"
 echo "  Custom domain:    https://$CUSTOM_DOMAIN"
 echo ""
 echo "Next steps:"
-echo "  1. Edit the auto-generated GitHub Actions workflow (.github/workflows/)"
-echo "     - Set output_location to 'dist/beacon/browser'"
-echo "     - Change trigger to tags (v*) + workflow_dispatch only"
-echo "  2. Tag and push: git tag v0.1.0 && git push origin v0.1.0"
+echo "  1. Azure Portal → $SWA_NAME → Manage deployment token → copy value"
+echo "  2. GitHub repo → Settings → Secrets and variables → Actions →"
+echo "     add secret AZURE_STATIC_WEB_APPS_API_TOKEN with that value"
+echo "  3. Tag and push: git tag v0.1.0 && git push origin v0.1.0"
