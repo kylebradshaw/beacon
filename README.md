@@ -9,9 +9,9 @@ The dashboard is protected by a daily-rotating code derived from a shared `AUTH_
 ### Getting today's code
 
 ```bash
-pnpm today-code            # prints today's code
-pnpm today-code --copy     # copies to clipboard (macOS)
-pnpm today-code --date 2026-04-15  # preview a future date's code
+pnpm access-code            # prints today's code
+pnpm access-code --copy     # copies to clipboard (macOS)
+pnpm access-code --date 2026-04-15  # preview a future date's code
 ```
 
 Share the code with stakeholders via any secure channel (email, text, Signal). The code expires at midnight ET.
@@ -21,7 +21,7 @@ Share the code with stakeholders via any secure channel (email, text, Signal). T
 If the seed is compromised or at a project phase boundary:
 
 1. Generate a new seed: `openssl rand -hex 32`
-2. Update `.env` locally (for `pnpm today-code`)
+2. Update `.env` locally (for `pnpm access-code`)
 3. Update Azure SWA Configuration:
    ```bash
    az staticwebapp appsettings set \

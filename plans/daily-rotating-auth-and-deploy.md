@@ -38,9 +38,9 @@ Durable decisions that apply across all phases:
 
 ### What to build
 
-A complete vertical slice of the new auth model running entirely on localhost. Two deep, pure modules (`code-derivation`, `token`) with unit tests land first and are then consumed by the rewritten Azure Function and the Angular frontend in the same phase — so there is no point at which tested code sits unused. The `pnpm today-code` CLI ships in this phase because it shares the same module and is how the developer will actually interact with the auth during local testing.
+A complete vertical slice of the new auth model running entirely on localhost. Two deep, pure modules (`code-derivation`, `token`) with unit tests land first and are then consumed by the rewritten Azure Function and the Angular frontend in the same phase — so there is no point at which tested code sits unused. The `pnpm access-code` CLI ships in this phase because it shares the same module and is how the developer will actually interact with the auth during local testing.
 
-At the end of this phase the developer can: run `pnpm today-code` to see today's code, start the app locally, paste the code into the login screen, and land on the dashboard with a signed token in sessionStorage. The old `AUTH_PASSWORD` env var is fully removed. All unit tests pass. Nothing about hosting, DNS, or Azure has been touched yet.
+At the end of this phase the developer can: run `pnpm access-code` to see today's code, start the app locally, paste the code into the login screen, and land on the dashboard with a signed token in sessionStorage. The old `AUTH_PASSWORD` env var is fully removed. All unit tests pass. Nothing about hosting, DNS, or Azure has been touched yet.
 
 ### Acceptance criteria
 
@@ -58,12 +58,12 @@ At the end of this phase the developer can: run `pnpm today-code` to see today's
 - [ ] Existing `auth.service.spec.ts` and `login.spec.ts` are updated to the new contract and pass
 - [ ] `environment.bypassAuth` in local dev builds still short-circuits the gate
 - [ ] `environment.production.ts` does not bypass
-- [ ] `pnpm today-code` prints today's code derived from `AUTH_SEED` in `.env`
-- [ ] `pnpm today-code --copy` additionally copies to clipboard on macOS
-- [ ] `pnpm today-code --date YYYY-MM-DD` prints the code for the specified date
+- [ ] `pnpm access-code` prints today's code derived from `AUTH_SEED` in `.env`
+- [ ] `pnpm access-code --copy` additionally copies to clipboard on macOS
+- [ ] `pnpm access-code --date YYYY-MM-DD` prints the code for the specified date
 - [ ] `.env.example` exists at the repo root documenting `AUTH_SEED`
 - [ ] `.env` is gitignored
-- [ ] End-to-end local demo: with `AUTH_SEED` set locally, running the app plus local Azure Functions runtime, submitting the code from `pnpm today-code` returns 200 + token and the dashboard renders; submitting yesterday's code (or anything else) returns 401
+- [ ] End-to-end local demo: with `AUTH_SEED` set locally, running the app plus local Azure Functions runtime, submitting the code from `pnpm access-code` returns 200 + token and the dashboard renders; submitting yesterday's code (or anything else) returns 401
 - [ ] Full Vitest suite green
 
 ---
@@ -76,7 +76,7 @@ At the end of this phase the developer can: run `pnpm today-code` to see today's
 
 Everything needed to take the working local app from Phase 1 and make it reachable at `https://beacon.sdir.cc` with the gate enforced and TLS working. All Azure work is scripted via `az` CLI in a committed provisioning script so the operation is reproducible and auditable. Only the steps that genuinely cannot be automated — the Namecheap CNAME and any unavoidable one-time interactive auth prompts — appear in a short manual checklist inside the README. The auto-generated SWA GitHub Actions workflow lands as an Azure-authored commit, gets edited (output path, tag-only trigger), and becomes the single authoritative deploy path. The first real deploy is cut via a `v0.1.0` tag.
 
-At the end of this phase, a stakeholder with today's code can open `https://beacon.sdir.cc` from any browser, log in, and use the dashboard. The developer has a README runbook covering: how to run `pnpm today-code`, how to rotate `AUTH_SEED`, and the manual steps required for fresh Azure/DNS setup.
+At the end of this phase, a stakeholder with today's code can open `https://beacon.sdir.cc` from any browser, log in, and use the dashboard. The developer has a README runbook covering: how to run `pnpm access-code`, how to rotate `AUTH_SEED`, and the manual steps required for fresh Azure/DNS setup.
 
 ### Scripted vs manual boundary
 
@@ -107,8 +107,8 @@ Editing the auto-generated workflow file is done by Claude/developer directly as
 - [ ] Tagging a commit `v0.1.0` and pushing the tag triggers a deploy via the GitHub Actions workflow
 - [ ] An ordinary `git push` to master does not trigger a deploy
 - [ ] `workflow_dispatch` (manual run from the GitHub Actions UI) triggers a deploy
-- [ ] Live login works: submitting the code from `pnpm today-code` on the live URL returns 200 + token and lands on the dashboard
+- [ ] Live login works: submitting the code from `pnpm access-code` on the live URL returns 200 + token and lands on the dashboard
 - [ ] Live login rejects an incorrect password with a clear error message in the UI
 - [ ] Direct-hit deep links (e.g. `/some/angular/route`) served from the live URL return the SPA shell, not 404
-- [ ] README contains a section on: (a) how to run `pnpm today-code` and share the result, (b) how to rotate `AUTH_SEED` (update Azure Configuration + local `.env`, redeploy), (c) the fresh-setup manual checklist (Azure OAuth consent, Namecheap CNAME)
+- [ ] README contains a section on: (a) how to run `pnpm access-code` and share the result, (b) how to rotate `AUTH_SEED` (update Azure Configuration + local `.env`, redeploy), (c) the fresh-setup manual checklist (Azure OAuth consent, Namecheap CNAME)
 - [ ] `AUTH_PASSWORD` does not appear anywhere in Azure SWA Configuration
