@@ -19,7 +19,8 @@
       "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('count:', d.get\\('result_count'\\)\\)\")",
       "Bash(curl -s \"https://npiregistry.cms.hhs.gov/api/?taxonomy_description=Adult+Day+Care&state=MA&limit=200&skip=200&version=2.1\")",
       "Bash(pnpm test:scripts)",
-      "Bash(gh repo:*)"
+      "Bash(gh repo:*)",
+      "Bash(gh run:*)"
     ]
   }
 }
