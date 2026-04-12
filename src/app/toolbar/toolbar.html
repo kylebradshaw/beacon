@@ -1,5 +1,5 @@
 <header class="toolbar">
-  <span class="wordmark playfair-display-regular">Beacon</span>
+  <span class="wordmark font-serif">Beacon</span>
 
   <div class="filters">
     <label class="filter-group">
@@ -80,9 +80,9 @@
       />
     </label>
 
-    <span class="hide separator"></span>
+    <span class="hidden separator"></span>
 
-    <button class="hide style-toggle" (click)="mapCore.toggleStyle()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
+    <button class="hidden style-toggle" (click)="mapCore.toggleStyle()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
       {{ mapCore.mapStyle() === 'dark' ? 'Light' : 'Dark' }}
     </button>
   </div>

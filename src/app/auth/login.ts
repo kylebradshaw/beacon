@@ -7,7 +7,7 @@ import { AuthService } from './auth.service';
   template: `
     <div class="login-gate">
       <div class="login-content">
-        <h1 class="playfair-display-regular">Beacon</h1>
+        <h1 class="font-serif">Beacon</h1>
         <p>Enter today's code to continue</p>
         <form (submit)="onSubmit($event)">
           <input
