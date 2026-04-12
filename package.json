@@ -39,6 +39,14 @@
     "tailwindcss": "^4.2.2",
     "tslib": "^2.3.0"
   },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "lightningcss",
+      "@parcel/watcher",
+      "lmdb"
+    ]
+  },
   "devDependencies": {
     "@angular/build": "^21.2.7",
     "@angular/cli": "^21.2.7",
