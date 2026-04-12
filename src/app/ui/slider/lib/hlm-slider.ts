@@ -33,7 +33,8 @@ import type { ClassValue } from 'clsx';
 			</div>
 			<div
 				brnSliderThumb
-				class="border-primary bg-background ring-ring/50 block h-4 w-4 rounded-full border shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-none disabled:pointer-events-none"
+				class="border-primary bg-background ring-ring/50 absolute block h-4 w-4 rounded-full border shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-none disabled:pointer-events-none"
+				style="top: 50%; margin-top: -8px"
 			></div>
 		</div>
 	`,

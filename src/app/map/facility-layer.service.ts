@@ -73,9 +73,10 @@ export class FacilityLayerService {
       type: 'circle',
       source: SOURCE_ID,
       paint: {
-        'circle-radius': 6,
-        'circle-color': '#e63946',
-        'circle-stroke-width': 2,
+        'circle-radius': 4,
+        // 'circle-color': '#e63946',
+        'circle-color': '#0a0a0a',
+        'circle-stroke-width': 1,
         'circle-stroke-color': '#ffffff',
         'circle-radius-transition': { duration: 250 },
         'circle-color-transition': { duration: 200 },
@@ -93,7 +94,8 @@ export class FacilityLayerService {
         type: 'fill',
         source: RADIUS_SOURCE_ID,
         paint: {
-          'fill-color': '#e63946',
+          // 'fill-color': '#e63946', //red with opacity for radius fill
+          'fill-color': '#0a0a0a', //red with opacity for radius fill
           'fill-opacity': 0.08,
         },
       },
@@ -106,7 +108,8 @@ export class FacilityLayerService {
         type: 'line',
         source: RADIUS_SOURCE_ID,
         paint: {
-          'line-color': '#e63946',
+          // 'line-color': '#e63946',
+          'line-color': '#0a0a0a',
           'line-width': 1.5,
           'line-opacity': 0.5,
           'line-dasharray': [3, 2],
@@ -145,14 +148,17 @@ export class FacilityLayerService {
     this.map.setPaintProperty(POINTS_LAYER_ID, 'circle-radius', [
       'case',
       match,
-      11,
-      6,
+      8,
+      4,
     ]);
     this.map.setPaintProperty(POINTS_LAYER_ID, 'circle-color', [
       'case',
       match,
-      '#ffd60a',
-      '#e63946',
+      // '#ffd60a', //yellow for selected/highlighted facility
+      // '#fa00df', //pink for selected/highlighted facility
+      '#00f2ff', //cyan for selected/highlighted facility
+      // '#e63946', //once one selection is made, this is refleted everywhere
+      '#0a0a0a', //once one selection is made, this is refleted everywhere
     ]);
     this.map.setPaintProperty(POINTS_LAYER_ID, 'circle-stroke-color', [
       'case',
