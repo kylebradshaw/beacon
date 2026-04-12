@@ -1,0 +1,8 @@
+{
+  "name": "beacon-api",
+  "version": "1.0.0",
+  "main": "authenticate/index.js",
+  "engines": {
+    "node": ">=20"
+  }
+}
