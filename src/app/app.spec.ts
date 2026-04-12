@@ -11,6 +11,11 @@ describe('App', () => {
   let mockAuth: { isAuthenticated: ReturnType<typeof signal>; error: ReturnType<typeof signal>; loading: ReturnType<typeof signal>; login: ReturnType<typeof vi.fn>; logout: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }) as unknown as typeof window.matchMedia;
     const fakeMap = {
       on: vi.fn(),
     };
@@ -62,46 +67,34 @@ describe('App', () => {
     expect(el.querySelector('app-map')).toBeNull();
   });
 
-  it('should render the toolbar when authenticated and viewport is wide enough', () => {
+  it('should render the toolbar when authenticated', () => {
     mockAuth.isAuthenticated.set(true);
-    component.isTooNarrow.set(false);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('app-toolbar')).toBeTruthy();
   });
 
-  it('should render the map when authenticated and viewport is wide enough', () => {
+  it('should render the map when authenticated', () => {
     mockAuth.isAuthenticated.set(true);
-    component.isTooNarrow.set(false);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('app-map')).toBeTruthy();
   });
 
-  it('should show responsive gate when authenticated but viewport is too narrow', () => {
+  it('should render the orientation banner when authenticated', () => {
     mockAuth.isAuthenticated.set(true);
-    component.isTooNarrow.set(true);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.responsive-gate')).toBeTruthy();
-    expect(el.querySelector('app-toolbar')).toBeNull();
-    expect(el.querySelector('app-map')).toBeNull();
+    expect(el.querySelector('app-orientation-banner')).toBeTruthy();
   });
 
-  it('should display guidance message in responsive gate', () => {
-    mockAuth.isAuthenticated.set(true);
-    component.isTooNarrow.set(true);
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.textContent).toContain('Please open on a larger screen');
-  });
-
-  it('should prioritize login gate over responsive gate', () => {
+  it('should not show toolbar or map when not authenticated', () => {
     mockAuth.isAuthenticated.set(false);
-    component.isTooNarrow.set(true);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('app-login')).toBeTruthy();
-    expect(el.querySelector('.responsive-gate')).toBeNull();
+    expect(el.querySelector('app-toolbar')).toBeNull();
+    expect(el.querySelector('app-map')).toBeNull();
+    expect(el.querySelector('app-orientation-banner')).toBeNull();
   });
 });

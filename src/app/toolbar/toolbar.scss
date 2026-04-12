@@ -3,8 +3,8 @@
   align-items: center;
   height: 48px;
   padding: 0 16px;
-  background: #1a1a2e;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
   z-index: 10;
   gap: 24px;
 }
@@ -13,7 +13,7 @@
   font-size: 24px;
   font-weight: 600;
   letter-spacing: 0.5px;
-  color: #e0e0e0;
+  color: var(--foreground);
   flex-shrink: 0;
   img {
     height: 40px;
@@ -38,7 +38,7 @@
 .separator {
   width: 1px;
   height: 20px;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--border);
   flex-shrink: 0;
 }
 
@@ -47,16 +47,16 @@
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--muted-foreground);
   white-space: nowrap;
 }
 
 select {
   appearance: none;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--input);
+  border: 1px solid var(--border);
   border-radius: 4px;
-  color: #e0e0e0;
+  color: var(--foreground);
   font-size: 13px;
   padding: 4px 24px 4px 8px;
   cursor: pointer;
@@ -65,12 +65,12 @@ select {
   background-position: right 8px center;
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: var(--ring);
   }
 
   &:focus {
     outline: none;
-    border-color: #3a7ca5;
+    border-color: var(--primary);
   }
 }
 
@@ -82,10 +82,10 @@ select {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--input);
+  border: 1px solid var(--border);
   border-radius: 4px;
-  color: #e0e0e0;
+  color: var(--foreground);
   font-size: 13px;
   padding: 4px 24px 4px 8px;
   cursor: pointer;
@@ -94,7 +94,7 @@ select {
   min-width: 150px;
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: var(--ring);
   }
 }
 
@@ -119,8 +119,8 @@ select {
   position: absolute;
   top: calc(100% + 4px);
   right: 0;
-  background: #1a1a2e;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 4px 0;
   z-index: 100;
@@ -133,45 +133,45 @@ select {
   gap: 6px;
   padding: 6px 12px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--muted-foreground);
   cursor: pointer;
   white-space: nowrap;
 
   input {
-    accent-color: #3a7ca5;
+    accent-color: var(--primary);
     margin: 0;
   }
 
   &:hover {
-    background: rgba(255, 255, 255, 0.06);
-    color: #e0e0e0;
+    background: var(--accent);
+    color: var(--accent-foreground);
   }
 }
 
 .opacity-slider {
   width: 80px;
   height: 4px;
-  accent-color: #3a7ca5;
+  accent-color: var(--primary);
   cursor: pointer;
 }
 
-.style-toggle { // kb: 2026.04.11 not useful
+.style-toggle {
   appearance: none;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--input);
+  border: 1px solid var(--border);
   border-radius: 4px;
-  color: #e0e0e0;
+  color: var(--foreground);
   font-size: 13px;
   padding: 4px 12px;
   cursor: pointer;
   white-space: nowrap;
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: var(--ring);
   }
 
   &:focus {
     outline: none;
-    border-color: #3a7ca5;
+    border-color: var(--primary);
   }
 }

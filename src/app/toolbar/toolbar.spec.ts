@@ -11,6 +11,8 @@ describe('ToolbarComponent', () => {
   let mockMapCore: { mapStyle: ReturnType<typeof signal>; toggleStyle: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
+    localStorage.clear();
+
     mockMapCore = {
       mapStyle: signal<'dark' | 'light'>('dark'),
       toggleStyle: vi.fn(),
@@ -27,6 +29,10 @@ describe('ToolbarComponent', () => {
     component = fixture.componentInstance;
     filters = TestBed.inject(FilterService);
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
   });
 
   it('should create', () => {
@@ -100,13 +106,13 @@ describe('ToolbarComponent', () => {
     expect(filters.facilityRadius()).toBeNull();
   });
 
-  it.skip('should render a style toggle button', () => {
+  it('should render a visible style toggle button', () => {
     const btn = fixture.nativeElement.querySelector('.style-toggle');
     expect(btn).toBeTruthy();
     expect(btn.textContent.trim()).toBe('Light');
   });
 
-  it('should call toggleStyle on button click', () => {
+  it('should call toggleStyle when theme toggle is clicked', () => {
     const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.style-toggle');
     btn.click();
     expect(mockMapCore.toggleStyle).toHaveBeenCalled();
@@ -117,5 +123,24 @@ describe('ToolbarComponent', () => {
     fixture.detectChanges();
     const btn = fixture.nativeElement.querySelector('.style-toggle');
     expect(btn.textContent.trim()).toBe('Dark');
+  });
+
+  it('should toggle dark class on document element', () => {
+    document.documentElement.classList.add('dark');
+    component.toggleTheme();
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem('beacon-theme')).toBe('light');
+  });
+
+  it('should persist theme preference to localStorage', () => {
+    component.toggleTheme();
+    expect(localStorage.getItem('beacon-theme')).toBeTruthy();
+  });
+
+  it('should restore saved theme on init', () => {
+    localStorage.setItem('beacon-theme', 'light');
+    component.ngOnInit();
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(mockMapCore.toggleStyle).toHaveBeenCalled();
   });
 });

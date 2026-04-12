@@ -1,14 +1,7 @@
 @if (!auth.isAuthenticated()) {
   <app-login />
-} @else if (isTooNarrow()) {
-  <div class="responsive-gate">
-    <div class="gate-content">
-      <h1>Beacon</h1>
-      <p>Please open on a larger screen</p>
-      <p class="sub">This tool requires a viewport at least 1024px wide.</p>
-    </div>
-  </div>
 } @else {
   <app-toolbar />
   <app-map />
+  <app-orientation-banner />
 }

@@ -5,34 +5,3 @@
   width: 100vw;
   overflow: hidden;
 }
-
-.responsive-gate {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  width: 100%;
-  background: #0f0f23;
-  text-align: center;
-}
-
-.gate-content {
-  h1 {
-    font-size: 32px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    color: #e0e0e0;
-    margin-bottom: 16px;
-  }
-
-  p {
-    font-size: 18px;
-    color: rgba(255, 255, 255, 0.7);
-    margin-bottom: 8px;
-  }
-
-  .sub {
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.4);
-  }
-}

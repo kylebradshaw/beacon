@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, HostListener } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, OnInit } from '@angular/core';
 import { FilterService } from '../filters/filter.service';
 import { MapCoreService } from '../map/map-core.service';
 import {
@@ -14,13 +14,15 @@ import {
 } from '../filters/filter.types';
 import type { RadiusMiles } from '../map/facility-layer.service';
 
+const THEME_KEY = 'beacon-theme';
+
 @Component({
   selector: 'app-toolbar',
   standalone: true,
   templateUrl: './toolbar.html',
   styleUrl: './toolbar.scss',
 })
-export class ToolbarComponent {
+export class ToolbarComponent implements OnInit {
   readonly ageOptions = AGE_OPTIONS;
   readonly languageOptions = LANGUAGE_OPTIONS;
   readonly raceOptions = RACE_OPTIONS;
@@ -63,6 +65,26 @@ export class ToolbarComponent {
     readonly mapCore: MapCoreService,
     private elRef: ElementRef,
   ) {}
+
+  ngOnInit(): void {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') {
+      this.applyTheme(saved);
+    }
+  }
+
+  toggleTheme(): void {
+    const next = this.mapCore.mapStyle() === 'dark' ? 'light' : 'dark';
+    this.applyTheme(next);
+  }
+
+  private applyTheme(theme: 'dark' | 'light'): void {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    localStorage.setItem(THEME_KEY, theme);
+    if (this.mapCore.mapStyle() !== theme) {
+      this.mapCore.toggleStyle();
+    }
+  }
 
   onAgeChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value as AgeBracket;

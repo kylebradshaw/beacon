@@ -80,9 +80,9 @@
       />
     </label>
 
-    <span class="hidden separator"></span>
+    <span class="separator"></span>
 
-    <button class="hidden style-toggle" (click)="mapCore.toggleStyle()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
+    <button class="style-toggle" (click)="toggleTheme()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
       {{ mapCore.mapStyle() === 'dark' ? 'Light' : 'Dark' }}
     </button>
   </div>
