@@ -119,23 +119,9 @@ describe('ToolbarComponent', () => {
     expect(component.raceSummary()).toBe('2 selected');
   });
 
-  it('should render a visible style toggle button', () => {
-    const btn = fixture.nativeElement.querySelector('.filters .style-toggle');
-    expect(btn).toBeTruthy();
-    expect(btn.textContent.trim()).toBe('Light');
-  });
-
-  it('should call toggleStyle when theme toggle is clicked', () => {
-    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.filters .style-toggle');
-    btn.click();
+  it('should call toggleStyle via toggleTheme', () => {
+    component.toggleTheme();
     expect(mockMapCore.toggleStyle).toHaveBeenCalled();
-  });
-
-  it('should show Dark label when in light mode', () => {
-    mockMapCore.mapStyle.set('light');
-    fixture.detectChanges();
-    const btn = fixture.nativeElement.querySelector('.filters .style-toggle');
-    expect(btn.textContent.trim()).toBe('Dark');
   });
 
   it('should toggle dark class on document element', () => {
@@ -150,11 +136,10 @@ describe('ToolbarComponent', () => {
     expect(localStorage.getItem('beacon-theme')).toBeTruthy();
   });
 
-  it('should restore saved theme on init', () => {
-    localStorage.setItem('beacon-theme', 'light');
+  it('should default to dark theme on init', () => {
     component.ngOnInit();
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-    expect(mockMapCore.toggleStyle).toHaveBeenCalled();
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('beacon-theme')).toBe('dark');
   });
 
   // Mobile layout tests
@@ -168,8 +153,8 @@ describe('ToolbarComponent', () => {
     expect(hamburger).toBeTruthy();
   });
 
-  it('should render mobile theme toggle', () => {
-    const btn = fixture.nativeElement.querySelector('.mobile-controls .style-toggle');
-    expect(btn).toBeTruthy();
+  it('should render mobile controls section with hamburger', () => {
+    const hamburger = fixture.nativeElement.querySelector('.mobile-controls .hamburger');
+    expect(hamburger).toBeTruthy();
   });
 });

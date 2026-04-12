@@ -28,6 +28,7 @@ How to get population, facility, demographic, and real estate data into the proj
 - **How to ingest:** Download the manual PDF, extract the directory from Appendix A (may require PDF parsing or manual entry).
 - **Cost:** Free.
 - **Limitation:** Only MassHealth-enrolled providers, may not cover private-pay-only facilities.
+- masshealth is medicaid for massachusetts, for other states, there is a masshealth equivalent. identifying which providers are medicaid vs private pay is important because the client is a medicaid provider, so they want to know about their direct competitors (other medicaid providers) but also the broader competitive landscape (private pay providers who might be capturing market share or could be converted to medicaid).
 
 ### Approach D: Web Scraping (Fallback)
 - If no clean downloadable list exists, scrape the MA DPH facility search tool or directories like caring.com / genworth.com that list adult day programs by state.

@@ -26,7 +26,11 @@
       "WebFetch(domain:api.github.com)",
       "Bash(gh auth:*)",
       "Bash(gh issue:*)",
-      "Bash(pnpm run:*)"
+      "Bash(pnpm run:*)",
+      "Bash(pnpm ng:*)",
+      "Bash(kill 30655)",
+      "Bash(pnpm add:*)",
+      "Bash(npx playwright:*)"
     ]
   },
   "sandbox": {

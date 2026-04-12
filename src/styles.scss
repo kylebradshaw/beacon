@@ -14,12 +14,83 @@
 }
 
 // ---------------------------------------------------------------------------
-// Light theme (complementary to Beacon dark — same hues, inverted contrast)
+// Zinc theme — spartan default neutral palette (light)
 // ---------------------------------------------------------------------------
 :root {
   color-scheme: light;
 
   --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.82);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.82);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.82);
+  --primary: oklch(0.141 0.005 285.82);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.38);
+  --secondary-foreground: oklch(0.141 0.005 285.82);
+  --muted: oklch(0.967 0.001 286.38);
+  --muted-foreground: oklch(0.552 0.016 285.94);
+  --accent: oklch(0.967 0.001 286.38);
+  --accent-foreground: oklch(0.141 0.005 285.82);
+  --destructive: oklch(0.577 0.245 27.33);
+  --border: oklch(0.920 0.004 286.32);
+  --input: oklch(0.920 0.004 286.32);
+  --ring: oklch(0.141 0.005 285.82);
+  --highlight: oklch(0.800 0.180 94.8);
+
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.141 0.005 285.82);
+  --sidebar-primary: oklch(0.141 0.005 285.82);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.967 0.001 286.38);
+  --sidebar-accent-foreground: oklch(0.141 0.005 285.82);
+  --sidebar-border: oklch(0.920 0.004 286.32);
+  --sidebar-ring: oklch(0.552 0.016 285.94);
+}
+
+// ---------------------------------------------------------------------------
+// Zinc theme — dark variant
+// ---------------------------------------------------------------------------
+:root.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.141 0.005 285.82);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.141 0.005 285.82);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.141 0.005 285.82);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.141 0.005 285.82);
+  --secondary: oklch(0.274 0.006 286.03);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.03);
+  --muted-foreground: oklch(0.705 0.015 286.07);
+  --accent: oklch(0.274 0.006 286.03);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.577 0.245 27.33);
+  --border: oklch(0.274 0.006 286.03);
+  --input: oklch(0.274 0.006 286.03);
+  --ring: oklch(0.552 0.016 285.94);
+  --highlight: oklch(0.885 0.180 94.8);
+
+  --sidebar: oklch(0.141 0.005 285.82);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.985 0 0);
+  --sidebar-primary-foreground: oklch(0.141 0.005 285.82);
+  --sidebar-accent: oklch(0.274 0.006 286.03);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.274 0.006 286.03);
+  --sidebar-ring: oklch(0.552 0.016 285.94);
+}
+
+// ---------------------------------------------------------------------------
+// Beacon theme — custom brand palette (light)
+// #0f0f23 navy, #3a7ca5 primary blue, #81c3d7 accent cyan, #ffd60a highlight
+// ---------------------------------------------------------------------------
+:root[data-theme='beacon'] {
   --background: oklch(0.985 0 0);
   --foreground: oklch(0.181 0.040 281.6);
   --card: oklch(1 0 0);
@@ -51,12 +122,9 @@
 }
 
 // ---------------------------------------------------------------------------
-// Dark theme — Beacon's actual palette
-// #0f0f23 background, #3a7ca5 primary, #81c3d7 accent, #ffd60a highlight
+// Beacon theme — dark variant
 // ---------------------------------------------------------------------------
-:root.dark {
-  color-scheme: dark;
-
+:root.dark[data-theme='beacon'] {
   --background: oklch(0.181 0.040 281.6);
   --foreground: oklch(0.907 0.000 260.0);
   --card: oklch(0.203 0.040 282.3 / 94%);

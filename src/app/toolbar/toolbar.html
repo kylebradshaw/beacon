@@ -4,7 +4,7 @@
   <!-- Desktop filters (hidden below lg) -->
   <div class="filters">
     <!-- Age select -->
-    <div class="filter-group" brnPopover brnSelect [value]="filters.ageBracket()" (valueChange)="onAgeChange($event)" hlmSelect>
+    <div class="filter-group" brnPopover brnSelect [value]="filters.ageBracket()" (valueChange)="onAgeChange($event)" [itemToString]="ageToString" hlmSelect>
       <span class="filter-label" hlmSelectLabel>Age</span>
       <div brnSelectTriggerWrapper>
         <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
@@ -24,7 +24,7 @@
     </div>
 
     <!-- Language select -->
-    <div class="filter-group" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" hlmSelect>
+    <div class="filter-group" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" [itemToString]="langToString" hlmSelect>
       <span class="filter-label" hlmSelectLabel>Language</span>
       <div brnSelectTriggerWrapper>
         <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
@@ -54,11 +54,12 @@
       <ng-template brnPopoverContent>
         <div class="race-menu">
           @for (opt of raceOptions; track opt.value) {
-            <label class="race-menu-item">
-              <brn-checkbox
-                [checked]="isRaceSelected(opt.value)"
-                (checkedChange)="onRaceToggle(opt.value)"
-              />
+            <label class="race-menu-item" (click)="onRaceToggle(opt.value)">
+              <span class="checkbox-box" [class.checked]="isRaceSelected(opt.value)">
+                @if (isRaceSelected(opt.value)) {
+                  <svg class="checkbox-icon" viewBox="0 0 15 15" fill="none"><path d="M11.467 3.727a.667.667 0 0 1 .181.865l-4.25 6.5a.667.667 0 0 1-1.094.078l-2.75-2.5a.667.667 0 0 1 .883-.997l2.208 2.007 3.849-5.886a.667.667 0 0 1 .973-.067Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+                }
+              </span>
               <span>{{ opt.label }}</span>
             </label>
           }
@@ -67,7 +68,7 @@
     </div>
 
     <!-- Income select -->
-    <div class="filter-group" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" hlmSelect>
+    <div class="filter-group" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" [itemToString]="incomeToString" hlmSelect>
       <span class="filter-label" hlmSelectLabel>Income</span>
       <div brnSelectTriggerWrapper>
         <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
@@ -90,7 +91,7 @@
     <span class="separator"></span>
 
     <!-- Radius select -->
-    <div class="filter-group" brnPopover brnSelect [value]="filters.facilityRadius() !== null ? '' + filters.facilityRadius() : null" (valueChange)="onRadiusChange($event)" hlmSelect>
+    <div class="filter-group" brnPopover brnSelect [value]="filters.facilityRadius() !== null ? '' + filters.facilityRadius() : null" (valueChange)="onRadiusChange($event)" [itemToString]="radiusToString" hlmSelect>
       <span class="filter-label" hlmSelectLabel>Radius</span>
       <div brnSelectTriggerWrapper>
         <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
@@ -123,21 +124,12 @@
         (valueChange)="onOpacityChange($event)"
         class="opacity-slider"
       />
+      <span class="opacity-value">{{ (filters.populationOpacity() * 100) | number:'1.0-0' }}%</span>
     </div>
-
-    <span class="separator"></span>
-
-    <button class="style-toggle" (click)="toggleTheme()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
-      {{ mapCore.mapStyle() === 'dark' ? 'Light' : 'Dark' }}
-    </button>
   </div>
 
   <!-- Mobile controls (visible below lg) -->
   <div class="mobile-controls">
-    <button class="style-toggle" (click)="toggleTheme()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
-      {{ mapCore.mapStyle() === 'dark' ? 'Light' : 'Dark' }}
-    </button>
-
     <div brnSheet side="right">
       <button brnSheetTrigger class="hamburger" aria-label="Open filters">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -160,7 +152,7 @@
           <!-- Mobile filter controls (stacked vertically) -->
           <div class="mobile-filters">
             <!-- Age -->
-            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.ageBracket()" (valueChange)="onAgeChange($event)" hlmSelect>
+            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.ageBracket()" (valueChange)="onAgeChange($event)" [itemToString]="ageToString" hlmSelect>
               <span class="mobile-filter-label" hlmSelectLabel>Age</span>
               <div brnSelectTriggerWrapper>
                 <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
@@ -180,7 +172,7 @@
             </div>
 
             <!-- Language -->
-            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" hlmSelect>
+            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" [itemToString]="langToString" hlmSelect>
               <span class="mobile-filter-label" hlmSelectLabel>Language</span>
               <div brnSelectTriggerWrapper>
                 <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
@@ -210,11 +202,12 @@
               <ng-template brnPopoverContent>
                 <div class="race-menu">
                   @for (opt of raceOptions; track opt.value) {
-                    <label class="race-menu-item">
-                      <brn-checkbox
-                        [checked]="isRaceSelected(opt.value)"
-                        (checkedChange)="onRaceToggle(opt.value)"
-                      />
+                    <label class="race-menu-item" (click)="onRaceToggle(opt.value)">
+                      <span class="checkbox-box" [class.checked]="isRaceSelected(opt.value)">
+                        @if (isRaceSelected(opt.value)) {
+                          <svg class="checkbox-icon" viewBox="0 0 15 15" fill="none"><path d="M11.467 3.727a.667.667 0 0 1 .181.865l-4.25 6.5a.667.667 0 0 1-1.094.078l-2.75-2.5a.667.667 0 0 1 .883-.997l2.208 2.007 3.849-5.886a.667.667 0 0 1 .973-.067Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+                        }
+                      </span>
                       <span>{{ opt.label }}</span>
                     </label>
                   }
@@ -223,7 +216,7 @@
             </div>
 
             <!-- Income -->
-            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" hlmSelect>
+            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" [itemToString]="incomeToString" hlmSelect>
               <span class="mobile-filter-label" hlmSelectLabel>Income</span>
               <div brnSelectTriggerWrapper>
                 <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
@@ -244,7 +237,7 @@
             </div>
 
             <!-- Radius -->
-            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.facilityRadius() !== null ? '' + filters.facilityRadius() : null" (valueChange)="onRadiusChange($event)" hlmSelect>
+            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.facilityRadius() !== null ? '' + filters.facilityRadius() : null" (valueChange)="onRadiusChange($event)" [itemToString]="radiusToString" hlmSelect>
               <span class="mobile-filter-label" hlmSelectLabel>Radius</span>
               <div brnSelectTriggerWrapper>
                 <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
@@ -275,6 +268,7 @@
                 (valueChange)="onOpacityChange($event)"
                 class="mobile-opacity-slider"
               />
+              <span class="opacity-value">{{ (filters.populationOpacity() * 100) | number:'1.0-0' }}%</span>
             </div>
           </div>
         </div>

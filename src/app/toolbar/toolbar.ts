@@ -1,4 +1,5 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { FilterService } from '../filters/filter.service';
 import { MapCoreService } from '../map/map-core.service';
 import {
@@ -23,7 +24,7 @@ import {
   BrnSelectTriggerWrapper,
   BrnSelectValue,
 } from '@spartan-ng/brain/select';
-import { BrnCheckbox } from '@spartan-ng/brain/checkbox';
+// BrnCheckbox removed — using custom checkbox visuals in race menu
 import { BrnSheet, BrnSheetClose, BrnSheetContent, BrnSheetOverlay, BrnSheetTrigger } from '@spartan-ng/brain/sheet';
 import { HlmSelectImports } from '../ui/select';
 import { HlmSlider } from '../ui/slider';
@@ -31,10 +32,16 @@ import { HlmSheetContent, HlmSheetOverlay, HlmSheetTitle, HlmSheetClose } from '
 
 const THEME_KEY = 'beacon-theme';
 
+const AGE_LABEL_MAP = new Map(AGE_OPTIONS.map((o) => [o.value, o.label]));
+const LANG_LABEL_MAP = new Map(LANGUAGE_OPTIONS.map((o) => [o.value, o.label]));
+const INCOME_LABEL_MAP = new Map(INCOME_OPTIONS.map((o) => [o.value, o.label]));
+const RADIUS_LABEL_MAP = new Map(RADIUS_OPTIONS.map((o) => [o.value, o.label]));
+
 @Component({
   selector: 'app-toolbar',
   standalone: true,
   imports: [
+    DecimalPipe,
     // Brain primitives
     BrnPopover,
     BrnPopoverContent,
@@ -46,7 +53,6 @@ const THEME_KEY = 'beacon-theme';
     BrnSelectTrigger,
     BrnSelectTriggerWrapper,
     BrnSelectValue,
-    BrnCheckbox,
     BrnSheet,
     BrnSheetClose,
     BrnSheetContent,
@@ -69,6 +75,11 @@ export class ToolbarComponent implements OnInit {
   readonly raceOptions = RACE_OPTIONS;
   readonly incomeOptions = INCOME_OPTIONS;
   readonly radiusOptions = RADIUS_OPTIONS;
+
+  readonly ageToString = (val: AgeBracket) => AGE_LABEL_MAP.get(val) ?? val;
+  readonly langToString = (val: LanguageKey | null) => (val ? LANG_LABEL_MAP.get(val) ?? val : 'All');
+  readonly incomeToString = (val: IncomeBracket | null) => (val ? INCOME_LABEL_MAP.get(val) ?? val : 'All');
+  readonly radiusToString = (val: string | null) => (val ? RADIUS_LABEL_MAP.get(val) ?? val : 'Off');
 
   readonly raceSummary = computed(() => {
     const selected = this.filters.races();
@@ -96,10 +107,8 @@ export class ToolbarComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'light' || saved === 'dark') {
-      this.applyTheme(saved);
-    }
+    // Default to dark; theme toggle is hidden but functionality preserved
+    this.applyTheme('dark');
   }
 
   toggleTheme(): void {

@@ -45,6 +45,13 @@
   display: flex;
   align-items: center;
   gap: 6px;
+
+  // Neutralize space-y-2 from hlmSelect in horizontal toolbar context
+  // Tailwind v4 uses margin-block-end on :not(:last-child)
+  > * {
+    margin-block-start: 0 !important;
+    margin-block-end: 0 !important;
+  }
 }
 
 .separator {
@@ -139,7 +146,7 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 4px 0;
-  min-width: 180px;
+  min-width: 200px;
 }
 
 .race-menu-item {
@@ -151,6 +158,7 @@
   color: var(--foreground);
   cursor: pointer;
   white-space: nowrap;
+  user-select: none;
 
   &:hover {
     background: var(--accent);
@@ -158,35 +166,49 @@
   }
 }
 
+// Custom checkbox visuals for race menu
+.checkbox-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--primary);
+  border-radius: 3px;
+  flex-shrink: 0;
+  transition: background 150ms, border-color 150ms;
+
+  &.checked {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+.checkbox-icon {
+  width: 14px;
+  height: 14px;
+}
+
 // Opacity slider
 .opacity-group {
-  min-width: 100px;
+  min-width: 140px;
 }
 
 .opacity-slider {
   width: 80px;
 }
 
-// Style toggle button
-.style-toggle {
-  appearance: none;
-  background: var(--input);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--foreground);
-  font-size: 13px;
-  padding: 4px 12px;
-  cursor: pointer;
+.opacity-value {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  min-width: 28px;
+  text-align: right;
   white-space: nowrap;
+}
 
-  &:hover {
-    border-color: var(--ring);
-  }
-
-  &:focus-visible {
-    outline: none;
-    border-color: var(--primary);
-  }
+// Style toggle button — hidden, functionality kept in TS
+.style-toggle {
+  display: none;
 }
 
 // Hamburger menu button
