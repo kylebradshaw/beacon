@@ -4,6 +4,7 @@ import { environment } from '../../environments/environment';
 
 const MA_CENTER: [number, number] = [-71.8, 42.1];
 const MA_ZOOM = 7.5;
+const OCEAN_NAVY = '#0a1628';
 
 @Injectable({ providedIn: 'root' })
 export class MapCoreService {
@@ -27,12 +28,24 @@ export class MapCoreService {
     });
 
     this.map.addControl(new mapboxgl.NavigationControl(), 'bottom-right');
+    this.map.on('style.load', () => this.tintOcean());
 
     return this.map;
   }
 
   getMap(): mapboxgl.Map | null {
     return this.map;
+  }
+
+  private tintOcean(): void {
+    if (!this.map) return;
+    for (const layer of this.map.getStyle().layers ?? []) {
+      if (layer.type === 'background') {
+        this.map.setPaintProperty(layer.id, 'background-color', OCEAN_NAVY);
+      } else if (layer.id.startsWith('water') && layer.type === 'fill') {
+        this.map.setPaintProperty(layer.id, 'fill-color', OCEAN_NAVY);
+      }
+    }
   }
 
   toggleStyle(): void {
