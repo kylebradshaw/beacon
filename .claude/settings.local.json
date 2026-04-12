@@ -22,5 +22,9 @@
       "Bash(gh repo:*)",
       "Bash(gh run:*)"
     ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true
   }
 }
