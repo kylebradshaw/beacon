@@ -45,75 +45,88 @@ describe('ToolbarComponent', () => {
     expect(wordmark?.textContent).toContain('Beacon');
   });
 
-  it('should render age, language, income, and radius selects', () => {
-    const selects = fixture.nativeElement.querySelectorAll('select');
-    expect(selects.length).toBe(4);
+  it('should render desktop filter groups', () => {
+    const filterGroups = fixture.nativeElement.querySelectorAll('.filters .filter-group');
+    // Age, Language, Race, Income, Radius, Opacity = 6 filter groups
+    expect(filterGroups.length).toBeGreaterThanOrEqual(6);
   });
 
-  it('should default age select to 65+', async () => {
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const ageSelect: HTMLSelectElement = fixture.nativeElement.querySelector('select');
-    expect(ageSelect.value).toBe('age_pop65plus');
+  it('should render select triggers for Age, Language, Income, Radius', () => {
+    const triggers = fixture.nativeElement.querySelectorAll('.filters .select-trigger');
+    expect(triggers.length).toBe(4);
+  });
+
+  it('should render race trigger', () => {
+    const raceTrigger = fixture.nativeElement.querySelector('.filters .race-trigger');
+    expect(raceTrigger).toBeTruthy();
+    expect(raceTrigger.textContent).toContain('All');
+  });
+
+  it('should render opacity slider', () => {
+    const slider = fixture.nativeElement.querySelector('.filters hlm-slider');
+    expect(slider).toBeTruthy();
   });
 
   it('should update filter service on age change', () => {
-    const ageSelect: HTMLSelectElement = fixture.nativeElement.querySelector('select');
-    ageSelect.value = 'age_pop75plus';
-    ageSelect.dispatchEvent(new Event('change'));
+    component.onAgeChange('age_pop75plus');
     expect(filters.ageBracket()).toBe('age_pop75plus');
   });
 
   it('should update filter service on language change', () => {
-    const selects: NodeListOf<HTMLSelectElement> = fixture.nativeElement.querySelectorAll('select');
-    const langSelect = selects[1];
-    langSelect.value = 'language_chinese';
-    langSelect.dispatchEvent(new Event('change'));
+    component.onLanguageChange('language_chinese');
     expect(filters.language()).toBe('language_chinese');
   });
 
-  it('should clear language filter when All selected', () => {
+  it('should clear language filter when null passed', () => {
     filters.language.set('language_spanish');
-    const selects: NodeListOf<HTMLSelectElement> = fixture.nativeElement.querySelectorAll('select');
-    const langSelect = selects[1];
-    langSelect.value = '';
-    langSelect.dispatchEvent(new Event('change'));
+    component.onLanguageChange(null);
     expect(filters.language()).toBeNull();
   });
 
   it('should update filter service on income change', () => {
-    const selects: NodeListOf<HTMLSelectElement> = fixture.nativeElement.querySelectorAll('select');
-    const incomeSelect = selects[2];
-    incomeSelect.value = 'well-below';
-    incomeSelect.dispatchEvent(new Event('change'));
+    component.onIncomeChange('well-below');
     expect(filters.incomeBracket()).toBe('well-below');
   });
 
   it('should update filter service on radius change', () => {
-    const selects: NodeListOf<HTMLSelectElement> = fixture.nativeElement.querySelectorAll('select');
-    const radiusSelect = selects[3];
-    radiusSelect.value = '10';
-    radiusSelect.dispatchEvent(new Event('change'));
+    component.onRadiusChange('10');
     expect(filters.facilityRadius()).toBe(10);
   });
 
-  it('should clear radius filter when Off selected', () => {
+  it('should clear radius filter when null passed', () => {
     filters.facilityRadius.set(10);
-    const selects: NodeListOf<HTMLSelectElement> = fixture.nativeElement.querySelectorAll('select');
-    const radiusSelect = selects[3];
-    radiusSelect.value = '';
-    radiusSelect.dispatchEvent(new Event('change'));
+    component.onRadiusChange(null);
     expect(filters.facilityRadius()).toBeNull();
   });
 
+  it('should update filter service on opacity change', () => {
+    component.onOpacityChange(0.5);
+    expect(filters.populationOpacity()).toBe(0.5);
+  });
+
+  it('should toggle race selection', () => {
+    component.onRaceToggle('race_whiteNonHispanic');
+    expect(filters.races().has('race_whiteNonHispanic')).toBe(true);
+    component.onRaceToggle('race_whiteNonHispanic');
+    expect(filters.races().has('race_whiteNonHispanic')).toBe(false);
+  });
+
+  it('should compute race summary', () => {
+    expect(component.raceSummary()).toBe('All');
+    filters.toggleRace('race_whiteNonHispanic');
+    expect(component.raceSummary()).toBe('White (non-Hispanic)');
+    filters.toggleRace('race_blackNonHispanic');
+    expect(component.raceSummary()).toBe('2 selected');
+  });
+
   it('should render a visible style toggle button', () => {
-    const btn = fixture.nativeElement.querySelector('.style-toggle');
+    const btn = fixture.nativeElement.querySelector('.filters .style-toggle');
     expect(btn).toBeTruthy();
     expect(btn.textContent.trim()).toBe('Light');
   });
 
   it('should call toggleStyle when theme toggle is clicked', () => {
-    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.style-toggle');
+    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.filters .style-toggle');
     btn.click();
     expect(mockMapCore.toggleStyle).toHaveBeenCalled();
   });
@@ -121,7 +134,7 @@ describe('ToolbarComponent', () => {
   it('should show Dark label when in light mode', () => {
     mockMapCore.mapStyle.set('light');
     fixture.detectChanges();
-    const btn = fixture.nativeElement.querySelector('.style-toggle');
+    const btn = fixture.nativeElement.querySelector('.filters .style-toggle');
     expect(btn.textContent.trim()).toBe('Dark');
   });
 
@@ -142,5 +155,21 @@ describe('ToolbarComponent', () => {
     component.ngOnInit();
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(mockMapCore.toggleStyle).toHaveBeenCalled();
+  });
+
+  // Mobile layout tests
+  it('should render mobile controls section', () => {
+    const mobileControls = fixture.nativeElement.querySelector('.mobile-controls');
+    expect(mobileControls).toBeTruthy();
+  });
+
+  it('should render hamburger button in mobile controls', () => {
+    const hamburger = fixture.nativeElement.querySelector('.mobile-controls .hamburger');
+    expect(hamburger).toBeTruthy();
+  });
+
+  it('should render mobile theme toggle', () => {
+    const btn = fixture.nativeElement.querySelector('.mobile-controls .style-toggle');
+    expect(btn).toBeTruthy();
   });
 });

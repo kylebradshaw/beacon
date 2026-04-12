@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, HostListener, OnInit } from '@angular/core';
+import { Component, computed, OnInit, signal } from '@angular/core';
 import { FilterService } from '../filters/filter.service';
 import { MapCoreService } from '../map/map-core.service';
 import {
@@ -13,12 +13,53 @@ import {
   RADIUS_OPTIONS,
 } from '../filters/filter.types';
 import type { RadiusMiles } from '../map/facility-layer.service';
+import { BrnPopover, BrnPopoverContent, BrnPopoverTrigger } from '@spartan-ng/brain/popover';
+import {
+  BrnSelect,
+  BrnSelectContent,
+  BrnSelectItem,
+  BrnSelectList,
+  BrnSelectTrigger,
+  BrnSelectTriggerWrapper,
+  BrnSelectValue,
+} from '@spartan-ng/brain/select';
+import { BrnCheckbox } from '@spartan-ng/brain/checkbox';
+import { BrnSheet, BrnSheetClose, BrnSheetContent, BrnSheetOverlay, BrnSheetTrigger } from '@spartan-ng/brain/sheet';
+import { HlmSelectImports } from '../ui/select';
+import { HlmSlider } from '../ui/slider';
+import { HlmSheetContent, HlmSheetOverlay, HlmSheetTitle, HlmSheetClose } from '../ui/sheet';
 
 const THEME_KEY = 'beacon-theme';
 
 @Component({
   selector: 'app-toolbar',
   standalone: true,
+  imports: [
+    // Brain primitives
+    BrnPopover,
+    BrnPopoverContent,
+    BrnPopoverTrigger,
+    BrnSelect,
+    BrnSelectContent,
+    BrnSelectItem,
+    BrnSelectList,
+    BrnSelectTrigger,
+    BrnSelectTriggerWrapper,
+    BrnSelectValue,
+    BrnCheckbox,
+    BrnSheet,
+    BrnSheetClose,
+    BrnSheetContent,
+    BrnSheetOverlay,
+    BrnSheetTrigger,
+    // Helm styling
+    ...HlmSelectImports,
+    HlmSlider,
+    HlmSheetContent,
+    HlmSheetOverlay,
+    HlmSheetTitle,
+    HlmSheetClose,
+  ],
   templateUrl: './toolbar.html',
   styleUrl: './toolbar.scss',
 })
@@ -28,8 +69,6 @@ export class ToolbarComponent implements OnInit {
   readonly raceOptions = RACE_OPTIONS;
   readonly incomeOptions = INCOME_OPTIONS;
   readonly radiusOptions = RADIUS_OPTIONS;
-
-  raceOpen = false;
 
   readonly raceSummary = computed(() => {
     const selected = this.filters.races();
@@ -41,6 +80,8 @@ export class ToolbarComponent implements OnInit {
     return `${selected.size} selected`;
   });
 
+  readonly mobileOpen = signal(false);
+
   isRaceSelected(key: RaceKey): boolean {
     return this.filters.races().has(key);
   }
@@ -49,21 +90,9 @@ export class ToolbarComponent implements OnInit {
     this.filters.toggleRace(key);
   }
 
-  toggleRaceMenu(): void {
-    this.raceOpen = !this.raceOpen;
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (this.raceOpen && !this.elRef.nativeElement.querySelector('.race-dropdown')?.contains(event.target as Node)) {
-      this.raceOpen = false;
-    }
-  }
-
   constructor(
     readonly filters: FilterService,
     readonly mapCore: MapCoreService,
-    private elRef: ElementRef,
   ) {}
 
   ngOnInit(): void {
@@ -86,28 +115,27 @@ export class ToolbarComponent implements OnInit {
     }
   }
 
-  onAgeChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value as AgeBracket;
-    this.filters.ageBracket.set(value);
+  onAgeChange(value: AgeBracket | null): void {
+    if (value) this.filters.ageBracket.set(value);
   }
 
-  onLanguageChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.filters.language.set(value === '' ? null : (value as LanguageKey));
+  onLanguageChange(value: LanguageKey | null): void {
+    this.filters.language.set(value);
   }
 
-  onIncomeChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.filters.incomeBracket.set(value === '' ? null : (value as IncomeBracket));
+  onIncomeChange(value: IncomeBracket | null): void {
+    this.filters.incomeBracket.set(value);
   }
 
-  onRadiusChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.filters.facilityRadius.set(value === '' ? null : (Number(value) as RadiusMiles));
+  onRadiusChange(value: string | null): void {
+    this.filters.facilityRadius.set(value ? (Number(value) as RadiusMiles) : null);
   }
 
-  onOpacityChange(event: Event): void {
-    const value = (event.target as HTMLInputElement).valueAsNumber;
+  onOpacityChange(value: number): void {
     this.filters.populationOpacity.set(value);
+  }
+
+  toggleMobile(): void {
+    this.mobileOpen.update((v) => !v);
   }
 }

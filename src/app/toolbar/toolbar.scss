@@ -15,24 +15,36 @@
   letter-spacing: 0.5px;
   color: var(--foreground);
   flex-shrink: 0;
-  img {
-    height: 40px;
-    margin-right: 10px;
-  }
 }
 
+// Desktop filters — hidden below lg breakpoint
 .filters {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 16px;
   margin-left: auto;
+
+  @media (min-width: 1024px) {
+    display: flex;
+  }
+}
+
+// Mobile controls — visible below lg breakpoint
+.mobile-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
 }
 
 .filter-group {
   display: flex;
   align-items: center;
   gap: 6px;
-  cursor: pointer;
 }
 
 .separator {
@@ -51,7 +63,8 @@
   white-space: nowrap;
 }
 
-select {
+// Compact select trigger for desktop toolbar
+.select-trigger {
   appearance: none;
   background: var(--input);
   border: 1px solid var(--border);
@@ -60,28 +73,41 @@ select {
   font-size: 13px;
   padding: 4px 24px 4px 8px;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 8px center;
+  white-space: nowrap;
+  min-width: 60px;
+  height: auto;
+  box-shadow: none;
 
   &:hover {
     border-color: var(--ring);
   }
 
-  &:focus {
-    outline: none;
+  &:focus-visible {
     border-color: var(--primary);
+    outline: none;
+    ring: none;
   }
 }
 
-.race-dropdown {
-  position: relative;
+.select-chevron {
+  width: 10px;
+  height: 6px;
+  opacity: 0.5;
+  flex-shrink: 0;
 }
 
+// Select dropdown content
+.select-content {
+  padding: 4px 0;
+  min-width: 120px;
+}
+
+// Race popover trigger (matches select trigger styling)
 .race-trigger {
   display: flex;
   align-items: center;
   gap: 4px;
+  appearance: none;
   background: var(--input);
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -89,12 +115,16 @@ select {
   font-size: 13px;
   padding: 4px 24px 4px 8px;
   cursor: pointer;
-  position: relative;
   white-space: nowrap;
-  min-width: 150px;
+  min-width: 100px;
 
   &:hover {
     border-color: var(--ring);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--primary);
   }
 }
 
@@ -104,43 +134,23 @@ select {
   text-overflow: ellipsis;
 }
 
-.race-caret {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 10px;
-  height: 6px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-}
-
 .race-menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 4px 0;
-  z-index: 100;
-  min-width: 160px;
+  min-width: 180px;
 }
 
 .race-menu-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 6px 12px;
   font-size: 13px;
-  color: var(--muted-foreground);
+  color: var(--foreground);
   cursor: pointer;
   white-space: nowrap;
-
-  input {
-    accent-color: var(--primary);
-    margin: 0;
-  }
 
   &:hover {
     background: var(--accent);
@@ -148,13 +158,16 @@ select {
   }
 }
 
-.opacity-slider {
-  width: 80px;
-  height: 4px;
-  accent-color: var(--primary);
-  cursor: pointer;
+// Opacity slider
+.opacity-group {
+  min-width: 100px;
 }
 
+.opacity-slider {
+  width: 80px;
+}
+
+// Style toggle button
 .style-toggle {
   appearance: none;
   background: var(--input);
@@ -170,8 +183,115 @@ select {
     border-color: var(--ring);
   }
 
-  &:focus {
+  &:focus-visible {
     outline: none;
     border-color: var(--primary);
   }
+}
+
+// Hamburger menu button
+.hamburger {
+  appearance: none;
+  background: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--foreground);
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    border-color: var(--ring);
+  }
+}
+
+// Sheet content for mobile filters
+.sheet-content {
+  overflow-y: auto;
+}
+
+.close-icon {
+  width: 16px;
+  height: 16px;
+}
+
+// Mobile filter layout (stacked in sheet)
+.mobile-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mobile-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-filter-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted-foreground);
+}
+
+.mobile-select-trigger {
+  appearance: none;
+  background: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--foreground);
+  font-size: 14px;
+  padding: 8px 32px 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  width: 100%;
+  height: auto;
+  box-shadow: none;
+  text-align: left;
+
+  &:hover {
+    border-color: var(--ring);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+  }
+}
+
+.mobile-race-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  appearance: none;
+  background: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--foreground);
+  font-size: 14px;
+  padding: 8px 12px;
+  cursor: pointer;
+  width: 100%;
+
+  &:hover {
+    border-color: var(--ring);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+  }
+}
+
+.mobile-opacity-slider {
+  width: 100%;
 }

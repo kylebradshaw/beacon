@@ -1,89 +1,284 @@
 <header class="toolbar">
   <span class="wordmark font-serif">Beacon</span>
 
+  <!-- Desktop filters (hidden below lg) -->
   <div class="filters">
-    <label class="filter-group">
-      <span class="filter-label">Age</span>
-      <select (change)="onAgeChange($event)">
-        @for (opt of ageOptions; track opt.value) {
-          <option [value]="opt.value" [selected]="opt.value === filters.ageBracket()">{{ opt.label }}</option>
-        }
-      </select>
-    </label>
-
-    <label class="filter-group">
-      <span class="filter-label">Language</span>
-      <select (change)="onLanguageChange($event)">
-        <option value="" [selected]="filters.language() === null">All</option>
-        @for (opt of languageOptions; track opt.value) {
-          <option [value]="opt.value" [selected]="opt.value === filters.language()">{{ opt.label }}</option>
-        }
-      </select>
-    </label>
-
-    <div class="filter-group race-dropdown" (click)="toggleRaceMenu()">
-      <span class="filter-label">Race / Ethnicity</span>
-      <div class="race-trigger">
-        <span class="race-summary">{{ raceSummary() }}</span>
-        <span class="race-caret"></span>
+    <!-- Age select -->
+    <div class="filter-group" brnPopover brnSelect [value]="filters.ageBracket()" (valueChange)="onAgeChange($event)" hlmSelect>
+      <span class="filter-label" hlmSelectLabel>Age</span>
+      <div brnSelectTriggerWrapper>
+        <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
+          <span brnSelectValue hlmSelectValue></span>
+          <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+        </button>
       </div>
-      @if (raceOpen) {
-        <div class="race-menu" (click)="$event.stopPropagation()">
+      <ng-template brnPopoverContent>
+        <div brnSelectContent hlmSelectContent class="select-content">
+          <div brnSelectList>
+            @for (opt of ageOptions; track opt.value) {
+              <div brnSelectItem hlmSelectItem [value]="opt.value">{{ opt.label }}</div>
+            }
+          </div>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Language select -->
+    <div class="filter-group" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" hlmSelect>
+      <span class="filter-label" hlmSelectLabel>Language</span>
+      <div brnSelectTriggerWrapper>
+        <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
+          <span brnSelectValue hlmSelectValue placeholder="All"></span>
+          <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <ng-template brnPopoverContent>
+        <div brnSelectContent hlmSelectContent class="select-content">
+          <div brnSelectList>
+            <div brnSelectItem hlmSelectItem [value]="null">All</div>
+            @for (opt of languageOptions; track opt.value) {
+              <div brnSelectItem hlmSelectItem [value]="opt.value">{{ opt.label }}</div>
+            }
+          </div>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Race/Ethnicity popover -->
+    <div class="filter-group" brnPopover>
+      <span class="filter-label">Race / Ethnicity</span>
+      <button brnPopoverTrigger class="race-trigger">
+        <span class="race-summary">{{ raceSummary() }}</span>
+        <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+      </button>
+      <ng-template brnPopoverContent>
+        <div class="race-menu">
           @for (opt of raceOptions; track opt.value) {
             <label class="race-menu-item">
-              <input
-                type="checkbox"
+              <brn-checkbox
                 [checked]="isRaceSelected(opt.value)"
-                (change)="onRaceToggle(opt.value)"
+                (checkedChange)="onRaceToggle(opt.value)"
               />
               <span>{{ opt.label }}</span>
             </label>
           }
         </div>
-      }
+      </ng-template>
     </div>
 
-    <label class="filter-group">
-      <span class="filter-label">Income</span>
-      <select (change)="onIncomeChange($event)">
-        <option value="" [selected]="filters.incomeBracket() === null">All</option>
-        @for (opt of incomeOptions; track opt.value) {
-          <option [value]="opt.value" [selected]="opt.value === filters.incomeBracket()">{{ opt.label }}</option>
-        }
-      </select>
-    </label>
+    <!-- Income select -->
+    <div class="filter-group" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" hlmSelect>
+      <span class="filter-label" hlmSelectLabel>Income</span>
+      <div brnSelectTriggerWrapper>
+        <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
+          <span brnSelectValue hlmSelectValue placeholder="All"></span>
+          <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <ng-template brnPopoverContent>
+        <div brnSelectContent hlmSelectContent class="select-content">
+          <div brnSelectList>
+            <div brnSelectItem hlmSelectItem [value]="null">All</div>
+            @for (opt of incomeOptions; track opt.value) {
+              <div brnSelectItem hlmSelectItem [value]="opt.value">{{ opt.label }}</div>
+            }
+          </div>
+        </div>
+      </ng-template>
+    </div>
 
     <span class="separator"></span>
 
-    <label class="filter-group">
-      <span class="filter-label">Radius</span>
-      <select (change)="onRadiusChange($event)">
-        <option value="" [selected]="filters.facilityRadius() === null">Off</option>
-        @for (opt of radiusOptions; track opt.value) {
-          <option [value]="opt.value" [selected]="opt.value === '' + filters.facilityRadius()">{{ opt.label }}</option>
-        }
-      </select>
-    </label>
+    <!-- Radius select -->
+    <div class="filter-group" brnPopover brnSelect [value]="filters.facilityRadius() !== null ? '' + filters.facilityRadius() : null" (valueChange)="onRadiusChange($event)" hlmSelect>
+      <span class="filter-label" hlmSelectLabel>Radius</span>
+      <div brnSelectTriggerWrapper>
+        <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
+          <span brnSelectValue hlmSelectValue placeholder="Off"></span>
+          <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <ng-template brnPopoverContent>
+        <div brnSelectContent hlmSelectContent class="select-content">
+          <div brnSelectList>
+            <div brnSelectItem hlmSelectItem [value]="null">Off</div>
+            @for (opt of radiusOptions; track opt.value) {
+              <div brnSelectItem hlmSelectItem [value]="opt.value">{{ opt.label }}</div>
+            }
+          </div>
+        </div>
+      </ng-template>
+    </div>
 
     <span class="separator"></span>
 
-    <label class="filter-group opacity-group">
+    <!-- Opacity slider -->
+    <div class="filter-group opacity-group">
       <span class="filter-label">Opacity</span>
-      <input
-        type="range"
-        min="0"
-        max="1"
-        step="0.05"
+      <hlm-slider
         [value]="filters.populationOpacity()"
-        (input)="onOpacityChange($event)"
+        [min]="0"
+        [max]="1"
+        [step]="0.05"
+        (valueChange)="onOpacityChange($event)"
         class="opacity-slider"
       />
-    </label>
+    </div>
 
     <span class="separator"></span>
 
     <button class="style-toggle" (click)="toggleTheme()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
       {{ mapCore.mapStyle() === 'dark' ? 'Light' : 'Dark' }}
     </button>
+  </div>
+
+  <!-- Mobile controls (visible below lg) -->
+  <div class="mobile-controls">
+    <button class="style-toggle" (click)="toggleTheme()" [attr.title]="mapCore.mapStyle() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
+      {{ mapCore.mapStyle() === 'dark' ? 'Light' : 'Dark' }}
+    </button>
+
+    <div brnSheet side="right">
+      <button brnSheetTrigger class="hamburger" aria-label="Open filters">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <ng-template brnSheetContent>
+        <div hlmSheetOverlay brnSheetOverlay></div>
+        <div hlmSheetContent class="sheet-content">
+          <h3 hlmSheetTitle>Filters</h3>
+          <button brnSheetClose hlmSheetClose aria-label="Close filters">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="close-icon">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+
+          <!-- Mobile filter controls (stacked vertically) -->
+          <div class="mobile-filters">
+            <!-- Age -->
+            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.ageBracket()" (valueChange)="onAgeChange($event)" hlmSelect>
+              <span class="mobile-filter-label" hlmSelectLabel>Age</span>
+              <div brnSelectTriggerWrapper>
+                <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
+                  <span brnSelectValue hlmSelectValue></span>
+                  <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+                </button>
+              </div>
+              <ng-template brnPopoverContent>
+                <div brnSelectContent hlmSelectContent class="select-content">
+                  <div brnSelectList>
+                    @for (opt of ageOptions; track opt.value) {
+                      <div brnSelectItem hlmSelectItem [value]="opt.value">{{ opt.label }}</div>
+                    }
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+
+            <!-- Language -->
+            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" hlmSelect>
+              <span class="mobile-filter-label" hlmSelectLabel>Language</span>
+              <div brnSelectTriggerWrapper>
+                <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
+                  <span brnSelectValue hlmSelectValue placeholder="All"></span>
+                  <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+                </button>
+              </div>
+              <ng-template brnPopoverContent>
+                <div brnSelectContent hlmSelectContent class="select-content">
+                  <div brnSelectList>
+                    <div brnSelectItem hlmSelectItem [value]="null">All</div>
+                    @for (opt of languageOptions; track opt.value) {
+                      <div brnSelectItem hlmSelectItem [value]="opt.value">{{ opt.label }}</div>
+                    }
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+
+            <!-- Race/Ethnicity -->
+            <div class="mobile-filter-group" brnPopover>
+              <span class="mobile-filter-label">Race / Ethnicity</span>
+              <button brnPopoverTrigger class="mobile-race-trigger">
+                <span>{{ raceSummary() }}</span>
+                <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+              </button>
+              <ng-template brnPopoverContent>
+                <div class="race-menu">
+                  @for (opt of raceOptions; track opt.value) {
+                    <label class="race-menu-item">
+                      <brn-checkbox
+                        [checked]="isRaceSelected(opt.value)"
+                        (checkedChange)="onRaceToggle(opt.value)"
+                      />
+                      <span>{{ opt.label }}</span>
+                    </label>
+                  }
+                </div>
+              </ng-template>
+            </div>
+
+            <!-- Income -->
+            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" hlmSelect>
+              <span class="mobile-filter-label" hlmSelectLabel>Income</span>
+              <div brnSelectTriggerWrapper>
+                <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
+                  <span brnSelectValue hlmSelectValue placeholder="All"></span>
+                  <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+                </button>
+              </div>
+              <ng-template brnPopoverContent>
+                <div brnSelectContent hlmSelectContent class="select-content">
+                  <div brnSelectList>
+                    <div brnSelectItem hlmSelectItem [value]="null">All</div>
+                    @for (opt of incomeOptions; track opt.value) {
+                      <div brnSelectItem hlmSelectItem [value]="opt.value">{{ opt.label }}</div>
+                    }
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+
+            <!-- Radius -->
+            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.facilityRadius() !== null ? '' + filters.facilityRadius() : null" (valueChange)="onRadiusChange($event)" hlmSelect>
+              <span class="mobile-filter-label" hlmSelectLabel>Radius</span>
+              <div brnSelectTriggerWrapper>
+                <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
+                  <span brnSelectValue hlmSelectValue placeholder="Off"></span>
+                  <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+                </button>
+              </div>
+              <ng-template brnPopoverContent>
+                <div brnSelectContent hlmSelectContent class="select-content">
+                  <div brnSelectList>
+                    <div brnSelectItem hlmSelectItem [value]="null">Off</div>
+                    @for (opt of radiusOptions; track opt.value) {
+                      <div brnSelectItem hlmSelectItem [value]="opt.value">{{ opt.label }}</div>
+                    }
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+
+            <!-- Opacity -->
+            <div class="mobile-filter-group">
+              <span class="mobile-filter-label">Opacity</span>
+              <hlm-slider
+                [value]="filters.populationOpacity()"
+                [min]="0"
+                [max]="1"
+                [step]="0.05"
+                (valueChange)="onOpacityChange($event)"
+                class="mobile-opacity-slider"
+              />
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </div>
   </div>
 </header>
