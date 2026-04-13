@@ -1,17 +1,22 @@
-import { Directive, signal } from '@angular/core';
-import { BrnSheetContent } from '@spartan-ng/brain/sheet';
+import { computed, Directive, signal } from '@angular/core';
+import { injectExposesStateProvider, injectExposedSideProvider } from '@spartan-ng/brain/core';
 import { classes } from '../../utils';
 import type { ClassValue } from 'clsx';
 
 @Directive({
 	selector: '[hlmSheetContent],[brnSheetContent][hlm]',
-	hostDirectives: [BrnSheetContent],
 	host: {
 		'data-slot': 'sheet-content',
+		'[attr.data-state]': 'state()',
+		'[attr.data-side]': 'side()',
 	},
 })
 export class HlmSheetContent {
 	private readonly _additionalClasses = signal<ClassValue>('');
+	private readonly _stateProvider = injectExposesStateProvider({ optional: true });
+	private readonly _sideProvider = injectExposedSideProvider({ optional: true });
+	readonly state = computed(() => this._stateProvider?.state() ?? 'closed');
+	readonly side = computed(() => this._sideProvider?.side() ?? 'right');
 
 	constructor() {
 		classes(() => [

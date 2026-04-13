@@ -139,10 +139,10 @@
         </svg>
       </button>
       <ng-template brnSheetContent>
-        <div hlmSheetOverlay brnSheetOverlay></div>
+        <div hlmSheetOverlay></div>
         <div hlmSheetContent class="sheet-content">
           <h3 hlmSheetTitle>Filters</h3>
-          <button brnSheetClose hlmSheetClose aria-label="Close filters">
+          <button hlmSheetClose aria-label="Close filters">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="close-icon">
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
@@ -175,7 +175,7 @@
             <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" [itemToString]="langToString" hlmSelect>
               <span class="mobile-filter-label" hlmSelectLabel>Language</span>
               <div brnSelectTriggerWrapper>
-                <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
+                <button brnSelectTrigger hlmSelectTrigger class="lang-trigger mobile-select-trigger">
                   <span brnSelectValue hlmSelectValue placeholder="All"></span>
                   <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
                 </button>

@@ -25,7 +25,7 @@ import {
   BrnSelectValue,
 } from '@spartan-ng/brain/select';
 // BrnCheckbox removed — using custom checkbox visuals in race menu
-import { BrnSheet, BrnSheetClose, BrnSheetContent, BrnSheetOverlay, BrnSheetTrigger } from '@spartan-ng/brain/sheet';
+import { BrnSheet, BrnSheetContent, BrnSheetTrigger } from '@spartan-ng/brain/sheet';
 import { HlmSelectImports } from '../ui/select';
 import { HlmSlider } from '../ui/slider';
 import { HlmSheetContent, HlmSheetOverlay, HlmSheetTitle, HlmSheetClose } from '../ui/sheet';
@@ -54,9 +54,7 @@ const RADIUS_LABEL_MAP = new Map(RADIUS_OPTIONS.map((o) => [o.value, o.label]));
     BrnSelectTriggerWrapper,
     BrnSelectValue,
     BrnSheet,
-    BrnSheetClose,
     BrnSheetContent,
-    BrnSheetOverlay,
     BrnSheetTrigger,
     // Helm styling
     ...HlmSelectImports,
