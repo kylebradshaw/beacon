@@ -5,6 +5,7 @@ import {
   AfterViewInit,
   ViewChild,
   effect,
+  signal,
 } from '@angular/core';
 import mapboxgl from 'mapbox-gl';
 import { MapCoreService } from './map-core.service';
@@ -15,25 +16,30 @@ import { ActiveStateDetectorService } from './active-state-detector.service';
 import { TractDetailComponent } from './tract-detail';
 import { FacilityDetailComponent } from './facility-detail';
 import { LegendComponent } from './legend';
+import { MethodologyPanelComponent } from './methodology-panel';
 
 @Component({
   selector: 'app-map',
   standalone: true,
-  imports: [TractDetailComponent, FacilityDetailComponent, LegendComponent],
+  imports: [TractDetailComponent, FacilityDetailComponent, LegendComponent, MethodologyPanelComponent],
   template: `
     <div #mapContainer class="map-container"></div>
     <app-legend />
     @if (populationLayer.selectedTract(); as tract) {
-      <app-tract-detail [tract]="tract" (closed)="populationLayer.selectedTract.set(null)" />
+      <app-tract-detail [tract]="tract" (closed)="populationLayer.selectedTract.set(null)" (methodologyRequested)="showMethodology.set(true)" />
     }
     @if (facilityLayer.selectedFacility(); as facility) {
       <app-facility-detail [facility]="facility" [activeRadius]="facilityLayer.radiusMiles()" (closed)="facilityLayer.selectedFacility.set(null)" />
+    }
+    @if (showMethodology()) {
+      <app-methodology-panel (closed)="showMethodology.set(false)" />
     }
   `,
   styleUrl: './map.scss',
 })
 export class MapComponent implements AfterViewInit, OnDestroy {
   @ViewChild('mapContainer', { static: true }) mapContainer!: ElementRef<HTMLElement>;
+  readonly showMethodology = signal(false);
 
   constructor(
     private mapCore: MapCoreService,

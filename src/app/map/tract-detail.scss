@@ -230,3 +230,19 @@
   cursor: help;
   white-space: nowrap;
 }
+
+.methodology-link {
+  display: block;
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 10px;
+  color: var(--accent);
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

@@ -1,0 +1,72 @@
+<div class="methodology-overlay" (click)="onOverlayClick($event)">
+  <aside class="methodology-panel">
+    <header class="panel-header">
+      <h2>Methodology</h2>
+      <button class="close-btn" (click)="closed.emit()" aria-label="Close methodology panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="panel-body">
+      <section class="panel-section">
+        <h3>Formulas</h3>
+        <div class="formula">
+          <span class="formula-label">Eligible</span>
+          <code>pop65plusWithDisability (ACS B18101)</code>
+          <span class="formula-note">Fallback: pop65plus × {{ nationalDisabilityRate }} (national disability rate)</span>
+        </div>
+        <div class="formula">
+          <span class="formula-label">Receiving</span>
+          <code>pop65plus × {{ medicareUptake }} × countyHomeHealthRate</code>
+          <span class="formula-note">Medicare uptake = {{ medicareUptake | number:'1.2-2' }}, county rate from CMS PUF</span>
+        </div>
+        <div class="formula">
+          <span class="formula-label">Gap</span>
+          <code>eligible − receiving</code>
+          <span class="formula-note">Confidence band: ±{{ confidenceBand * 100 | number:'1.0-0' }}%</span>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h3>Data Sources</h3>
+        <ul class="source-list">
+          <li>
+            <strong>ACS Table B18101</strong> — Disability status by age (tract level)
+            <span class="source-vintage">Vintage: 2022 5-year estimates</span>
+          </li>
+          <li>
+            <strong>CMS Geographic Variation PUF</strong> — Home health utilization (county level)
+            <span class="source-vintage">Vintage: 2022</span>
+          </li>
+          <li>
+            <strong>CMS Home Health Compare</strong> — Medicare-certified HH agencies (national)
+            <span class="source-vintage">Vintage: 2024</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel-section">
+        <h3>Per-State Provenance</h3>
+        <ul class="source-list">
+          <li><strong>Massachusetts:</strong> Disability from ACS B18101 (tract); utilization from CMS Geographic Variation PUF (county).</li>
+          <li><strong>Tennessee:</strong> Same federal sources — ACS B18101 (tract); CMS Geographic Variation PUF (county). No state-specific TennCare CHOICES data in this iteration.</li>
+        </ul>
+      </section>
+
+      <section class="panel-section">
+        <h3>Caveats</h3>
+        <ul class="caveat-list">
+          <li>All figures are <strong>estimates</strong> with ±20–30% variance.</li>
+          <li>"Receiving" counts formal paid home health services only.</li>
+          <li>Family and unpaid caregivers are excluded.</li>
+          <li>TennCare CHOICES program is not separately counted.</li>
+          <li>County-level utilization rates are applied uniformly to all tracts within that county.</li>
+          <li>Tracts missing B18101 data use the national disability rate ({{ nationalDisabilityRate | number:'1.2-2' }}) as fallback.</li>
+        </ul>
+      </section>
+    </div>
+  </aside>
+</div>

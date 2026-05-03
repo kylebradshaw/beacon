@@ -188,4 +188,20 @@ describe('TractDetailComponent', () => {
     expect(component.gapTooltip).toContain('179');
     expect(component.gapTooltip).toContain('299');
   });
+
+  it('should render View methodology link', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const link = el.querySelector('.methodology-link');
+    expect(link).toBeTruthy();
+    expect(link?.textContent).toContain('View methodology');
+  });
+
+  it('should emit methodologyRequested when link is clicked', () => {
+    let emitted = false;
+    component.methodologyRequested.subscribe(() => (emitted = true));
+    const el: HTMLElement = fixture.nativeElement;
+    const link = el.querySelector<HTMLButtonElement>('.methodology-link')!;
+    link.click();
+    expect(emitted).toBe(true);
+  });
 });

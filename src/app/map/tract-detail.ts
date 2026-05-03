@@ -56,6 +56,7 @@ export interface TractProperties {
 export class TractDetailComponent {
   @Input({ required: true }) tract!: TractProperties;
   @Output() closed = new EventEmitter<void>();
+  @Output() methodologyRequested = new EventEmitter<void>();
 
   readonly ageRows = AGE_OPTIONS;
   readonly languageRows = LANGUAGE_OPTIONS;
