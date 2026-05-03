@@ -10,6 +10,7 @@ import { buildTractGeoJson } from './geojson-builder';
 import { fetchFacilities } from './facility-fetcher';
 import { fetchNpiFacilities } from './npi-fetcher';
 import { buildFacilityGeoJson } from './facility-builder';
+import { fetchHomeHealthFacilities } from './home-health-fetcher';
 import { loadUtilizationRates } from './utilization-rate-loader';
 import { estimateUtilization } from './utilization-estimator';
 import type { UtilizationEstimate } from './utilization-estimator';
@@ -35,6 +36,7 @@ config();
 const OUTPUT_DIR = resolve(__dirname, '..', 'src', 'assets', 'data');
 const DPH_EXCEL_PATH = resolve(__dirname, '..', 'data', 'dph-facilities.xlsx');
 const CMS_PUF_PATH = resolve(__dirname, '..', 'data', 'cms-geographic-variation-state-county.csv');
+const CMS_HH_PATH = resolve(__dirname, '..', 'data', 'cms-home-health-providers.csv');
 
 function parseStateArg(): StateKey[] {
   const idx = process.argv.indexOf('--state');
@@ -138,19 +140,32 @@ async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
     }
   }
 
-  console.log('\n[6/7] Fetching NPI Registry facilities...');
+  console.log('\n[6/8] Fetching NPI Registry facilities...');
   const npi = await fetchNpiFacilities(entry.npiState);
   console.log(`  Got ${npi.length} geocoded NPI facilities`);
   allFacilities.push(...npi);
 
+  if (existsSync(CMS_HH_PATH)) {
+    console.log('\n[7/8] Fetching CMS Home Health agency facilities...');
+    const hh = await fetchHomeHealthFacilities(CMS_HH_PATH, entry.npiState);
+    console.log(`  Got ${hh.length} geocoded home health facilities`);
+    allFacilities.push(...hh);
+  } else {
+    console.warn(`\n[7/8] CMS Home Health CSV not found at ${CMS_HH_PATH} — skipping`);
+  }
+
   const merged = dedupeFacilities(allFacilities);
+  const adcCount = merged.filter((f) => f.serviceType === 'adult-daycare').length;
+  const hhCount = merged.filter((f) => f.serviceType === 'home-health').length;
   console.log(
     `  Merged: ${allFacilities.length} raw → ${merged.length} unique (` +
+      `${adcCount} adult-daycare, ${hhCount} home-health, ` +
       `${merged.filter((f) => f.source === 'dph').length} DPH, ` +
-      `${merged.filter((f) => f.source === 'npi').length} NPI)`,
+      `${merged.filter((f) => f.source === 'npi').length} NPI, ` +
+      `${merged.filter((f) => f.source === 'cms').length} CMS)`,
   );
 
-  console.log('\n[7/7] Building facility GeoJSON with spatial stats...');
+  console.log('\n[8/8] Building facility GeoJSON with spatial stats...');
   const facilityGeojson = buildFacilityGeoJson(
     merged,
     tractGeojson as FeatureCollection<Polygon | MultiPolygon, FlatTractProperties>,

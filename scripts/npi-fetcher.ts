@@ -132,6 +132,7 @@ export async function fetchNpiFacilities(
       lat: coords.lat,
       lng: coords.lng,
       source: 'npi',
+      serviceType: 'adult-daycare',
       npi: rec.number,
       phone: addr.telephone_number,
     });

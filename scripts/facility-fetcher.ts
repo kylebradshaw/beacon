@@ -146,6 +146,7 @@ export async function fetchFacilities(
         lat: coords.lat,
         lng: coords.lng,
         source: 'dph',
+        serviceType: 'adult-daycare',
       });
     } else {
       failed++;

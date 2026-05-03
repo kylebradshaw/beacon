@@ -141,6 +141,23 @@
 
     <span class="separator"></span>
 
+    <!-- Facility layer toggles -->
+    <div class="filter-group layer-toggles">
+      <span class="filter-label">Layers</span>
+      <label class="layer-toggle" title="Adult Day Care facilities">
+        <input type="checkbox" [checked]="facilityLayer.adcVisible()" (change)="toggleAdcLayer()" />
+        <span class="toggle-swatch toggle-swatch--adc"></span>
+        <span class="toggle-label">ADC</span>
+      </label>
+      <label class="layer-toggle" title="Home Health agencies">
+        <input type="checkbox" [checked]="facilityLayer.hhVisible()" (change)="toggleHhLayer()" />
+        <span class="toggle-swatch toggle-swatch--hh"></span>
+        <span class="toggle-label">HH</span>
+      </label>
+    </div>
+
+    <span class="separator"></span>
+
     <!-- Opacity slider -->
     <div class="filter-group opacity-group">
       <span class="filter-label">Tract</span>
@@ -297,6 +314,21 @@
                   </div>
                 </div>
               </ng-template>
+            </div>
+
+            <!-- Facility layer toggles -->
+            <div class="mobile-filter-group layer-toggles">
+              <span class="mobile-filter-label">Facility Layers</span>
+              <label class="layer-toggle" title="Adult Day Care facilities">
+                <input type="checkbox" [checked]="facilityLayer.adcVisible()" (change)="toggleAdcLayer()" />
+                <span class="toggle-swatch toggle-swatch--adc"></span>
+                <span class="toggle-label">ADC</span>
+              </label>
+              <label class="layer-toggle" title="Home Health agencies">
+                <input type="checkbox" [checked]="facilityLayer.hhVisible()" (change)="toggleHhLayer()" />
+                <span class="toggle-swatch toggle-swatch--hh"></span>
+                <span class="toggle-label">HH</span>
+              </label>
             </div>
 
             <!-- Opacity -->

@@ -18,7 +18,7 @@ import {
   RADIUS_OPTIONS,
   LAYER_MODE_OPTIONS,
 } from '../filters/filter.types';
-import type { RadiusMiles } from '../map/facility-layer.service';
+import { FacilityLayerService, type RadiusMiles } from '../map/facility-layer.service';
 import { BrnPopover, BrnPopoverContent, BrnPopoverTrigger } from '@spartan-ng/brain/popover';
 import {
   BrnSelect,
@@ -116,6 +116,7 @@ export class ToolbarComponent implements OnInit {
   constructor(
     readonly filters: FilterService,
     readonly mapCore: MapCoreService,
+    readonly facilityLayer: FacilityLayerService,
     anchorNav: AnchorNavigatorService,
     activeStateDetector: ActiveStateDetectorService,
   ) {
@@ -180,6 +181,14 @@ export class ToolbarComponent implements OnInit {
 
   onOpacityChange(value: number): void {
     this.filters.populationOpacity.set(value);
+  }
+
+  toggleAdcLayer(): void {
+    this.facilityLayer.toggleAdcVisibility();
+  }
+
+  toggleHhLayer(): void {
+    this.facilityLayer.toggleHhVisibility();
   }
 
   toggleMobile(): void {

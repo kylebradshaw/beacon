@@ -4,6 +4,8 @@ import { provideHttpClient } from '@angular/common/http';
 import {
   FacilityLayerService,
   FACILITY_SOURCE_ID,
+  FACILITY_ADC_LAYER_ID,
+  FACILITY_HH_LAYER_ID,
   FACILITY_POINTS_LAYER_ID,
   FACILITY_RADIUS_SOURCE_ID,
   FACILITY_RADIUS_LAYER_ID,
@@ -16,6 +18,7 @@ import type { FacilityProperties } from './facility-layer.service';
 function createMockMap() {
   const handlers: Record<string, Function[]> = {};
   const sources: Record<string, { setData: ReturnType<typeof vi.fn> }> = {};
+  const layoutProps: Record<string, Record<string, unknown>> = {};
   return {
     addSource: vi.fn((id: string) => {
       sources[id] = { setData: vi.fn() };
@@ -30,8 +33,12 @@ function createMockMap() {
       (handlers[key] ??= []).push(fn);
     }),
     setPaintProperty: vi.fn(),
+    setLayoutProperty: vi.fn((layerId: string, prop: string, value: unknown) => {
+      (layoutProps[layerId] ??= {})[prop] = value;
+    }),
     _handlers: handlers,
     _sources: sources,
+    _layoutProps: layoutProps,
   };
 }
 
@@ -41,16 +48,32 @@ const MOCK_GEOJSON: FeatureCollection<Point, FacilityProperties> = {
     {
       type: 'Feature',
       properties: {
-        name: 'Test Facility',
+        name: 'Test ADC',
         address: '123 Main St',
         city: 'Boston',
         zip: '02101',
         capacity: 40,
+        serviceType: 'adult-daycare',
         pop65plus_5mi: 10000,
         pop65plus_10mi: 30000,
         pop65plus_15mi: 60000,
       },
       geometry: { type: 'Point', coordinates: [-71.06, 42.36] },
+    },
+    {
+      type: 'Feature',
+      properties: {
+        name: 'Test HH',
+        address: '456 Oak Ave',
+        city: 'Boston',
+        zip: '02102',
+        capacity: 0,
+        serviceType: 'home-health',
+        pop65plus_5mi: 10000,
+        pop65plus_10mi: 30000,
+        pop65plus_15mi: 60000,
+      },
+      geometry: { type: 'Point', coordinates: [-71.07, 42.37] },
     },
   ],
 };
@@ -81,36 +104,29 @@ describe('FacilityLayerService', () => {
     httpTesting.expectOne('/assets/data/tn-facilities.geojson').flush({ type: 'FeatureCollection', features: [] });
   }
 
-  it('should fetch GeoJSON and add sources + layers to map', async () => {
+  it('should add two point layers (ADC + HH) and radius layers', async () => {
     const mockMap = createMockMap();
     const promise = service.addToMap(mockMap as any);
-
     flushFacilityRequests();
     await promise;
 
-    expect(mockMap.addSource).toHaveBeenCalledWith(FACILITY_SOURCE_ID, expect.objectContaining({
-      type: 'geojson',
-    }));
-    expect(mockMap.addSource).toHaveBeenCalledWith(FACILITY_RADIUS_SOURCE_ID, {
-      type: 'geojson',
-      data: { type: 'FeatureCollection', features: [] },
-    });
+    expect(mockMap.addSource).toHaveBeenCalledWith(FACILITY_SOURCE_ID, expect.objectContaining({ type: 'geojson' }));
+    expect(mockMap.addSource).toHaveBeenCalledWith(FACILITY_RADIUS_SOURCE_ID, expect.objectContaining({ type: 'geojson' }));
 
-    expect(mockMap.addLayer).toHaveBeenCalledTimes(3);
+    // 4 layers: ADC points, HH points, radius fill, radius line
+    expect(mockMap.addLayer).toHaveBeenCalledTimes(4);
 
-    const pointsCall = mockMap.addLayer.mock.calls[0][0];
-    expect(pointsCall.id).toBe(FACILITY_POINTS_LAYER_ID);
-    expect(pointsCall.type).toBe('circle');
-
-    const radiusFillCall = mockMap.addLayer.mock.calls[1][0];
-    expect(radiusFillCall.id).toBe(FACILITY_RADIUS_LAYER_ID);
-    expect(radiusFillCall.type).toBe('fill');
-
-    const radiusLineCall = mockMap.addLayer.mock.calls[2][0];
-    expect(radiusLineCall.id).toBe(FACILITY_RADIUS_LINE_LAYER_ID);
-    expect(radiusLineCall.type).toBe('line');
+    const layerIds = mockMap.addLayer.mock.calls.map((c: any[]) => c[0].id);
+    expect(layerIds).toContain(FACILITY_ADC_LAYER_ID);
+    expect(layerIds).toContain(FACILITY_HH_LAYER_ID);
+    expect(layerIds).toContain(FACILITY_RADIUS_LAYER_ID);
+    expect(layerIds).toContain(FACILITY_RADIUS_LINE_LAYER_ID);
 
     expect(service.isLoaded()).toBe(true);
+  });
+
+  it('FACILITY_POINTS_LAYER_ID is an alias for ADC layer', () => {
+    expect(FACILITY_POINTS_LAYER_ID).toBe(FACILITY_ADC_LAYER_ID);
   });
 
   it('should not add layers twice', async () => {
@@ -123,15 +139,17 @@ describe('FacilityLayerService', () => {
     expect(mockMap.addSource).toHaveBeenCalledTimes(2);
   });
 
-  it('should register interaction handlers', async () => {
+  it('should register interaction handlers on both layers', async () => {
     const mockMap = createMockMap();
     const promise = service.addToMap(mockMap as any);
     flushFacilityRequests();
     await promise;
 
-    expect(mockMap.on).toHaveBeenCalledWith('mouseenter', FACILITY_POINTS_LAYER_ID, expect.any(Function));
-    expect(mockMap.on).toHaveBeenCalledWith('mouseleave', FACILITY_POINTS_LAYER_ID, expect.any(Function));
-    expect(mockMap.on).toHaveBeenCalledWith('click', FACILITY_POINTS_LAYER_ID, expect.any(Function));
+    for (const layerId of [FACILITY_ADC_LAYER_ID, FACILITY_HH_LAYER_ID]) {
+      expect(mockMap.on).toHaveBeenCalledWith('mouseenter', layerId, expect.any(Function));
+      expect(mockMap.on).toHaveBeenCalledWith('mouseleave', layerId, expect.any(Function));
+      expect(mockMap.on).toHaveBeenCalledWith('click', layerId, expect.any(Function));
+    }
   });
 
   it('should set selectedFacility on click', async () => {
@@ -145,7 +163,7 @@ describe('FacilityLayerService', () => {
 
     expect(service.selectedFacility()).toBeNull();
 
-    const clickHandler = mockMap._handlers[`click:${FACILITY_POINTS_LAYER_ID}`][0];
+    const clickHandler = mockMap._handlers[`click:${FACILITY_ADC_LAYER_ID}`][0];
     clickHandler({ point: { x: 100, y: 200 } });
 
     expect(service.selectedFacility()).toEqual(facilityProps);
@@ -163,6 +181,7 @@ describe('FacilityLayerService', () => {
     expect(source.setData).toHaveBeenCalledTimes(1);
     const data = source.setData.mock.calls[0][0];
     expect(data.type).toBe('FeatureCollection');
+    // Radius only built for adult-daycare features
     expect(data.features.length).toBe(1);
     expect(data.features[0].geometry.type).toBe('Polygon');
   });
@@ -182,14 +201,43 @@ describe('FacilityLayerService', () => {
   it('should not update radius if not loaded', () => {
     service.updateRadius(10);
   });
+
+  it('should toggle ADC layer visibility', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushFacilityRequests();
+    await promise;
+
+    expect(service.adcVisible()).toBe(true);
+    service.toggleAdcVisibility();
+    expect(service.adcVisible()).toBe(false);
+    expect(mockMap.setLayoutProperty).toHaveBeenCalledWith(FACILITY_ADC_LAYER_ID, 'visibility', 'none');
+
+    service.toggleAdcVisibility();
+    expect(service.adcVisible()).toBe(true);
+    expect(mockMap.setLayoutProperty).toHaveBeenCalledWith(FACILITY_ADC_LAYER_ID, 'visibility', 'visible');
+  });
+
+  it('should toggle HH layer visibility', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushFacilityRequests();
+    await promise;
+
+    expect(service.hhVisible()).toBe(true);
+    service.toggleHhVisibility();
+    expect(service.hhVisible()).toBe(false);
+    expect(mockMap.setLayoutProperty).toHaveBeenCalledWith(FACILITY_HH_LAYER_ID, 'visibility', 'none');
+  });
 });
 
 describe('buildRadiusGeoJson', () => {
-  it('should create circle polygons for each facility', () => {
+  it('should create circle polygons only for adult-daycare facilities', () => {
     const result = buildRadiusGeoJson(MOCK_GEOJSON, 5);
     expect(result.type).toBe('FeatureCollection');
+    // Only the ADC facility, not the HH one
     expect(result.features.length).toBe(1);
     expect(result.features[0].geometry.type).toBe('Polygon');
-    expect(result.features[0].properties?.['name']).toBe('Test Facility');
+    expect(result.features[0].properties?.['name']).toBe('Test ADC');
   });
 });

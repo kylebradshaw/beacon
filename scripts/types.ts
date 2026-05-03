@@ -96,6 +96,8 @@ export interface FlatTractProperties {
   homecareMissingFields: string;
 }
 
+export type ServiceType = 'adult-daycare' | 'home-health';
+
 export interface FacilityData {
   name: string;
   address: string;
@@ -105,7 +107,8 @@ export interface FacilityData {
   capacity: number;
   lat: number;
   lng: number;
-  source: 'dph' | 'npi';
+  source: 'dph' | 'npi' | 'cms';
+  serviceType: ServiceType;
   npi?: string;
   phone?: string;
 }
@@ -116,7 +119,8 @@ export interface FlatFacilityProperties {
   city: string;
   zip: string;
   capacity: number;
-  source: 'dph' | 'npi';
+  source: 'dph' | 'npi' | 'cms';
+  serviceType: ServiceType;
   npi?: string;
   phone?: string;
   pop65plus_5mi: number;

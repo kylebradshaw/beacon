@@ -5,6 +5,7 @@ import { FilterService } from '../filters/filter.service';
 import { MapCoreService } from '../map/map-core.service';
 import { AnchorNavigatorService } from '../map/anchor-navigator.service';
 import { ActiveStateDetectorService } from '../map/active-state-detector.service';
+import { FacilityLayerService } from '../map/facility-layer.service';
 import { ALL_ANCHORS } from '../state-registry';
 
 describe('ToolbarComponent', () => {
@@ -20,6 +21,12 @@ describe('ToolbarComponent', () => {
     prev: ReturnType<typeof vi.fn>;
   };
   let mockActiveState: { activeState: ReturnType<typeof signal<string | null>> };
+  let mockFacilityLayer: {
+    adcVisible: ReturnType<typeof signal<boolean>>;
+    hhVisible: ReturnType<typeof signal<boolean>>;
+    toggleAdcVisibility: ReturnType<typeof vi.fn>;
+    toggleHhVisibility: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     localStorage.clear();
@@ -41,10 +48,18 @@ describe('ToolbarComponent', () => {
       activeState: signal<string | null>('ma'),
     };
 
+    mockFacilityLayer = {
+      adcVisible: signal(true),
+      hhVisible: signal(true),
+      toggleAdcVisibility: vi.fn(),
+      toggleHhVisibility: vi.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [ToolbarComponent],
       providers: [
         { provide: MapCoreService, useValue: mockMapCore },
+        { provide: FacilityLayerService, useValue: mockFacilityLayer },
         { provide: AnchorNavigatorService, useValue: mockAnchorNav },
         { provide: ActiveStateDetectorService, useValue: mockActiveState },
       ],
@@ -277,5 +292,21 @@ describe('ToolbarComponent', () => {
   it('demographicFiltersEnabled should be false in homecare mode', () => {
     filters.layerMode.set('homecareGap');
     expect(component.demographicFiltersEnabled()).toBe(false);
+  });
+
+  // Facility layer toggle tests
+  it('should render layer toggle checkboxes', () => {
+    const toggles = fixture.nativeElement.querySelectorAll('.filters .layer-toggle');
+    expect(toggles.length).toBe(2);
+  });
+
+  it('should call toggleAdcLayer on ADC checkbox change', () => {
+    component.toggleAdcLayer();
+    expect(mockFacilityLayer.toggleAdcVisibility).toHaveBeenCalled();
+  });
+
+  it('should call toggleHhLayer on HH checkbox change', () => {
+    component.toggleHhLayer();
+    expect(mockFacilityLayer.toggleHhVisibility).toHaveBeenCalled();
   });
 });

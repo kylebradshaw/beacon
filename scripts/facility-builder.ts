@@ -51,6 +51,7 @@ export function buildFacilityGeoJson(
         zip: facility.zip,
         capacity: facility.capacity,
         source: facility.source,
+        serviceType: facility.serviceType,
         npi: facility.npi,
         phone: facility.phone,
         pop65plus_5mi: pop5,

@@ -87,6 +87,7 @@ const FACILITY: FacilityData = {
   lat: 42.36,
   lng: -71.06,
   source: 'dph',
+  serviceType: 'adult-daycare',
 };
 
 describe('computePopWithinRadius', () => {
