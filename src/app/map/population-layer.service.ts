@@ -1,11 +1,12 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, forkJoin } from 'rxjs';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import type { FeatureCollection } from 'geojson';
 import type { TractProperties } from './tract-detail';
+import { ALL_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
 
-const SOURCE_ID = 'ma-tracts';
+const SOURCE_ID = 'all-tracts';
 const FILL_LAYER_ID = 'tract-fill';
 const LINE_LAYER_ID = 'tract-line';
 const HIGHLIGHT_LAYER_ID = 'tract-highlight';
@@ -53,9 +54,14 @@ export class PopulationLayerService {
 
     this.map = map;
 
-    const geojson = await firstValueFrom(
-      this.http.get<FeatureCollection>('/assets/data/ma-tracts.geojson'),
+    const requests = ALL_STATE_KEYS.map((key) =>
+      this.http.get<FeatureCollection>(`/assets/data/${STATE_REGISTRY[key].tractFile}`),
     );
+    const collections = await firstValueFrom(forkJoin(requests));
+    const geojson: FeatureCollection = {
+      type: 'FeatureCollection',
+      features: collections.flatMap((c) => c.features),
+    };
 
     map.addSource(SOURCE_ID, { type: 'geojson', data: geojson });
 

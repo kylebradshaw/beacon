@@ -24,9 +24,9 @@ interface TigerResponse {
   };
 }
 
-function buildQueryUrl(offset: number): string {
+function buildQueryUrl(stateFips: string, offset: number): string {
   const params = new URLSearchParams({
-    where: "STATE='25'",
+    where: `STATE='${stateFips}'`,
     outFields: 'GEOID,BASENAME,AREALAND',
     f: 'geojson',
     outSR: '4326',
@@ -38,6 +38,7 @@ function buildQueryUrl(offset: number): string {
 }
 
 export async function fetchTractGeometries(
+  stateFips: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<TractGeometry[]> {
   const allTracts: TractGeometry[] = [];
@@ -45,7 +46,7 @@ export async function fetchTractGeometries(
   let hasMore = true;
 
   while (hasMore) {
-    const url = buildQueryUrl(offset);
+    const url = buildQueryUrl(stateFips, offset);
     const response = await fetchFn(url);
     if (!response.ok) {
       throw new Error(`TIGERweb API error: ${response.status} ${response.statusText}`);

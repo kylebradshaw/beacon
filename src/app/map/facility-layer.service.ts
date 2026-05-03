@@ -1,9 +1,10 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, forkJoin } from 'rxjs';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import type { FeatureCollection, Feature, Point } from 'geojson';
 import circle from '@turf/circle';
+import { ALL_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
 
 export interface FacilityProperties {
   name: string;
@@ -21,7 +22,7 @@ export interface FacilityProperties {
 
 export type RadiusMiles = 5 | 10 | 15;
 
-const SOURCE_ID = 'ma-facilities';
+const SOURCE_ID = 'all-facilities';
 const POINTS_LAYER_ID = 'facility-points';
 const RADIUS_SOURCE_ID = 'facility-radius';
 const RADIUS_LAYER_ID = 'facility-radius-fill';
@@ -58,11 +59,16 @@ export class FacilityLayerService {
 
     this.map = map;
 
-    const geojson = await firstValueFrom(
+    const requests = ALL_STATE_KEYS.map((key) =>
       this.http.get<FeatureCollection<Point, FacilityProperties>>(
-        '/assets/data/ma-facilities.geojson',
+        `/assets/data/${STATE_REGISTRY[key].facilityFile}`,
       ),
     );
+    const collections = await firstValueFrom(forkJoin(requests));
+    const geojson: FeatureCollection<Point, FacilityProperties> = {
+      type: 'FeatureCollection',
+      features: collections.flatMap((c) => c.features),
+    };
 
     this.facilityData = geojson;
 

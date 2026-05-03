@@ -1,7 +1,6 @@
 import type { CensusTractData } from './types';
 
 const ACS_BASE = 'https://api.census.gov/data/2022/acs/acs5';
-const MA_FIPS = '25';
 
 const AGE_VARS_MALE = {
   B01001_017E: '55_59',
@@ -163,10 +162,11 @@ function parseRow(row: Record<string, string>): CensusTractData {
 
 export async function fetchCensusData(
   apiKey: string,
+  stateFips: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<CensusTractData[]> {
   const varList = ALL_VARS.join(',');
-  const url = `${ACS_BASE}?get=${varList}&for=tract:*&in=state:${MA_FIPS}&key=${apiKey}`;
+  const url = `${ACS_BASE}?get=${varList}&for=tract:*&in=state:${stateFips}&key=${apiKey}`;
 
   const response = await fetchFn(url);
   if (!response.ok) {

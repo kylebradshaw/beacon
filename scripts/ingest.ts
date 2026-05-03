@@ -10,6 +10,8 @@ import { buildTractGeoJson } from './geojson-builder';
 import { fetchFacilities } from './facility-fetcher';
 import { fetchNpiFacilities } from './npi-fetcher';
 import { buildFacilityGeoJson } from './facility-builder';
+import { STATE_REGISTRY, ALL_STATE_KEYS } from './state-registry';
+import type { StateKey } from './state-registry';
 import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 import type { FlatTractProperties, FacilityData } from './types';
 
@@ -18,7 +20,6 @@ function dedupeFacilities(all: FacilityData[]): FacilityData[] {
   for (const f of all) {
     const key = `${f.name.toLowerCase().replace(/[^a-z0-9]/g, '')}|${f.zip}`;
     const existing = seen.get(key);
-    // Prefer DPH over NPI when both sources name the same facility
     if (!existing || (existing.source === 'npi' && f.source === 'dph')) {
       seen.set(key, f);
     }
@@ -31,28 +32,33 @@ config();
 const OUTPUT_DIR = resolve(__dirname, '..', 'src', 'assets', 'data');
 const DPH_EXCEL_PATH = resolve(__dirname, '..', 'data', 'dph-facilities.xlsx');
 
-async function main() {
-  console.log('Beacon data ingestion pipeline');
-  console.log('==============================\n');
-
-  const apiKey = process.env['CENSUS_API_KEY'];
-  if (!apiKey) {
-    throw new Error('CENSUS_API_KEY environment variable is required. See .env.example');
+function parseStateArg(): StateKey[] {
+  const idx = process.argv.indexOf('--state');
+  if (idx === -1 || idx + 1 >= process.argv.length) return ALL_STATE_KEYS;
+  const val = process.argv[idx + 1] as string;
+  if (!(val in STATE_REGISTRY)) {
+    throw new Error(`Unknown state key "${val}". Valid: ${ALL_STATE_KEYS.join(', ')}`);
   }
+  return [val as StateKey];
+}
 
-  console.log('[1/3] Fetching Census ACS tract-level data for MA...');
-  const censusData = await fetchCensusData(apiKey);
+async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
+  const entry = STATE_REGISTRY[stateKey];
+  console.log(`\n=== ${entry.name} (${stateKey.toUpperCase()}, FIPS ${entry.fips}) ===\n`);
+
+  console.log('[1/3] Fetching Census ACS tract-level data...');
+  const censusData = await fetchCensusData(apiKey, entry.fips);
   console.log(`  Got ${censusData.length} tracts\n`);
 
-  console.log('[2/3] Fetching TIGER/Line tract geometries for MA...');
-  const geometries = await fetchTractGeometries();
+  console.log('[2/3] Fetching TIGER/Line tract geometries...');
+  const geometries = await fetchTractGeometries(entry.fips);
   console.log('');
 
   console.log('[3/3] Building tract GeoJSON...');
   const tractGeojson = buildTractGeoJson(censusData, geometries);
 
   mkdirSync(OUTPUT_DIR, { recursive: true });
-  const tractOutPath = resolve(OUTPUT_DIR, 'ma-tracts.geojson');
+  const tractOutPath = resolve(OUTPUT_DIR, entry.tractFile);
   writeFileSync(tractOutPath, JSON.stringify(tractGeojson));
   console.log(`\n  Wrote ${tractGeojson.features.length} features to ${tractOutPath}`);
 
@@ -61,38 +67,41 @@ async function main() {
 
   const allFacilities: FacilityData[] = [];
 
-  if (existsSync(DPH_EXCEL_PATH)) {
-    console.log('\n[4/6] Parsing DPH facility Excel + geocoding...');
-    const excelBuffer = readFileSync(DPH_EXCEL_PATH);
-    const dph = await fetchFacilities(excelBuffer.buffer as ArrayBuffer);
-    console.log(`  Got ${dph.length} geocoded DPH facilities`);
-    allFacilities.push(...dph);
-  } else if (process.env['BEACON_ALLOW_NPI_ONLY'] === '1') {
-    console.warn(
-      `\n[4/6] WARNING: DPH Excel not found at ${DPH_EXCEL_PATH}. ` +
-        `Proceeding NPI-only because BEACON_ALLOW_NPI_ONLY=1 is set. ` +
-        `Facility capacity will be 0 for every record.`,
-    );
-  } else {
-    console.error(
-      `\n[4/6] ERROR: DPH Excel not found at ${DPH_EXCEL_PATH}\n` +
-        `\n` +
-        `  The NPI Registry does not publish licensed capacity. Without the DPH list,\n` +
-        `  every facility's capacity will be 0 and the site feasibility calculator will\n` +
-        `  be meaningless.\n` +
-        `\n` +
-        `  Download "Adult Day Health" facilities from:\n` +
-        `    https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities\n` +
-        `  and save the Excel file to:\n` +
-        `    ${DPH_EXCEL_PATH}\n` +
-        `\n` +
-        `  To proceed NPI-only anyway (not recommended), rerun with BEACON_ALLOW_NPI_ONLY=1.\n`,
-    );
-    process.exit(1);
+  // DPH Excel is MA-only
+  if (stateKey === 'ma') {
+    if (existsSync(DPH_EXCEL_PATH)) {
+      console.log('\n[4/6] Parsing DPH facility Excel + geocoding...');
+      const excelBuffer = readFileSync(DPH_EXCEL_PATH);
+      const dph = await fetchFacilities(excelBuffer.buffer as ArrayBuffer);
+      console.log(`  Got ${dph.length} geocoded DPH facilities`);
+      allFacilities.push(...dph);
+    } else if (process.env['BEACON_ALLOW_NPI_ONLY'] === '1') {
+      console.warn(
+        `\n[4/6] WARNING: DPH Excel not found at ${DPH_EXCEL_PATH}. ` +
+          `Proceeding NPI-only because BEACON_ALLOW_NPI_ONLY=1 is set. ` +
+          `Facility capacity will be 0 for every record.`,
+      );
+    } else {
+      console.error(
+        `\n[4/6] ERROR: DPH Excel not found at ${DPH_EXCEL_PATH}\n` +
+          `\n` +
+          `  The NPI Registry does not publish licensed capacity. Without the DPH list,\n` +
+          `  every facility's capacity will be 0 and the site feasibility calculator will\n` +
+          `  be meaningless.\n` +
+          `\n` +
+          `  Download "Adult Day Health" facilities from:\n` +
+          `    https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities\n` +
+          `  and save the Excel file to:\n` +
+          `    ${DPH_EXCEL_PATH}\n` +
+          `\n` +
+          `  To proceed NPI-only anyway (not recommended), rerun with BEACON_ALLOW_NPI_ONLY=1.\n`,
+      );
+      process.exit(1);
+    }
   }
 
   console.log('\n[5/6] Fetching NPI Registry facilities...');
-  const npi = await fetchNpiFacilities();
+  const npi = await fetchNpiFacilities(entry.npiState);
   console.log(`  Got ${npi.length} geocoded NPI facilities`);
   allFacilities.push(...npi);
 
@@ -109,12 +118,29 @@ async function main() {
     tractGeojson as FeatureCollection<Polygon | MultiPolygon, FlatTractProperties>,
   );
 
-  const facilityOutPath = resolve(OUTPUT_DIR, 'ma-facilities.geojson');
+  const facilityOutPath = resolve(OUTPUT_DIR, entry.facilityFile);
   writeFileSync(facilityOutPath, JSON.stringify(facilityGeojson));
   console.log(`\n  Wrote ${facilityGeojson.features.length} features to ${facilityOutPath}`);
 
   const facilitySizeMb = (Buffer.byteLength(JSON.stringify(facilityGeojson)) / 1_048_576).toFixed(2);
   console.log(`  File size: ${facilitySizeMb} MB`);
+}
+
+async function main() {
+  console.log('Beacon data ingestion pipeline');
+  console.log('==============================\n');
+
+  const apiKey = process.env['CENSUS_API_KEY'];
+  if (!apiKey) {
+    throw new Error('CENSUS_API_KEY environment variable is required. See .env.example');
+  }
+
+  const states = parseStateArg();
+  console.log(`States to ingest: ${states.map((s) => s.toUpperCase()).join(', ')}`);
+
+  for (const stateKey of states) {
+    await ingestState(stateKey, apiKey);
+  }
 
   console.log('\nDone.');
 }

@@ -94,9 +94,9 @@ describe('parseRow', () => {
 });
 
 describe('fetchCensusData', () => {
-  it('fetches and parses Census API response', async () => {
+  it('fetches and parses Census API response for MA', async () => {
     const mockFetch = makeMockFetch(MOCK_HEADERS, [MOCK_ROW]);
-    const result = await fetchCensusData('test-key', mockFetch as unknown as typeof fetch);
+    const result = await fetchCensusData('test-key', '25', mockFetch as unknown as typeof fetch);
 
     expect(mockFetch).toHaveBeenCalledTimes(1);
     const url = mockFetch.mock.calls[0][0] as string;
@@ -109,6 +109,23 @@ describe('fetchCensusData', () => {
     expect(result[0].totalPop).toBe(5000);
   });
 
+  it('parameterizes on stateFips for TN', async () => {
+    const tnRow = [...MOCK_ROW];
+    tnRow[tnRow.length - 3] = '47';
+    tnRow[tnRow.length - 2] = '013';
+    tnRow[tnRow.length - 1] = '020100';
+    tnRow[0] = 'Census Tract 201, Campbell County, Tennessee';
+
+    const mockFetch = makeMockFetch(MOCK_HEADERS, [tnRow]);
+    const result = await fetchCensusData('test-key', '47', mockFetch as unknown as typeof fetch);
+
+    const url = mockFetch.mock.calls[0][0] as string;
+    expect(url).toContain('state:47');
+
+    expect(result).toHaveLength(1);
+    expect(result[0].geoid).toBe('47013020100');
+  });
+
   it('throws on non-ok response', async () => {
     const mockFetch = vi.fn().mockResolvedValue({
       ok: false,
@@ -116,7 +133,7 @@ describe('fetchCensusData', () => {
       statusText: 'Internal Server Error',
     });
 
-    await expect(fetchCensusData('key', mockFetch as unknown as typeof fetch)).rejects.toThrow(
+    await expect(fetchCensusData('key', '25', mockFetch as unknown as typeof fetch)).rejects.toThrow(
       'Census API error: 500',
     );
   });
@@ -127,7 +144,7 @@ describe('fetchCensusData', () => {
       json: () => Promise.resolve([MOCK_HEADERS]),
     });
 
-    await expect(fetchCensusData('key', mockFetch as unknown as typeof fetch)).rejects.toThrow(
+    await expect(fetchCensusData('key', '25', mockFetch as unknown as typeof fetch)).rejects.toThrow(
       'no data rows',
     );
   });
@@ -140,7 +157,7 @@ describe('fetchCensusData', () => {
     row2[0] = 'Census Tract 3454, Middlesex County, Massachusetts';
 
     const mockFetch = makeMockFetch(MOCK_HEADERS, [MOCK_ROW, row2]);
-    const result = await fetchCensusData('key', mockFetch as unknown as typeof fetch);
+    const result = await fetchCensusData('key', '25', mockFetch as unknown as typeof fetch);
 
     expect(result).toHaveLength(2);
     expect(result[0].geoid).toBe('25001010100');

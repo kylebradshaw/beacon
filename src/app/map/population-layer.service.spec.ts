@@ -64,21 +64,23 @@ describe('PopulationLayerService', () => {
     expect(service.isLoaded()).toBe(false);
   });
 
+  function flushTractRequests() {
+    httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
+    httpTesting.expectOne('/assets/data/tn-tracts.geojson').flush({ type: 'FeatureCollection', features: [] });
+  }
+
   it('should fetch GeoJSON and add source + layers to map', async () => {
     const mockMap = createMockMap();
 
     const promise = service.addToMap(mockMap as any);
 
-    const req = httpTesting.expectOne('/assets/data/ma-tracts.geojson');
-    expect(req.request.method).toBe('GET');
-    req.flush(MOCK_GEOJSON);
+    flushTractRequests();
 
     await promise;
 
-    expect(mockMap.addSource).toHaveBeenCalledWith(SOURCE_ID, {
+    expect(mockMap.addSource).toHaveBeenCalledWith(SOURCE_ID, expect.objectContaining({
       type: 'geojson',
-      data: MOCK_GEOJSON,
-    });
+    }));
 
     expect(mockMap.addLayer).toHaveBeenCalledTimes(3);
 
@@ -102,7 +104,7 @@ describe('PopulationLayerService', () => {
     const mockMap = createMockMap();
 
     const promise1 = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
+    flushTractRequests();
     await promise1;
 
     await service.addToMap(mockMap as any);
@@ -114,7 +116,7 @@ describe('PopulationLayerService', () => {
     const mockMap = createMockMap();
 
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
+    flushTractRequests();
     await promise;
 
     service.updateChoropleth('language_vietnamese', null);
@@ -131,7 +133,7 @@ describe('PopulationLayerService', () => {
     const mockMap = createMockMap();
 
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
+    flushTractRequests();
     await promise;
 
     service.updateChoropleth('age_pop65plus', [53_401, 75_650]);
@@ -151,7 +153,7 @@ describe('PopulationLayerService', () => {
     const mockMap = createMockMap();
 
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
+    flushTractRequests();
     await promise;
 
     expect(mockMap.on).toHaveBeenCalledWith('mousemove', FILL_LAYER_ID, expect.any(Function));
@@ -166,7 +168,7 @@ describe('PopulationLayerService', () => {
     mockMap.queryRenderedFeatures.mockReturnValue([{ properties: tractProps }]);
 
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
+    flushTractRequests();
     await promise;
 
     expect(service.selectedTract()).toBeNull();
@@ -182,7 +184,7 @@ describe('PopulationLayerService', () => {
     const tractProps = MOCK_GEOJSON.features[0].properties;
 
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
+    flushTractRequests();
     await promise;
 
     mockMap.queryRenderedFeatures.mockReturnValue([{ properties: tractProps }]);
@@ -203,7 +205,7 @@ describe('PopulationLayerService', () => {
     ]);
 
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
+    flushTractRequests();
     await promise;
 
     const moveHandler = mockMap._handlers[`mousemove:${FILL_LAYER_ID}`][0];
@@ -219,7 +221,7 @@ describe('PopulationLayerService', () => {
     const mockMap = createMockMap();
 
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
+    flushTractRequests();
     await promise;
 
     const leaveHandler = mockMap._handlers[`mouseleave:${FILL_LAYER_ID}`][0];

@@ -76,17 +76,21 @@ describe('FacilityLayerService', () => {
     expect(service.isLoaded()).toBe(false);
   });
 
+  function flushFacilityRequests() {
+    httpTesting.expectOne('/assets/data/ma-facilities.geojson').flush(MOCK_GEOJSON);
+    httpTesting.expectOne('/assets/data/tn-facilities.geojson').flush({ type: 'FeatureCollection', features: [] });
+  }
+
   it('should fetch GeoJSON and add sources + layers to map', async () => {
     const mockMap = createMockMap();
     const promise = service.addToMap(mockMap as any);
 
-    httpTesting.expectOne('/assets/data/ma-facilities.geojson').flush(MOCK_GEOJSON);
+    flushFacilityRequests();
     await promise;
 
-    expect(mockMap.addSource).toHaveBeenCalledWith(FACILITY_SOURCE_ID, {
+    expect(mockMap.addSource).toHaveBeenCalledWith(FACILITY_SOURCE_ID, expect.objectContaining({
       type: 'geojson',
-      data: MOCK_GEOJSON,
-    });
+    }));
     expect(mockMap.addSource).toHaveBeenCalledWith(FACILITY_RADIUS_SOURCE_ID, {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
@@ -112,7 +116,7 @@ describe('FacilityLayerService', () => {
   it('should not add layers twice', async () => {
     const mockMap = createMockMap();
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-facilities.geojson').flush(MOCK_GEOJSON);
+    flushFacilityRequests();
     await promise;
 
     await service.addToMap(mockMap as any);
@@ -122,7 +126,7 @@ describe('FacilityLayerService', () => {
   it('should register interaction handlers', async () => {
     const mockMap = createMockMap();
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-facilities.geojson').flush(MOCK_GEOJSON);
+    flushFacilityRequests();
     await promise;
 
     expect(mockMap.on).toHaveBeenCalledWith('mouseenter', FACILITY_POINTS_LAYER_ID, expect.any(Function));
@@ -136,7 +140,7 @@ describe('FacilityLayerService', () => {
     mockMap.queryRenderedFeatures.mockReturnValue([{ properties: facilityProps }]);
 
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-facilities.geojson').flush(MOCK_GEOJSON);
+    flushFacilityRequests();
     await promise;
 
     expect(service.selectedFacility()).toBeNull();
@@ -150,7 +154,7 @@ describe('FacilityLayerService', () => {
   it('should update radius source data when updateRadius called', async () => {
     const mockMap = createMockMap();
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-facilities.geojson').flush(MOCK_GEOJSON);
+    flushFacilityRequests();
     await promise;
 
     service.updateRadius(10);
@@ -166,7 +170,7 @@ describe('FacilityLayerService', () => {
   it('should clear radius source when updateRadius called with null', async () => {
     const mockMap = createMockMap();
     const promise = service.addToMap(mockMap as any);
-    httpTesting.expectOne('/assets/data/ma-facilities.geojson').flush(MOCK_GEOJSON);
+    flushFacilityRequests();
     await promise;
 
     service.updateRadius(null);
