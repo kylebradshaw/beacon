@@ -44,6 +44,45 @@
     </div>
   </div>
 
+  <div class="section">
+    <div class="section-label">Homecare Utilization</div>
+    <div class="homecare-metrics">
+      <div class="homecare-row">
+        <span class="homecare-label">Eligible</span>
+        <span class="homecare-value">
+          @if (tract.homecareEligible !== null) {
+            {{ tract.homecareEligible | number }}
+            <span class="estimate-badge" [title]="eligibleTooltip">~25%</span>
+          } @else {
+            <span class="homecare-unknown">?</span>
+          }
+        </span>
+      </div>
+      <div class="homecare-row">
+        <span class="homecare-label">Receiving</span>
+        <span class="homecare-value">
+          @if (tract.homecareReceiving !== null) {
+            {{ tract.homecareReceiving | number }}
+            <span class="estimate-badge" [title]="receivingTooltip">~25%</span>
+          } @else {
+            <span class="homecare-unknown">?</span>
+          }
+        </span>
+      </div>
+      <div class="homecare-row homecare-gap-row">
+        <span class="homecare-label">Gap</span>
+        <span class="homecare-value">
+          @if (tract.homecareGap !== null) {
+            {{ tract.homecareGap | number }}
+            <span class="estimate-badge" [title]="gapTooltip">~25%</span>
+          } @else {
+            <span class="homecare-unknown">?</span>
+          }
+        </span>
+      </div>
+    </div>
+  </div>
+
   <div class="section metrics">
     <div class="metric">
       <span class="metric-label">Median Income</span>

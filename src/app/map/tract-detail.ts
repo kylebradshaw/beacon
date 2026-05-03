@@ -38,6 +38,12 @@ export interface TractProperties {
   language_arabic: number;
   areaLandSqMi: number;
   pop65plusDensity: number;
+  homecareEligible: number | null;
+  homecareReceiving: number | null;
+  homecareGap: number | null;
+  homecareConfidenceLow: number | null;
+  homecareConfidenceHigh: number | null;
+  homecareMissingFields: string;
 }
 
 @Component({
@@ -81,5 +87,24 @@ export class TractDetailComponent {
   formatIncome(val: number): string {
     if (val >= 1000) return `$${Math.round(val / 1000)}k`;
     return `$${val}`;
+  }
+
+  get eligibleTooltip(): string {
+    if (this.tract.homecareEligible === null) return 'Data unavailable';
+    const missing = this.tract.homecareMissingFields;
+    const base = `Estimated: ${this.tract.homecareEligible} (65+ with disability)`;
+    return missing ? `${base}\nNote: ${missing}` : base;
+  }
+
+  get receivingTooltip(): string {
+    if (this.tract.homecareReceiving === null) return 'Data unavailable';
+    return `Estimated: ${this.tract.homecareReceiving} (from CMS county HH rates)`;
+  }
+
+  get gapTooltip(): string {
+    if (this.tract.homecareGap === null) return 'Data unavailable';
+    const low = this.tract.homecareConfidenceLow ?? 0;
+    const high = this.tract.homecareConfidenceHigh ?? 0;
+    return `Estimated gap: ${this.tract.homecareGap} (range ${low}–${high})`;
   }
 }

@@ -15,6 +15,7 @@ function makeTract(geoid: string, pop65plus: number): CensusTractData {
       pop75plus: Math.floor(pop65plus * 0.4),
       pop80plus: Math.floor(pop65plus * 0.2),
       pop85plus: Math.floor(pop65plus * 0.05),
+      pop65plusWithDisability: Math.floor(pop65plus * 0.46),
     },
     income: { median: 60000 },
     poverty: { total: pop65plus * 5, totalInPoverty: 50, pop65plusInPoverty: 20 },
@@ -127,5 +128,63 @@ describe('buildTractGeoJson', () => {
     const result = buildTractGeoJson(census, geos);
     expect(result.features[0].properties.pop65plusDensity).toBe(0);
     expect(result.features[0].properties.areaLandSqMi).toBe(0);
+  });
+
+  it('writes homecare fields from utilization estimates', () => {
+    const census = [makeTract('25001010100', 500)];
+    const geos = [makeGeometry('25001010100', 2_589_988)];
+    const estimates = new Map([
+      ['25001010100', {
+        eligible: 230,
+        receiving: 47,
+        gap: 183,
+        confidenceLow: 137,
+        confidenceHigh: 229,
+        missingFields: [],
+      }],
+    ]);
+
+    const result = buildTractGeoJson(census, geos, estimates);
+    const props = result.features[0].properties;
+
+    expect(props.homecareEligible).toBe(230);
+    expect(props.homecareReceiving).toBe(47);
+    expect(props.homecareGap).toBe(183);
+    expect(props.homecareConfidenceLow).toBe(137);
+    expect(props.homecareConfidenceHigh).toBe(229);
+    expect(props.homecareMissingFields).toBe('');
+  });
+
+  it('writes null homecare fields when no estimates provided', () => {
+    const census = [makeTract('25001010100', 500)];
+    const geos = [makeGeometry('25001010100', 2_589_988)];
+
+    const result = buildTractGeoJson(census, geos);
+    const props = result.features[0].properties;
+
+    expect(props.homecareEligible).toBeNull();
+    expect(props.homecareReceiving).toBeNull();
+    expect(props.homecareGap).toBeNull();
+    expect(props.homecareMissingFields).toBe('');
+  });
+
+  it('joins missing fields as comma-separated string', () => {
+    const census = [makeTract('25001010100', 500)];
+    const geos = [makeGeometry('25001010100', 2_589_988)];
+    const estimates = new Map([
+      ['25001010100', {
+        eligible: 230,
+        receiving: null,
+        gap: null,
+        confidenceLow: null,
+        confidenceHigh: null,
+        missingFields: ['B18101 fallback', 'County HH rate missing'],
+      }],
+    ]);
+
+    const result = buildTractGeoJson(census, geos, estimates);
+    const props = result.features[0].properties;
+
+    expect(props.homecareMissingFields).toBe('B18101 fallback, County HH rate missing');
   });
 });

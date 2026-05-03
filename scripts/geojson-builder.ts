@@ -1,12 +1,13 @@
 import type { FeatureCollection, Feature, Polygon, MultiPolygon } from 'geojson';
 import simplify from '@turf/simplify';
 import type { CensusTractData, TractGeometry, FlatTractProperties } from './types';
+import type { UtilizationEstimate } from './utilization-estimator';
 
 const SIMPLIFY_TOLERANCE = 0.0005;
 
 const SQ_METERS_PER_SQ_MILE = 2_589_988.11;
 
-function flattenTract(tract: CensusTractData): Omit<FlatTractProperties, 'areaLandSqMi' | 'pop65plusDensity'> {
+function flattenTract(tract: CensusTractData): Omit<FlatTractProperties, 'areaLandSqMi' | 'pop65plusDensity' | 'homecareEligible' | 'homecareReceiving' | 'homecareGap' | 'homecareConfidenceLow' | 'homecareConfidenceHigh' | 'homecareMissingFields'> {
   return {
     geoid: tract.geoid,
     name: tract.name,
@@ -46,6 +47,7 @@ function flattenTract(tract: CensusTractData): Omit<FlatTractProperties, 'areaLa
 export function buildTractGeoJson(
   censusData: CensusTractData[],
   geometries: TractGeometry[],
+  estimates?: Map<string, UtilizationEstimate>,
 ): FeatureCollection<Polygon | MultiPolygon, FlatTractProperties> {
   const geoMap = new Map<string, TractGeometry>();
   for (const geo of geometries) {
@@ -72,12 +74,20 @@ export function buildTractGeoJson(
       { tolerance: SIMPLIFY_TOLERANCE, highQuality: false, mutate: true },
     );
 
+    const est = estimates?.get(tract.geoid);
+
     features.push({
       type: 'Feature',
       properties: {
         ...flattenTract(tract),
         areaLandSqMi: Math.round(areaLandSqMi * 100) / 100,
         pop65plusDensity: Math.round(pop65plusDensity),
+        homecareEligible: est?.eligible ?? null,
+        homecareReceiving: est?.receiving ?? null,
+        homecareGap: est?.gap ?? null,
+        homecareConfidenceLow: est?.confidenceLow ?? null,
+        homecareConfidenceHigh: est?.confidenceHigh ?? null,
+        homecareMissingFields: est?.missingFields.join(', ') ?? '',
       },
       geometry: simplified.geometry as Polygon | MultiPolygon,
     });

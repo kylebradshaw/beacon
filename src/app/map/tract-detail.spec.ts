@@ -36,6 +36,12 @@ const SAMPLE_TRACT: TractProperties = {
   language_arabic: 40,
   areaLandSqMi: 0.18,
   pop65plusDensity: 3633,
+  homecareEligible: 301,
+  homecareReceiving: 62,
+  homecareGap: 239,
+  homecareConfidenceLow: 179,
+  homecareConfidenceHigh: 299,
+  homecareMissingFields: '',
 };
 
 describe('TractDetailComponent', () => {
@@ -132,5 +138,54 @@ describe('TractDetailComponent', () => {
     const btn = el.querySelector<HTMLButtonElement>('.close-btn');
     btn?.click();
     expect(emitted).toBe(true);
+  });
+
+  it('should render homecare utilization section', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const section = el.querySelector('.homecare-metrics');
+    expect(section).toBeTruthy();
+  });
+
+  it('should display homecare eligible, receiving, and gap values', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const rows = el.querySelectorAll('.homecare-value');
+    expect(rows.length).toBe(3);
+    expect(rows[0]?.textContent).toContain('301');
+    expect(rows[1]?.textContent).toContain('62');
+    expect(rows[2]?.textContent).toContain('239');
+  });
+
+  it('should display estimate badges', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const badges = el.querySelectorAll('.estimate-badge');
+    expect(badges.length).toBe(3);
+  });
+
+  it('should display ? for null homecare values', async () => {
+    component.tract = {
+      ...SAMPLE_TRACT,
+      homecareEligible: null,
+      homecareReceiving: null,
+      homecareGap: null,
+      homecareConfidenceLow: null,
+      homecareConfidenceHigh: null,
+    };
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const unknowns = el.querySelectorAll('.homecare-unknown');
+    expect(unknowns.length).toBe(3);
+  });
+
+  it('should provide tooltip for eligible value', () => {
+    expect(component.eligibleTooltip).toContain('301');
+  });
+
+  it('should provide tooltip for gap with confidence range', () => {
+    expect(component.gapTooltip).toContain('179');
+    expect(component.gapTooltip).toContain('299');
   });
 });

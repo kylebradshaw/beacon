@@ -10,10 +10,13 @@ import { buildTractGeoJson } from './geojson-builder';
 import { fetchFacilities } from './facility-fetcher';
 import { fetchNpiFacilities } from './npi-fetcher';
 import { buildFacilityGeoJson } from './facility-builder';
+import { loadUtilizationRates } from './utilization-rate-loader';
+import { estimateUtilization } from './utilization-estimator';
+import type { UtilizationEstimate } from './utilization-estimator';
 import { STATE_REGISTRY, ALL_STATE_KEYS } from './state-registry';
 import type { StateKey } from './state-registry';
 import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
-import type { FlatTractProperties, FacilityData } from './types';
+import type { FlatTractProperties, FacilityData, CensusTractData } from './types';
 
 function dedupeFacilities(all: FacilityData[]): FacilityData[] {
   const seen = new Map<string, FacilityData>();
@@ -31,6 +34,7 @@ config();
 
 const OUTPUT_DIR = resolve(__dirname, '..', 'src', 'assets', 'data');
 const DPH_EXCEL_PATH = resolve(__dirname, '..', 'data', 'dph-facilities.xlsx');
+const CMS_PUF_PATH = resolve(__dirname, '..', 'data', 'cms-geographic-variation-state-county.csv');
 
 function parseStateArg(): StateKey[] {
   const idx = process.argv.indexOf('--state');
@@ -42,20 +46,54 @@ function parseStateArg(): StateKey[] {
   return [val as StateKey];
 }
 
+function buildEstimates(
+  censusData: CensusTractData[],
+  stateFips: string,
+): Map<string, UtilizationEstimate> {
+  const estimates = new Map<string, UtilizationEstimate>();
+
+  if (!existsSync(CMS_PUF_PATH)) {
+    console.warn(`  CMS PUF not found at ${CMS_PUF_PATH} — homecare estimates will be null`);
+    return estimates;
+  }
+
+  const countyRates = loadUtilizationRates(CMS_PUF_PATH, stateFips);
+  console.log(`  Loaded ${countyRates.size} county utilization rates`);
+
+  for (const tract of censusData) {
+    const countyFips = tract.geoid.substring(0, 5);
+    const est = estimateUtilization(
+      {
+        pop65plus: tract.age.pop65plus,
+        pop65plusWithDisability: tract.age.pop65plusWithDisability,
+        countyFips,
+      },
+      countyRates,
+    );
+    estimates.set(tract.geoid, est);
+  }
+
+  return estimates;
+}
+
 async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
   const entry = STATE_REGISTRY[stateKey];
   console.log(`\n=== ${entry.name} (${stateKey.toUpperCase()}, FIPS ${entry.fips}) ===\n`);
 
-  console.log('[1/3] Fetching Census ACS tract-level data...');
+  console.log('[1/4] Fetching Census ACS tract-level data...');
   const censusData = await fetchCensusData(apiKey, entry.fips);
   console.log(`  Got ${censusData.length} tracts\n`);
 
-  console.log('[2/3] Fetching TIGER/Line tract geometries...');
+  console.log('[2/4] Fetching TIGER/Line tract geometries...');
   const geometries = await fetchTractGeometries(entry.fips);
   console.log('');
 
-  console.log('[3/3] Building tract GeoJSON...');
-  const tractGeojson = buildTractGeoJson(censusData, geometries);
+  console.log('[3/4] Computing homecare utilization estimates...');
+  const estimates = buildEstimates(censusData, entry.fips);
+  console.log(`  Computed estimates for ${estimates.size} tracts\n`);
+
+  console.log('[4/4] Building tract GeoJSON...');
+  const tractGeojson = buildTractGeoJson(censusData, geometries, estimates);
 
   mkdirSync(OUTPUT_DIR, { recursive: true });
   const tractOutPath = resolve(OUTPUT_DIR, entry.tractFile);
@@ -70,20 +108,20 @@ async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
   // DPH Excel is MA-only
   if (stateKey === 'ma') {
     if (existsSync(DPH_EXCEL_PATH)) {
-      console.log('\n[4/6] Parsing DPH facility Excel + geocoding...');
+      console.log('\n[5/7] Parsing DPH facility Excel + geocoding...');
       const excelBuffer = readFileSync(DPH_EXCEL_PATH);
       const dph = await fetchFacilities(excelBuffer.buffer as ArrayBuffer);
       console.log(`  Got ${dph.length} geocoded DPH facilities`);
       allFacilities.push(...dph);
     } else if (process.env['BEACON_ALLOW_NPI_ONLY'] === '1') {
       console.warn(
-        `\n[4/6] WARNING: DPH Excel not found at ${DPH_EXCEL_PATH}. ` +
+        `\n[5/7] WARNING: DPH Excel not found at ${DPH_EXCEL_PATH}. ` +
           `Proceeding NPI-only because BEACON_ALLOW_NPI_ONLY=1 is set. ` +
           `Facility capacity will be 0 for every record.`,
       );
     } else {
       console.error(
-        `\n[4/6] ERROR: DPH Excel not found at ${DPH_EXCEL_PATH}\n` +
+        `\n[5/7] ERROR: DPH Excel not found at ${DPH_EXCEL_PATH}\n` +
           `\n` +
           `  The NPI Registry does not publish licensed capacity. Without the DPH list,\n` +
           `  every facility's capacity will be 0 and the site feasibility calculator will\n` +
@@ -100,7 +138,7 @@ async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
     }
   }
 
-  console.log('\n[5/6] Fetching NPI Registry facilities...');
+  console.log('\n[6/7] Fetching NPI Registry facilities...');
   const npi = await fetchNpiFacilities(entry.npiState);
   console.log(`  Got ${npi.length} geocoded NPI facilities`);
   allFacilities.push(...npi);
@@ -112,7 +150,7 @@ async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
       `${merged.filter((f) => f.source === 'npi').length} NPI)`,
   );
 
-  console.log('\n[6/6] Building facility GeoJSON with spatial stats...');
+  console.log('\n[7/7] Building facility GeoJSON with spatial stats...');
   const facilityGeojson = buildFacilityGeoJson(
     merged,
     tractGeojson as FeatureCollection<Polygon | MultiPolygon, FlatTractProperties>,

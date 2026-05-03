@@ -47,6 +47,12 @@ function makeTractFeature(
       language_arabic: 0,
       areaLandSqMi: 1.0,
       pop65plusDensity: pop65plus,
+      homecareEligible: null,
+      homecareReceiving: null,
+      homecareGap: null,
+      homecareConfidenceLow: null,
+      homecareConfidenceHigh: null,
+      homecareMissingFields: '',
     },
     geometry: {
       type: 'Polygon',

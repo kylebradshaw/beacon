@@ -64,6 +64,14 @@ const HOUSING_VARS = [
   'B25077_001E', // Median value (owner-occupied)
 ];
 
+// Disability by age (B18101): 65+ with a disability
+const DISABILITY_VARS = [
+  'B18101_016E', // Male 65-74 with a disability
+  'B18101_019E', // Male 75+ with a disability
+  'B18101_035E', // Female 65-74 with a disability
+  'B18101_038E', // Female 75+ with a disability
+];
+
 const ALL_VARS = [
   'NAME',
   'B01001_001E',
@@ -74,6 +82,7 @@ const ALL_VARS = [
   ...HOUSING_VARS,
   ...Object.keys(RACE_VARS),
   ...Object.keys(LANGUAGE_VARS),
+  ...DISABILITY_VARS,
 ];
 
 function parseNum(val: string | null | undefined): number {
@@ -109,12 +118,21 @@ function buildAgeBreakdown(row: Record<string, string>): CensusTractData['age'] 
     pop75plus: sum(allBrackets.slice(6)),
     pop80plus: sum(allBrackets.slice(7)),
     pop85plus: sum(allBrackets.slice(8)),
+    pop65plusWithDisability: null, // set by parseDisability65plus after
   };
+}
+
+function parseDisability65plus(row: Record<string, string>): number | null {
+  const vals = DISABILITY_VARS.map((v) => row[v]);
+  // If all disability vars are missing/null, return null (data unavailable)
+  if (vals.every((v) => v === null || v === undefined || v === '' || v === '-')) return null;
+  return vals.reduce((sum, v) => sum + parseNum(v), 0);
 }
 
 function parseRow(row: Record<string, string>): CensusTractData {
   const geoid = `${row['state']}${row['county']}${row['tract']}`;
   const age = buildAgeBreakdown(row);
+  age.pop65plusWithDisability = parseDisability65plus(row);
 
   return {
     geoid,
@@ -190,4 +208,4 @@ export async function fetchCensusData(
   });
 }
 
-export { ALL_VARS, parseNum, buildAgeBreakdown, parseRow };
+export { ALL_VARS, DISABILITY_VARS, parseNum, buildAgeBreakdown, parseRow, parseDisability65plus };

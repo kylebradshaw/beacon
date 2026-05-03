@@ -10,6 +10,7 @@ export interface CensusTractData {
     pop75plus: number;
     pop80plus: number;
     pop85plus: number;
+    pop65plusWithDisability: number | null;
   };
   income: {
     median: number;
@@ -87,6 +88,12 @@ export interface FlatTractProperties {
   language_arabic: number;
   areaLandSqMi: number;
   pop65plusDensity: number;
+  homecareEligible: number | null;
+  homecareReceiving: number | null;
+  homecareGap: number | null;
+  homecareConfidenceLow: number | null;
+  homecareConfidenceHigh: number | null;
+  homecareMissingFields: string;
 }
 
 export interface FacilityData {
