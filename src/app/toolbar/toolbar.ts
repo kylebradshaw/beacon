@@ -1,7 +1,10 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, HostListener, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FilterService } from '../filters/filter.service';
 import { MapCoreService } from '../map/map-core.service';
+import { AnchorNavigatorService } from '../map/anchor-navigator.service';
+import { ActiveStateDetectorService, detectState } from '../map/active-state-detector.service';
+import { STATE_REGISTRY, type StateKey } from '../state-registry';
 import {
   type AgeBracket,
   type LanguageKey,
@@ -99,10 +102,38 @@ export class ToolbarComponent implements OnInit {
     this.filters.toggleRace(key);
   }
 
+  readonly anchorNav: AnchorNavigatorService;
+  readonly activeStateDetector: ActiveStateDetectorService;
+
+  /** Which state each anchor dot belongs to, for styling the active-state highlight. */
+  readonly anchorStates: StateKey[];
+
   constructor(
     readonly filters: FilterService,
     readonly mapCore: MapCoreService,
-  ) {}
+    anchorNav: AnchorNavigatorService,
+    activeStateDetector: ActiveStateDetectorService,
+  ) {
+    this.anchorNav = anchorNav;
+    this.activeStateDetector = activeStateDetector;
+
+    // Pre-compute which state each anchor belongs to (by checking its coords against bounds).
+    this.anchorStates = anchorNav.anchors.map(
+      (a) => detectState(a.lat, a.lng) ?? 'ma',
+    );
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (!event.ctrlKey) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.anchorNav.next();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.anchorNav.prev();
+    }
+  }
 
   ngOnInit(): void {
     // Default to dark; theme toggle is hidden but functionality preserved

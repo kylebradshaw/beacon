@@ -4,6 +4,7 @@ import { MapComponent } from './map';
 import { MapCoreService } from './map-core.service';
 import { PopulationLayerService } from './population-layer.service';
 import { FacilityLayerService } from './facility-layer.service';
+import { ActiveStateDetectorService } from './active-state-detector.service';
 
 describe('MapComponent', () => {
   let fixture: ComponentFixture<MapComponent>;
@@ -64,12 +65,18 @@ describe('MapComponent', () => {
       resetLoaded: vi.fn(),
     };
 
+    const mockActiveState = {
+      attach: vi.fn(),
+      activeState: signal(null),
+    };
+
     await TestBed.configureTestingModule({
       imports: [MapComponent],
       providers: [
         { provide: MapCoreService, useValue: mockMapCore },
         { provide: PopulationLayerService, useValue: mockPopLayer },
         { provide: FacilityLayerService, useValue: mockFacLayer },
+        { provide: ActiveStateDetectorService, useValue: mockActiveState },
       ],
     }).compileComponents();
 

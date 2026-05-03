@@ -11,6 +11,7 @@ import { MapCoreService } from './map-core.service';
 import { PopulationLayerService } from './population-layer.service';
 import { FacilityLayerService } from './facility-layer.service';
 import { FilterService } from '../filters/filter.service';
+import { ActiveStateDetectorService } from './active-state-detector.service';
 import { TractDetailComponent } from './tract-detail';
 import { FacilityDetailComponent } from './facility-detail';
 import { LegendComponent } from './legend';
@@ -39,6 +40,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     protected populationLayer: PopulationLayerService,
     protected facilityLayer: FacilityLayerService,
     private filters: FilterService,
+    private activeStateDetector: ActiveStateDetectorService,
   ) {
     effect(() => {
       const property = this.filters.activeColorProperty();
@@ -55,7 +57,10 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     const map = this.mapCore.initialize(this.mapContainer.nativeElement);
-    map.on('load', () => this.addLayers(map));
+    map.on('load', () => {
+      this.addLayers(map);
+      this.activeStateDetector.attach();
+    });
     map.on('style.load', () => {
       if (this.populationLayer.isLoaded() || this.facilityLayer.isLoaded()) {
         this.populationLayer.resetLoaded();

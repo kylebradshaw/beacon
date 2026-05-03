@@ -3,12 +3,23 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToolbarComponent } from './toolbar';
 import { FilterService } from '../filters/filter.service';
 import { MapCoreService } from '../map/map-core.service';
+import { AnchorNavigatorService } from '../map/anchor-navigator.service';
+import { ActiveStateDetectorService } from '../map/active-state-detector.service';
+import { ALL_ANCHORS } from '../state-registry';
 
 describe('ToolbarComponent', () => {
   let fixture: ComponentFixture<ToolbarComponent>;
   let component: ToolbarComponent;
   let filters: FilterService;
   let mockMapCore: { mapStyle: ReturnType<typeof signal>; toggleStyle: ReturnType<typeof vi.fn> };
+  let mockAnchorNav: {
+    anchors: typeof ALL_ANCHORS;
+    currentIndex: ReturnType<typeof signal<number>>;
+    flyTo: ReturnType<typeof vi.fn>;
+    next: ReturnType<typeof vi.fn>;
+    prev: ReturnType<typeof vi.fn>;
+  };
+  let mockActiveState: { activeState: ReturnType<typeof signal<string | null>> };
 
   beforeEach(async () => {
     localStorage.clear();
@@ -18,10 +29,24 @@ describe('ToolbarComponent', () => {
       toggleStyle: vi.fn(),
     };
 
+    mockAnchorNav = {
+      anchors: ALL_ANCHORS,
+      currentIndex: signal(0),
+      flyTo: vi.fn(),
+      next: vi.fn(),
+      prev: vi.fn(),
+    };
+
+    mockActiveState = {
+      activeState: signal<string | null>('ma'),
+    };
+
     await TestBed.configureTestingModule({
       imports: [ToolbarComponent],
       providers: [
         { provide: MapCoreService, useValue: mockMapCore },
+        { provide: AnchorNavigatorService, useValue: mockAnchorNav },
+        { provide: ActiveStateDetectorService, useValue: mockActiveState },
       ],
     }).compileComponents();
 
@@ -156,5 +181,49 @@ describe('ToolbarComponent', () => {
   it('should render mobile controls section with hamburger', () => {
     const hamburger = fixture.nativeElement.querySelector('.mobile-controls .hamburger');
     expect(hamburger).toBeTruthy();
+  });
+
+  // Anchor dots
+  it('should render three anchor dots', () => {
+    const dots = fixture.nativeElement.querySelectorAll('.anchor-dot');
+    expect(dots.length).toBe(3);
+  });
+
+  it('should mark first dot as active by default', () => {
+    const dots = fixture.nativeElement.querySelectorAll('.anchor-dot');
+    expect(dots[0].classList.contains('active')).toBe(true);
+    expect(dots[1].classList.contains('active')).toBe(false);
+  });
+
+  it('should call flyTo on dot click', () => {
+    const dots = fixture.nativeElement.querySelectorAll('.anchor-dot');
+    dots[1].click();
+    expect(mockAnchorNav.flyTo).toHaveBeenCalledWith(1);
+  });
+
+  it('should call next() on Ctrl+ArrowRight', () => {
+    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true });
+    component.onKeydown(event);
+    expect(mockAnchorNav.next).toHaveBeenCalled();
+  });
+
+  it('should call prev() on Ctrl+ArrowLeft', () => {
+    const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', ctrlKey: true });
+    component.onKeydown(event);
+    expect(mockAnchorNav.prev).toHaveBeenCalled();
+  });
+
+  it('should NOT call next/prev on plain arrow keys', () => {
+    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: false });
+    component.onKeydown(event);
+    expect(mockAnchorNav.next).not.toHaveBeenCalled();
+    expect(mockAnchorNav.prev).not.toHaveBeenCalled();
+  });
+
+  it('should set aria-label on anchor dots', () => {
+    const dots = fixture.nativeElement.querySelectorAll('.anchor-dot');
+    expect(dots[0].getAttribute('aria-label')).toBe('Golden Way');
+    expect(dots[1].getAttribute('aria-label')).toBe('Monteagle');
+    expect(dots[2].getAttribute('aria-label')).toBe('Tracy City');
   });
 });
