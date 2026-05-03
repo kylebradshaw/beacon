@@ -10,11 +10,13 @@ import {
   type LanguageKey,
   type RaceKey,
   type IncomeBracket,
+  type LayerMode,
   AGE_OPTIONS,
   LANGUAGE_OPTIONS,
   RACE_OPTIONS,
   INCOME_OPTIONS,
   RADIUS_OPTIONS,
+  LAYER_MODE_OPTIONS,
 } from '../filters/filter.types';
 import type { RadiusMiles } from '../map/facility-layer.service';
 import { BrnPopover, BrnPopoverContent, BrnPopoverTrigger } from '@spartan-ng/brain/popover';
@@ -76,6 +78,9 @@ export class ToolbarComponent implements OnInit {
   readonly raceOptions = RACE_OPTIONS;
   readonly incomeOptions = INCOME_OPTIONS;
   readonly radiusOptions = RADIUS_OPTIONS;
+  readonly layerModeOptions = LAYER_MODE_OPTIONS;
+
+  readonly demographicFiltersEnabled = computed(() => this.filters.layerMode() === 'population');
 
   readonly ageToString = (val: AgeBracket) => AGE_LABEL_MAP.get(val) ?? val;
   readonly langToString = (val: LanguageKey | null) => (val ? LANG_LABEL_MAP.get(val) ?? val : 'All');
@@ -167,6 +172,10 @@ export class ToolbarComponent implements OnInit {
 
   onRadiusChange(value: string | null): void {
     this.filters.facilityRadius.set(value ? (Number(value) as RadiusMiles) : null);
+  }
+
+  onLayerModeChange(value: LayerMode): void {
+    this.filters.layerMode.set(value);
   }
 
   onOpacityChange(value: number): void {

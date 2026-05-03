@@ -5,6 +5,7 @@ import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import type { FeatureCollection } from 'geojson';
 import type { TractProperties } from './tract-detail';
 import { ALL_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
+import type { LayerMode } from '../filters/filter.types';
 
 const SOURCE_ID = 'all-tracts';
 const FILL_LAYER_ID = 'tract-fill';
@@ -21,13 +22,48 @@ const COLOR_RAMP: [number, string][] = [
   [4000, '#a63603'],
 ];
 
-function buildFillColor(valueExpr: string | unknown[]): mapboxgl.Expression {
+const HOMECARE_COLOR_RAMP: [number, string][] = [
+  [0, '#0d1b2a'],
+  [10, '#1b3a4b'],
+  [50, '#3a7ca5'],
+  [100, '#81c3d7'],
+  [200, '#f0c808'],
+  [400, '#e6550d'],
+  [800, '#a63603'],
+];
+
+const MISSING_FILL_COLOR = '#1a1a2e';
+const MISSING_FILL_OPACITY = 0.15;
+
+function buildRampExpression(valueExpr: string | unknown[], ramp: [number, string][]): unknown[] {
   const stops: (number | string)[] = [];
-  for (const [value, color] of COLOR_RAMP) {
+  for (const [value, color] of ramp) {
     stops.push(value, color);
   }
   const input = typeof valueExpr === 'string' ? ['get', valueExpr] : valueExpr;
-  return ['interpolate', ['linear'], input, ...stops] as unknown as mapboxgl.Expression;
+  return ['interpolate', ['linear'], input, ...stops];
+}
+
+function buildFillColor(valueExpr: string | unknown[]): mapboxgl.Expression {
+  return buildRampExpression(valueExpr, COLOR_RAMP) as unknown as mapboxgl.Expression;
+}
+
+function buildHomecareFillColor(property: string): mapboxgl.Expression {
+  return [
+    'case',
+    ['==', ['get', property], null],
+    MISSING_FILL_COLOR,
+    ...buildRampExpression(property, HOMECARE_COLOR_RAMP).slice(0) as unknown[],
+  ] as unknown as mapboxgl.Expression;
+}
+
+function buildHomecareOpacity(property: string, baseOpacity: number): mapboxgl.Expression {
+  return [
+    'case',
+    ['==', ['get', property], null],
+    MISSING_FILL_OPACITY,
+    baseOpacity,
+  ] as unknown as mapboxgl.Expression;
 }
 
 function buildIncomeOpacity(min: number, max: number, baseOpacity = 0.7): mapboxgl.Expression {
@@ -136,19 +172,23 @@ export class PopulationLayerService {
     });
   }
 
-  updateChoropleth(valueExpr: string | unknown[], incomeRange: [number, number] | null, baseOpacity = 0.7): void {
+  updateChoropleth(valueExpr: string | unknown[], incomeRange: [number, number] | null, baseOpacity = 0.7, layerMode: LayerMode = 'population'): void {
     if (!this.map || !this.loaded) return;
 
-    this.map.setPaintProperty(FILL_LAYER_ID, 'fill-color', buildFillColor(valueExpr));
-
-    if (incomeRange) {
-      this.map.setPaintProperty(
-        FILL_LAYER_ID,
-        'fill-opacity',
-        buildIncomeOpacity(incomeRange[0], incomeRange[1], baseOpacity),
-      );
+    if (layerMode !== 'population' && typeof valueExpr === 'string') {
+      this.map.setPaintProperty(FILL_LAYER_ID, 'fill-color', buildHomecareFillColor(valueExpr));
+      this.map.setPaintProperty(FILL_LAYER_ID, 'fill-opacity', buildHomecareOpacity(valueExpr, baseOpacity));
     } else {
-      this.map.setPaintProperty(FILL_LAYER_ID, 'fill-opacity', baseOpacity);
+      this.map.setPaintProperty(FILL_LAYER_ID, 'fill-color', buildFillColor(valueExpr));
+      if (incomeRange) {
+        this.map.setPaintProperty(
+          FILL_LAYER_ID,
+          'fill-opacity',
+          buildIncomeOpacity(incomeRange[0], incomeRange[1], baseOpacity),
+        );
+      } else {
+        this.map.setPaintProperty(FILL_LAYER_ID, 'fill-opacity', baseOpacity);
+      }
     }
   }
 
@@ -161,4 +201,4 @@ export class PopulationLayerService {
   }
 }
 
-export { SOURCE_ID, FILL_LAYER_ID, LINE_LAYER_ID, HIGHLIGHT_LAYER_ID, COLOR_RAMP, buildFillColor, buildIncomeOpacity };
+export { SOURCE_ID, FILL_LAYER_ID, LINE_LAYER_ID, HIGHLIGHT_LAYER_ID, COLOR_RAMP, HOMECARE_COLOR_RAMP, MISSING_FILL_COLOR, MISSING_FILL_OPACITY, buildFillColor, buildHomecareFillColor, buildHomecareOpacity, buildIncomeOpacity };

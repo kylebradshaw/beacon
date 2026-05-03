@@ -16,8 +16,23 @@
 
   <!-- Desktop filters (hidden below lg) -->
   <div class="filters">
+    <!-- Layer mode selector -->
+    <div class="filter-group layer-mode-group">
+      <div class="layer-mode-buttons">
+        @for (opt of layerModeOptions; track opt.value) {
+          <button
+            class="layer-mode-btn"
+            [class.active]="filters.layerMode() === opt.value"
+            (click)="onLayerModeChange(opt.value)"
+          >{{ opt.label }}</button>
+        }
+      </div>
+    </div>
+
+    <span class="separator"></span>
+
     <!-- Age select -->
-    <div class="filter-group" brnPopover brnSelect [value]="filters.ageBracket()" (valueChange)="onAgeChange($event)" [itemToString]="ageToString" hlmSelect>
+    <div class="filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover brnSelect [value]="filters.ageBracket()" (valueChange)="onAgeChange($event)" [itemToString]="ageToString" hlmSelect>
       <span class="filter-label" hlmSelectLabel>Age</span>
       <div brnSelectTriggerWrapper>
         <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
@@ -37,7 +52,7 @@
     </div>
 
     <!-- Language select -->
-    <div class="filter-group" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" [itemToString]="langToString" hlmSelect>
+    <div class="filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" [itemToString]="langToString" hlmSelect>
       <span class="filter-label" hlmSelectLabel>Language</span>
       <div brnSelectTriggerWrapper>
         <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
@@ -58,7 +73,7 @@
     </div>
 
     <!-- Race/Ethnicity popover -->
-    <div class="filter-group" brnPopover>
+    <div class="filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover>
       <span class="filter-label">Race / Ethnicity</span>
       <button brnPopoverTrigger class="race-trigger">
         <span class="race-summary">{{ raceSummary() }}</span>
@@ -81,7 +96,7 @@
     </div>
 
     <!-- Income select -->
-    <div class="filter-group" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" [itemToString]="incomeToString" hlmSelect>
+    <div class="filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" [itemToString]="incomeToString" hlmSelect>
       <span class="filter-label" hlmSelectLabel>Income</span>
       <div brnSelectTriggerWrapper>
         <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
@@ -164,8 +179,22 @@
 
           <!-- Mobile filter controls (stacked vertically) -->
           <div class="mobile-filters">
+            <!-- Layer mode -->
+            <div class="mobile-filter-group">
+              <span class="mobile-filter-label">Layer</span>
+              <div class="layer-mode-buttons mobile-layer-mode">
+                @for (opt of layerModeOptions; track opt.value) {
+                  <button
+                    class="layer-mode-btn"
+                    [class.active]="filters.layerMode() === opt.value"
+                    (click)="onLayerModeChange(opt.value)"
+                  >{{ opt.label }}</button>
+                }
+              </div>
+            </div>
+
             <!-- Age -->
-            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.ageBracket()" (valueChange)="onAgeChange($event)" [itemToString]="ageToString" hlmSelect>
+            <div class="mobile-filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover brnSelect [value]="filters.ageBracket()" (valueChange)="onAgeChange($event)" [itemToString]="ageToString" hlmSelect>
               <span class="mobile-filter-label" hlmSelectLabel>Age</span>
               <div brnSelectTriggerWrapper>
                 <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
@@ -185,7 +214,7 @@
             </div>
 
             <!-- Language -->
-            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" [itemToString]="langToString" hlmSelect>
+            <div class="mobile-filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover brnSelect [value]="filters.language()" (valueChange)="onLanguageChange($event)" [itemToString]="langToString" hlmSelect>
               <span class="mobile-filter-label" hlmSelectLabel>Language</span>
               <div brnSelectTriggerWrapper>
                 <button brnSelectTrigger hlmSelectTrigger class="lang-trigger mobile-select-trigger">
@@ -206,7 +235,7 @@
             </div>
 
             <!-- Race/Ethnicity -->
-            <div class="mobile-filter-group" brnPopover>
+            <div class="mobile-filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover>
               <span class="mobile-filter-label">Race / Ethnicity</span>
               <button brnPopoverTrigger class="mobile-race-trigger">
                 <span>{{ raceSummary() }}</span>
@@ -229,7 +258,7 @@
             </div>
 
             <!-- Income -->
-            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" [itemToString]="incomeToString" hlmSelect>
+            <div class="mobile-filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" [itemToString]="incomeToString" hlmSelect>
               <span class="mobile-filter-label" hlmSelectLabel>Income</span>
               <div brnSelectTriggerWrapper>
                 <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">

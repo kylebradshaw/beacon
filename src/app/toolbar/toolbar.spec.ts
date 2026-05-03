@@ -226,4 +226,56 @@ describe('ToolbarComponent', () => {
     expect(dots[1].getAttribute('aria-label')).toBe('Monteagle');
     expect(dots[2].getAttribute('aria-label')).toBe('Tracy City');
   });
+
+  // Layer mode tests
+  it('should render layer mode buttons', () => {
+    const buttons = fixture.nativeElement.querySelectorAll('.layer-mode-btn');
+    expect(buttons.length).toBeGreaterThanOrEqual(4);
+    expect(buttons[0].textContent).toContain('Population');
+  });
+
+  it('should mark Population as active by default', () => {
+    const buttons = fixture.nativeElement.querySelectorAll('.filters .layer-mode-btn');
+    expect(buttons[0].classList.contains('active')).toBe(true);
+    expect(buttons[1].classList.contains('active')).toBe(false);
+  });
+
+  it('should update layerMode on button click', () => {
+    component.onLayerModeChange('homecareGap');
+    expect(filters.layerMode()).toBe('homecareGap');
+  });
+
+  it('should switch active button when layerMode changes', () => {
+    filters.layerMode.set('homecareGap');
+    fixture.detectChanges();
+    const buttons = fixture.nativeElement.querySelectorAll('.filters .layer-mode-btn');
+    expect(buttons[0].classList.contains('active')).toBe(false);
+    expect(buttons[3].classList.contains('active')).toBe(true);
+  });
+
+  it('should disable demographic filters in homecare mode', () => {
+    filters.layerMode.set('homecareEligible');
+    fixture.detectChanges();
+    const disabledGroups = fixture.nativeElement.querySelectorAll('.filters .filters-disabled');
+    // Age, Language, Race, Income = 4 disabled groups
+    expect(disabledGroups.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('should enable demographic filters in population mode', () => {
+    filters.layerMode.set('homecareEligible');
+    fixture.detectChanges();
+    filters.layerMode.set('population');
+    fixture.detectChanges();
+    const disabledGroups = fixture.nativeElement.querySelectorAll('.filters .filters-disabled');
+    expect(disabledGroups.length).toBe(0);
+  });
+
+  it('demographicFiltersEnabled should be true in population mode', () => {
+    expect(component.demographicFiltersEnabled()).toBe(true);
+  });
+
+  it('demographicFiltersEnabled should be false in homecare mode', () => {
+    filters.layerMode.set('homecareGap');
+    expect(component.demographicFiltersEnabled()).toBe(false);
+  });
 });

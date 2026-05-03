@@ -26,6 +26,15 @@ export type LanguageKey =
 
 export type IncomeBracket = 'well-below' | 'below' | 'at' | 'above' | 'well-above';
 
+export type LayerMode = 'population' | 'homecareEligible' | 'homecareReceiving' | 'homecareGap';
+
+export const LAYER_MODE_OPTIONS: { value: LayerMode; label: string; property: string }[] = [
+  { value: 'population', label: 'Population', property: '' },
+  { value: 'homecareEligible', label: 'HC Eligible', property: 'homecareEligible' },
+  { value: 'homecareReceiving', label: 'HC Receiving', property: 'homecareReceiving' },
+  { value: 'homecareGap', label: 'HC Gap', property: 'homecareGap' },
+];
+
 export const AGE_OPTIONS: { value: AgeBracket; label: string }[] = [
   { value: 'age_pop55plus', label: '55+' },
   { value: 'age_pop60plus', label: '60+' },

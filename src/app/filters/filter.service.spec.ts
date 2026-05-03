@@ -64,4 +64,40 @@ describe('FilterService', () => {
     service.incomeBracket.set(null);
     expect(service.incomeRange()).toBeNull();
   });
+
+  // layerMode tests
+  it('should default layerMode to population', () => {
+    expect(service.layerMode()).toBe('population');
+  });
+
+  it('activeColorProperty returns homecare property when layerMode is homecareEligible', () => {
+    service.layerMode.set('homecareEligible');
+    expect(service.activeColorProperty()).toBe('homecareEligible');
+  });
+
+  it('activeColorProperty returns homecare property when layerMode is homecareReceiving', () => {
+    service.layerMode.set('homecareReceiving');
+    expect(service.activeColorProperty()).toBe('homecareReceiving');
+  });
+
+  it('activeColorProperty returns homecare property when layerMode is homecareGap', () => {
+    service.layerMode.set('homecareGap');
+    expect(service.activeColorProperty()).toBe('homecareGap');
+  });
+
+  it('activeColorProperty ignores demographic filters in homecare mode', () => {
+    service.language.set('language_spanish');
+    service.races.set(new Set(['race_blackNonHispanic']));
+    service.layerMode.set('homecareGap');
+    expect(service.activeColorProperty()).toBe('homecareGap');
+  });
+
+  it('switching back to population mode restores demographic filter behavior', () => {
+    service.language.set('language_spanish');
+    service.layerMode.set('homecareGap');
+    expect(service.activeColorProperty()).toBe('homecareGap');
+
+    service.layerMode.set('population');
+    expect(service.activeColorProperty()).toBe('language_spanish');
+  });
 });

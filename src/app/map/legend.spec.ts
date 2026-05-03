@@ -90,4 +90,28 @@ describe('LegendComponent', () => {
     const title = el.querySelector('.title') as HTMLElement;
     expect(title).toBeTruthy();
   });
+
+  // Layer mode tests
+  it('should show homecare title when layerMode is homecareEligible', () => {
+    filters.layerMode.set('homecareEligible');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.title')?.textContent).toContain('HC Eligible');
+  });
+
+  it('should show homecare subtitle when layerMode is homecareGap', () => {
+    filters.layerMode.set('homecareGap');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.subtitle')?.textContent).toContain('Estimated unmet need per tract');
+  });
+
+  it('should show population subtitle when layerMode is population', () => {
+    filters.layerMode.set('homecareGap');
+    fixture.detectChanges();
+    filters.layerMode.set('population');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.subtitle')?.textContent).toContain('People per tract');
+  });
 });

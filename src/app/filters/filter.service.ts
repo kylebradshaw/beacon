@@ -4,7 +4,9 @@ import {
   type LanguageKey,
   type RaceKey,
   type IncomeBracket,
+  type LayerMode,
   INCOME_OPTIONS,
+  LAYER_MODE_OPTIONS,
 } from './filter.types';
 import type { RadiusMiles } from '../map/facility-layer.service';
 
@@ -12,6 +14,7 @@ export type ColorValueExpression = string | unknown[];
 
 @Injectable({ providedIn: 'root' })
 export class FilterService {
+  readonly layerMode = signal<LayerMode>('population');
   readonly ageBracket = signal<AgeBracket>('age_pop65plus');
   readonly language = signal<LanguageKey | null>(null);
   readonly races = signal<ReadonlySet<RaceKey>>(new Set());
@@ -20,6 +23,11 @@ export class FilterService {
   readonly populationOpacity = signal<number>(0.7);
 
   readonly activeColorProperty = computed<ColorValueExpression>(() => {
+    const mode = this.layerMode();
+    if (mode !== 'population') {
+      const opt = LAYER_MODE_OPTIONS.find((o) => o.value === mode);
+      return opt?.property ?? 'homecareGap';
+    }
     const selectedRaces = Array.from(this.races());
     if (selectedRaces.length === 1) {
       return selectedRaces[0];

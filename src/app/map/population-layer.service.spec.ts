@@ -8,7 +8,11 @@ import {
   LINE_LAYER_ID,
   HIGHLIGHT_LAYER_ID,
   buildFillColor,
+  buildHomecareFillColor,
+  buildHomecareOpacity,
   buildIncomeOpacity,
+  MISSING_FILL_COLOR,
+  MISSING_FILL_OPACITY,
 } from './population-layer.service';
 
 function createMockMap() {
@@ -231,5 +235,85 @@ describe('PopulationLayerService', () => {
       HIGHLIGHT_LAYER_ID,
       ['==', ['get', 'geoid'], ''],
     );
+  });
+
+  // Homecare mode tests
+  it('should use homecare fill color in homecare mode', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushTractRequests();
+    await promise;
+
+    service.updateChoropleth('homecareGap', null, 0.7, 'homecareGap');
+
+    expect(mockMap.setPaintProperty).toHaveBeenCalledWith(
+      FILL_LAYER_ID,
+      'fill-color',
+      buildHomecareFillColor('homecareGap'),
+    );
+  });
+
+  it('should use homecare opacity with null handling in homecare mode', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushTractRequests();
+    await promise;
+
+    service.updateChoropleth('homecareEligible', null, 0.7, 'homecareEligible');
+
+    expect(mockMap.setPaintProperty).toHaveBeenCalledWith(
+      FILL_LAYER_ID,
+      'fill-opacity',
+      buildHomecareOpacity('homecareEligible', 0.7),
+    );
+  });
+
+  it('should ignore income range in homecare mode', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushTractRequests();
+    await promise;
+
+    service.updateChoropleth('homecareGap', [53_401, 75_650], 0.7, 'homecareGap');
+
+    // Should use homecare opacity, not income opacity
+    expect(mockMap.setPaintProperty).toHaveBeenCalledWith(
+      FILL_LAYER_ID,
+      'fill-opacity',
+      buildHomecareOpacity('homecareGap', 0.7),
+    );
+  });
+
+  it('should use population fill color in population mode', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushTractRequests();
+    await promise;
+
+    service.updateChoropleth('age_pop65plus', null, 0.7, 'population');
+
+    expect(mockMap.setPaintProperty).toHaveBeenCalledWith(
+      FILL_LAYER_ID,
+      'fill-color',
+      buildFillColor('age_pop65plus'),
+    );
+  });
+
+  // Pure function tests
+  it('buildHomecareFillColor returns case expression with null handling', () => {
+    const expr = buildHomecareFillColor('homecareGap');
+    expect(expr[0]).toBe('case');
+    // First condition checks for null
+    expect(expr[1]).toEqual(['==', ['get', 'homecareGap'], null]);
+    // Null case returns missing fill color
+    expect(expr[2]).toBe(MISSING_FILL_COLOR);
+  });
+
+  it('buildHomecareOpacity returns case expression with null handling', () => {
+    const expr = buildHomecareOpacity('homecareGap', 0.7);
+    expect(expr[0]).toBe('case');
+    expect(expr[1]).toEqual(['==', ['get', 'homecareGap'], null]);
+    expect(expr[2]).toBe(MISSING_FILL_OPACITY);
+    expect(expr[3]).toBe(0.7);
   });
 });
