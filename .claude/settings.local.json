@@ -1,40 +1,5 @@
 {
   "permissions": {
-    "allow": [
-      "WebSearch",
-      "Bash(git -C \"/Users/kb/Development/_CLIENTS/Dioun Health/beacon\" log --all --oneline)",
-      "Bash(stat -f \"%Sm %N\" src/environments/*.ts)",
-      "Bash(pnpm exec:*)",
-      "Bash(pnpm ingest:*)",
-      "Bash(curl -s \"https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2022/MapServer?f=json\")",
-      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); [print\\(l['id'], l['name']\\) for l in d.get\\('layers',[]\\)]\")",
-      "Bash(pnpm typecheck:scripts)",
-      "Bash(pnpm typecheck:*)",
-      "WebFetch(domain:www.mass.gov)",
-      "Bash(curl -sL -A \"Mozilla/5.0 \\(Macintosh; Intel Mac OS X 10_15_7\\) AppleWebKit/537.36 \\(KHTML, like Gecko\\) Chrome/120.0.0.0 Safari/537.36\" \"https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities\" -o /tmp/mass-facilities.html)",
-      "Read(//tmp/**)",
-      "Bash(curl -s \"https://npiregistry.cms.hhs.gov/api/?taxonomy_description=Adult+Day+Care&state=MA&limit=5&version=2.1\")",
-      "Bash(python3 -m json.tool)",
-      "Bash(curl -s \"https://npiregistry.cms.hhs.gov/api/?taxonomy_description=Adult+Day+Care&state=MA&limit=200&version=2.1\")",
-      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('count:', d.get\\('result_count'\\)\\)\")",
-      "Bash(curl -s \"https://npiregistry.cms.hhs.gov/api/?taxonomy_description=Adult+Day+Care&state=MA&limit=200&skip=200&version=2.1\")",
-      "Bash(pnpm test:scripts)",
-      "Bash(gh repo:*)",
-      "Bash(gh run:*)",
-      "WebFetch(domain:angular.dev)",
-      "Bash(npx ng:*)",
-      "WebFetch(domain:api.github.com)",
-      "Bash(gh auth:*)",
-      "Bash(gh issue:*)",
-      "Bash(pnpm run:*)",
-      "Bash(pnpm ng:*)",
-      "Bash(kill 30655)",
-      "Bash(pnpm add:*)",
-      "Bash(npx playwright:*)"
-    ]
-  },
-  "sandbox": {
-    "enabled": true,
-    "autoAllowBashIfSandboxed": true
+    "defaultMode": "bypassPermissions"
   }
 }

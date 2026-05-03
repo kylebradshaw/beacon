@@ -13,6 +13,10 @@ import {
   buildIncomeOpacity,
   MISSING_FILL_COLOR,
   MISSING_FILL_OPACITY,
+  ELIGIBLE_COLOR_RAMP,
+  RECEIVING_COLOR_RAMP,
+  GAP_COLOR_RAMP,
+  COLOR_RAMP,
 } from './population-layer.service';
 
 function createMockMap() {
@@ -24,6 +28,13 @@ function createMockMap() {
     setFilter: vi.fn(),
     queryRenderedFeatures: vi.fn().mockReturnValue([]),
     getCanvas: vi.fn().mockReturnValue({ style: {} }),
+    getStyle: vi.fn().mockReturnValue({
+      layers: [
+        { id: 'background', type: 'background' },
+        { id: 'water', type: 'fill' },
+        { id: 'water-shadow', type: 'fill' },
+      ],
+    }),
     on: vi.fn((event: string, layerOrHandler: string | Function, handler?: Function) => {
       const key = handler ? `${event}:${layerOrHandler}` : event;
       const fn = handler ?? (layerOrHandler as Function);
@@ -100,6 +111,11 @@ describe('PopulationLayerService', () => {
     const highlightCall = mockMap.addLayer.mock.calls[2][0];
     expect(highlightCall.id).toBe(HIGHLIGHT_LAYER_ID);
     expect(highlightCall.type).toBe('line');
+
+    // All tract layers should be inserted below the water layer
+    for (const call of mockMap.addLayer.mock.calls) {
+      expect(call[1]).toBe('water');
+    }
 
     expect(service.isLoaded()).toBe(true);
   });
@@ -307,6 +323,81 @@ describe('PopulationLayerService', () => {
     expect(expr[1]).toEqual(['==', ['get', 'homecareGap'], null]);
     // Null case returns missing fill color
     expect(expr[2]).toBe(MISSING_FILL_COLOR);
+  });
+
+  it('buildHomecareFillColor fallback is a nested interpolate expression, not flattened', () => {
+    const expr = buildHomecareFillColor('homecareGap') as unknown[];
+    // expr = ['case', condition, nullColor, fallbackExpr]
+    // fallback (expr[3]) must be a single nested array ['interpolate', ...], NOT a spread
+    expect(expr).toHaveLength(4);
+    const fallback = expr[3] as unknown[];
+    expect(Array.isArray(fallback)).toBe(true);
+    expect(fallback[0]).toBe('interpolate');
+    expect(fallback[1]).toEqual(['linear']);
+    expect(fallback[2]).toEqual(['get', 'homecareGap']);
+  });
+
+  it('each homecare mode uses a distinct color ramp', () => {
+    const eligible = buildHomecareFillColor('homecareEligible') as unknown[];
+    const receiving = buildHomecareFillColor('homecareReceiving') as unknown[];
+    const gap = buildHomecareFillColor('homecareGap') as unknown[];
+
+    // Extract the color stops from each interpolate fallback
+    const eligibleStops = (eligible[3] as unknown[]).slice(3);
+    const receivingStops = (receiving[3] as unknown[]).slice(3);
+    const gapStops = (gap[3] as unknown[]).slice(3);
+
+    // Color stops must differ between modes
+    expect(eligibleStops).not.toEqual(receivingStops);
+    expect(receivingStops).not.toEqual(gapStops);
+    expect(eligibleStops).not.toEqual(gapStops);
+  });
+
+  it('each homecare ramp has distinct colors from population ramp', () => {
+    const popColors = COLOR_RAMP.map(([, c]) => c);
+    const eligibleColors = ELIGIBLE_COLOR_RAMP.map(([, c]) => c);
+    const receivingColors = RECEIVING_COLOR_RAMP.map(([, c]) => c);
+    const gapColors = GAP_COLOR_RAMP.map(([, c]) => c);
+
+    expect(eligibleColors).not.toEqual(popColors);
+    expect(receivingColors).not.toEqual(popColors);
+    expect(gapColors).not.toEqual(popColors);
+  });
+
+  it('population buildFillColor returns interpolate expression (no case wrapper)', () => {
+    const expr = buildFillColor('age_pop65plus') as unknown[];
+    expect(expr[0]).toBe('interpolate');
+    expect(expr[1]).toEqual(['linear']);
+    expect(expr[2]).toEqual(['get', 'age_pop65plus']);
+  });
+
+  it('switching modes produces different setPaintProperty calls', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushTractRequests();
+    await promise;
+
+    // Population mode
+    service.updateChoropleth('age_pop65plus', null, 0.7, 'population');
+    const popCall = mockMap.setPaintProperty.mock.calls.find(
+      (c: unknown[]) => c[1] === 'fill-color',
+    );
+    const popExpr = popCall![2] as unknown[];
+
+    mockMap.setPaintProperty.mockClear();
+
+    // HC Eligible mode
+    service.updateChoropleth('homecareEligible', null, 0.7, 'homecareEligible');
+    const eligibleCall = mockMap.setPaintProperty.mock.calls.find(
+      (c: unknown[]) => c[1] === 'fill-color',
+    );
+    const eligibleExpr = eligibleCall![2] as unknown[];
+
+    // The expressions must be structurally different
+    expect(popExpr).not.toEqual(eligibleExpr);
+    // Population is a plain interpolate, homecare is a case wrapping interpolate
+    expect(popExpr[0]).toBe('interpolate');
+    expect(eligibleExpr[0]).toBe('case');
   });
 
   it('buildHomecareOpacity returns case expression with null handling', () => {

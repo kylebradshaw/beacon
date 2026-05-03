@@ -22,15 +22,44 @@ const COLOR_RAMP: [number, string][] = [
   [4000, '#a63603'],
 ];
 
-const HOMECARE_COLOR_RAMP: [number, string][] = [
-  [0, '#0d1b2a'],
-  [10, '#1b3a4b'],
-  [50, '#3a7ca5'],
-  [100, '#81c3d7'],
-  [200, '#f0c808'],
-  [400, '#e6550d'],
-  [800, '#a63603'],
+// Purple → magenta: who could use homecare
+const ELIGIBLE_COLOR_RAMP: [number, string][] = [
+  [0, '#1a0a2e'],
+  [50, '#3b1261'],
+  [120, '#6a1b9a'],
+  [200, '#9c27b0'],
+  [300, '#ce5fdb'],
+  [500, '#f48fb1'],
+  [1000, '#fce4ec'],
 ];
+
+// Green → teal: who is receiving services
+const RECEIVING_COLOR_RAMP: [number, string][] = [
+  [0, '#0a1f0e'],
+  [15, '#1b5e20'],
+  [40, '#2e7d32'],
+  [75, '#43a047'],
+  [120, '#66bb6a'],
+  [200, '#a5d6a7'],
+  [400, '#e8f5e9'],
+];
+
+// Orange → red: unmet need / alert
+const GAP_COLOR_RAMP: [number, string][] = [
+  [0, '#1a0c00'],
+  [30, '#7f2704'],
+  [80, '#d84315'],
+  [150, '#ff6d00'],
+  [250, '#ffa726'],
+  [400, '#ffcc80'],
+  [800, '#fff3e0'],
+];
+
+const HOMECARE_RAMPS: Record<string, [number, string][]> = {
+  homecareEligible: ELIGIBLE_COLOR_RAMP,
+  homecareReceiving: RECEIVING_COLOR_RAMP,
+  homecareGap: GAP_COLOR_RAMP,
+};
 
 const MISSING_FILL_COLOR = '#1a1a2e';
 const MISSING_FILL_OPACITY = 0.15;
@@ -49,11 +78,12 @@ function buildFillColor(valueExpr: string | unknown[]): mapboxgl.Expression {
 }
 
 function buildHomecareFillColor(property: string): mapboxgl.Expression {
+  const ramp = HOMECARE_RAMPS[property] ?? ELIGIBLE_COLOR_RAMP;
   return [
     'case',
     ['==', ['get', property], null],
     MISSING_FILL_COLOR,
-    ...buildRampExpression(property, HOMECARE_COLOR_RAMP).slice(0) as unknown[],
+    buildRampExpression(property, ramp),
   ] as unknown as mapboxgl.Expression;
 }
 
@@ -101,6 +131,12 @@ export class PopulationLayerService {
 
     map.addSource(SOURCE_ID, { type: 'geojson', data: geojson });
 
+    // Insert tract layers below the basemap water layer so that ocean/water
+    // naturally masks coastal tract polygons that extend into territorial waters.
+    const waterLayerId = map.getStyle().layers?.find(
+      (l) => l.id.startsWith('water') && l.type === 'fill',
+    )?.id;
+
     map.addLayer({
       id: FILL_LAYER_ID,
       type: 'fill',
@@ -109,7 +145,7 @@ export class PopulationLayerService {
         'fill-color': buildFillColor('age_pop65plus') as unknown as string,
         'fill-opacity': 0.7,
       },
-    });
+    }, waterLayerId);
 
     map.addLayer({
       id: LINE_LAYER_ID,
@@ -120,7 +156,7 @@ export class PopulationLayerService {
         'line-width': 0.3,
         'line-opacity': 0.4,
       },
-    });
+    }, waterLayerId);
 
     map.addLayer({
       id: HIGHLIGHT_LAYER_ID,
@@ -132,7 +168,7 @@ export class PopulationLayerService {
         'line-opacity': 0.9,
       },
       filter: ['==', ['get', 'geoid'], ''],
-    });
+    }, waterLayerId);
 
     this.setupInteraction(map);
     this.loaded = true;
@@ -201,4 +237,4 @@ export class PopulationLayerService {
   }
 }
 
-export { SOURCE_ID, FILL_LAYER_ID, LINE_LAYER_ID, HIGHLIGHT_LAYER_ID, COLOR_RAMP, HOMECARE_COLOR_RAMP, MISSING_FILL_COLOR, MISSING_FILL_OPACITY, buildFillColor, buildHomecareFillColor, buildHomecareOpacity, buildIncomeOpacity };
+export { SOURCE_ID, FILL_LAYER_ID, LINE_LAYER_ID, HIGHLIGHT_LAYER_ID, COLOR_RAMP, ELIGIBLE_COLOR_RAMP, RECEIVING_COLOR_RAMP, GAP_COLOR_RAMP, HOMECARE_RAMPS, MISSING_FILL_COLOR, MISSING_FILL_OPACITY, buildFillColor, buildHomecareFillColor, buildHomecareOpacity, buildIncomeOpacity };

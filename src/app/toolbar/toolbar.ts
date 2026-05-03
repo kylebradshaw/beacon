@@ -34,6 +34,7 @@ import { BrnSheet, BrnSheetContent, BrnSheetTrigger } from '@spartan-ng/brain/sh
 import { HlmSelectImports } from '../ui/select';
 import { HlmSlider } from '../ui/slider';
 import { HlmSheetContent, HlmSheetOverlay, HlmSheetTitle, HlmSheetClose } from '../ui/sheet';
+import { SearchJumpComponent } from './search-jump';
 
 const THEME_KEY = 'beacon-theme';
 
@@ -41,6 +42,7 @@ const AGE_LABEL_MAP = new Map(AGE_OPTIONS.map((o) => [o.value, o.label]));
 const LANG_LABEL_MAP = new Map(LANGUAGE_OPTIONS.map((o) => [o.value, o.label]));
 const INCOME_LABEL_MAP = new Map(INCOME_OPTIONS.map((o) => [o.value, o.label]));
 const RADIUS_LABEL_MAP = new Map(RADIUS_OPTIONS.map((o) => [o.value, o.label]));
+const LAYER_MODE_LABEL_MAP = new Map(LAYER_MODE_OPTIONS.map((o) => [o.value, o.label]));
 
 @Component({
   selector: 'app-toolbar',
@@ -68,6 +70,7 @@ const RADIUS_LABEL_MAP = new Map(RADIUS_OPTIONS.map((o) => [o.value, o.label]));
     HlmSheetOverlay,
     HlmSheetTitle,
     HlmSheetClose,
+    SearchJumpComponent,
   ],
   templateUrl: './toolbar.html',
   styleUrl: './toolbar.scss',
@@ -86,6 +89,7 @@ export class ToolbarComponent implements OnInit {
   readonly langToString = (val: LanguageKey | null) => (val ? LANG_LABEL_MAP.get(val) ?? val : 'All');
   readonly incomeToString = (val: IncomeBracket | null) => (val ? INCOME_LABEL_MAP.get(val) ?? val : 'All');
   readonly radiusToString = (val: string | null) => (val ? RADIUS_LABEL_MAP.get(val) ?? val : 'Off');
+  readonly layerModeToString = (val: LayerMode) => LAYER_MODE_LABEL_MAP.get(val) ?? val;
 
   readonly raceSummary = computed(() => {
     const selected = this.filters.races();
@@ -175,8 +179,8 @@ export class ToolbarComponent implements OnInit {
     this.filters.facilityRadius.set(value ? (Number(value) as RadiusMiles) : null);
   }
 
-  onLayerModeChange(value: LayerMode): void {
-    this.filters.layerMode.set(value);
+  onLayerModeChange(value: LayerMode | null): void {
+    if (value) this.filters.layerMode.set(value);
   }
 
   onOpacityChange(value: number): void {

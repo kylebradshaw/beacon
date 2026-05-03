@@ -44,6 +44,13 @@ export class MapCoreService {
         this.map.setPaintProperty(layer.id, 'background-color', OCEAN_NAVY);
       } else if (layer.id.startsWith('water') && layer.type === 'fill') {
         this.map.setPaintProperty(layer.id, 'fill-color', OCEAN_NAVY);
+      } else if (layer.type === 'symbol') {
+        // Force labels to crisp white with a tight dark halo so they
+        // pop over bright choropleth fills at any opacity.
+        this.map.setPaintProperty(layer.id, 'text-color', '#ffffff');
+        this.map.setPaintProperty(layer.id, 'text-opacity', 1);
+        this.map.setPaintProperty(layer.id, 'text-halo-color', 'rgba(10,22,40,0.9)');
+        this.map.setPaintProperty(layer.id, 'text-halo-width', 1);
       }
     }
   }

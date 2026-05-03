@@ -92,20 +92,20 @@ export class TractDetailComponent {
 
   get eligibleTooltip(): string {
     if (this.tract.homecareEligible === null) return 'Data unavailable';
-    const missing = this.tract.homecareMissingFields;
-    const base = `Estimated: ${this.tract.homecareEligible} (65+ with disability)`;
-    return missing ? `${base}\nNote: ${missing}` : base;
+    const v = Math.round(this.tract.homecareEligible * 0.25);
+    return `±${v}`;
   }
 
   get receivingTooltip(): string {
     if (this.tract.homecareReceiving === null) return 'Data unavailable';
-    return `Estimated: ${this.tract.homecareReceiving} (from CMS county HH rates)`;
+    const v = Math.round(this.tract.homecareReceiving * 0.25);
+    return `±${v}`;
   }
 
   get gapTooltip(): string {
     if (this.tract.homecareGap === null) return 'Data unavailable';
     const low = this.tract.homecareConfidenceLow ?? 0;
     const high = this.tract.homecareConfidenceHigh ?? 0;
-    return `Estimated gap: ${this.tract.homecareGap} (range ${low}–${high})`;
+    return `±${Math.round((high - low) / 2)}`;
   }
 }

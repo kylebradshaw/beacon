@@ -93,6 +93,8 @@ The run takes several minutes end-to-end, most of it waiting on the Census Geoco
 
 Rerun `pnpm ingest` any time the DPH Excel is refreshed or the Census vintage changes.
 
+2026.05.02 manually downloaded some .csv files and put in the data folder for TN related feature for monday demo
+
 ## CLAUDE
 
 `docker sandbox run claude .`

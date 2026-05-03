@@ -3,6 +3,21 @@ import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
+// Configure proxy for Node.js fetch if HTTP(S)_PROXY is set
+function configureProxy(): void {
+  const proxy = process.env['HTTPS_PROXY'] || process.env['HTTP_PROXY'] || process.env['https_proxy'] || process.env['http_proxy'];
+  if (proxy) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { ProxyAgent, setGlobalDispatcher } = require('undici');
+      setGlobalDispatcher(new ProxyAgent(proxy));
+    } catch {
+      // undici not available — proxy won't be configured
+    }
+  }
+}
+configureProxy();
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 import { fetchCensusData } from './census-fetcher';
 import { fetchTractGeometries } from './geometry-fetcher';

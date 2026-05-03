@@ -36,7 +36,7 @@ Complete the task. Follow red, green, refactor. Make sure to write tests for you
 
 Before committing, run the feedback loops:
 
-- `pnpm run test` to run the tests
+- `pnpm run test --no-watch` to run the tests
 - `pnpm run typecheck` to run the type checker
 
 # COMMIT

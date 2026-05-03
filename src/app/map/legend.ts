@@ -6,7 +6,7 @@ import {
   LANGUAGE_OPTIONS,
   LAYER_MODE_OPTIONS,
 } from '../filters/filter.types';
-import { COLOR_RAMP, HOMECARE_COLOR_RAMP } from './population-layer.service';
+import { COLOR_RAMP, HOMECARE_RAMPS, ELIGIBLE_COLOR_RAMP } from './population-layer.service';
 import { HlmOverlayCard } from '../ui/overlay-card';
 
 function formatStop(n: number): string {
@@ -57,16 +57,18 @@ const HOMECARE_SUBTITLES: Record<string, string> = {
 export class LegendComponent {
   private filters = inject(FilterService);
 
-  readonly gradient = computed(() => {
+  private activeRamp = computed(() => {
     const mode = this.filters.layerMode();
-    return buildGradientCss(mode === 'population' ? COLOR_RAMP : HOMECARE_COLOR_RAMP);
+    if (mode === 'population') return COLOR_RAMP;
+    const property = LAYER_MODE_OPTIONS.find((o) => o.value === mode)?.property ?? '';
+    return HOMECARE_RAMPS[property] ?? ELIGIBLE_COLOR_RAMP;
   });
 
-  readonly stops = computed(() => {
-    const mode = this.filters.layerMode();
-    const ramp = mode === 'population' ? COLOR_RAMP : HOMECARE_COLOR_RAMP;
-    return ramp.map(([value]) => ({ value, label: formatStop(value) }));
-  });
+  readonly gradient = computed(() => buildGradientCss(this.activeRamp()));
+
+  readonly stops = computed(() =>
+    this.activeRamp().map(([value]) => ({ value, label: formatStop(value) })),
+  );
 
   readonly subtitle = computed<string>(() => {
     const mode = this.filters.layerMode();

@@ -24,7 +24,9 @@
 }
 
 .close-btn {
-  display: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: absolute;
   top: 10px;
   right: 10px;
@@ -44,12 +46,6 @@
   svg {
     width: 16px;
     height: 16px;
-  }
-
-  @media (max-width: 1023px) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 }
 

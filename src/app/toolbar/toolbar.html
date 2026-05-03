@@ -1,6 +1,8 @@
 <header class="toolbar">
   <span class="wordmark font-serif">Beacon</span>
 
+  <app-search-jump />
+
   <!-- Anchor dots (easter-egg navigation) -->
   <div class="anchor-dots">
     @for (anchor of anchorNav.anchors; track $index) {
@@ -17,16 +19,23 @@
   <!-- Desktop filters (hidden below lg) -->
   <div class="filters">
     <!-- Layer mode selector -->
-    <div class="filter-group layer-mode-group">
-      <div class="layer-mode-buttons">
-        @for (opt of layerModeOptions; track opt.value) {
-          <button
-            class="layer-mode-btn"
-            [class.active]="filters.layerMode() === opt.value"
-            (click)="onLayerModeChange(opt.value)"
-          >{{ opt.label }}</button>
-        }
+    <div class="filter-group" brnPopover brnSelect [value]="filters.layerMode()" (valueChange)="onLayerModeChange($event)" [itemToString]="layerModeToString" hlmSelect>
+      <span class="filter-label" hlmSelectLabel>Mode</span>
+      <div brnSelectTriggerWrapper>
+        <button brnSelectTrigger hlmSelectTrigger class="select-trigger">
+          <span brnSelectValue hlmSelectValue></span>
+          <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+        </button>
       </div>
+      <ng-template brnPopoverContent>
+        <div brnSelectContent hlmSelectContent class="select-content">
+          <div brnSelectList>
+            @for (opt of layerModeOptions; track opt.value) {
+              <div brnSelectItem hlmSelectItem [value]="opt.value">{{ opt.label }}</div>
+            }
+          </div>
+        </div>
+      </ng-template>
     </div>
 
     <span class="separator"></span>
@@ -197,17 +206,23 @@
           <!-- Mobile filter controls (stacked vertically) -->
           <div class="mobile-filters">
             <!-- Layer mode -->
-            <div class="mobile-filter-group">
-              <span class="mobile-filter-label">Layer</span>
-              <div class="layer-mode-buttons mobile-layer-mode">
-                @for (opt of layerModeOptions; track opt.value) {
-                  <button
-                    class="layer-mode-btn"
-                    [class.active]="filters.layerMode() === opt.value"
-                    (click)="onLayerModeChange(opt.value)"
-                  >{{ opt.label }}</button>
-                }
+            <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.layerMode()" (valueChange)="onLayerModeChange($event)" [itemToString]="layerModeToString" hlmSelect>
+              <span class="mobile-filter-label" hlmSelectLabel>Mode</span>
+              <div brnSelectTriggerWrapper>
+                <button brnSelectTrigger hlmSelectTrigger class="mobile-select-trigger">
+                  <span brnSelectValue hlmSelectValue></span>
+                  <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+                </button>
               </div>
+              <ng-template brnPopoverContent>
+                <div brnSelectContent hlmSelectContent class="select-content">
+                  <div brnSelectList>
+                    @for (opt of layerModeOptions; track opt.value) {
+                      <div brnSelectItem hlmSelectItem [value]="opt.value">{{ opt.label }}</div>
+                    }
+                  </div>
+                </div>
+              </ng-template>
             </div>
 
             <!-- Age -->

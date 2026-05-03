@@ -2,7 +2,7 @@
   position: absolute;
   bottom: 12px;
   right: 12px;
-  width: 260px;
+  width: 290px;
   padding: 14px;
   color: var(--foreground);
   font-size: 12px;
@@ -41,7 +41,9 @@
 }
 
 .close-btn {
-  display: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: absolute;
   top: 10px;
   right: 10px;
@@ -62,16 +64,11 @@
     width: 16px;
     height: 16px;
   }
-
-  @media (max-width: 1023px) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
 }
 
 .header {
   margin-bottom: 4px;
+  padding-right: 28px;
 }
 
 .facility-name {
