@@ -164,6 +164,44 @@ describe('GeriatricProvidersPanelComponent', () => {
     expect(cell?.textContent.trim()).toBe('—');
   });
 
+  it('suppressed cell tooltip explains the CMS suppression rule', () => {
+    stub.results = [makeResult('a', null, 1)];
+    fixture.detectChanges();
+
+    const cell = fixture.nativeElement.querySelector(
+      '.cell-patients .suppressed',
+    ) as HTMLElement;
+    const title = cell.getAttribute('title') ?? '';
+    expect(title).toMatch(/suppressed/i);
+    expect(title).toMatch(/1.{1,2}10/);
+  });
+
+  it('Patients column header reads "Medicare Beneficiaries (FFS)"', () => {
+    stub.results = [makeResult('a', 100, 1)];
+    fixture.detectChanges();
+
+    const header = fixture.nativeElement.querySelector(
+      '.th-patients .th-label',
+    ) as HTMLElement;
+    const text = header.textContent?.replace(/\s+/g, ' ').trim();
+    expect(text).toBe('Medicare Beneficiaries (FFS)');
+  });
+
+  it('Patients header tooltip explains FFS scope and CMS suppression', () => {
+    stub.results = [makeResult('a', 100, 1)];
+    fixture.detectChanges();
+
+    const header = fixture.nativeElement.querySelector(
+      '.th-patients.sortable',
+    ) as HTMLButtonElement;
+    const title = header.title ?? '';
+    expect(title).toMatch(/fee-for-service/i);
+    expect(title).toMatch(/medicare advantage/i);
+    expect(title).toMatch(/medicaid/i);
+    expect(title).toMatch(/commercial/i);
+    expect(title).toMatch(/1.{1,2}10/);
+  });
+
   it('changes radius via radius toggle', () => {
     stub.results = [makeResult('a', 100, 1)];
     fixture.detectChanges();
@@ -201,12 +239,44 @@ describe('GeriatricProvidersPanelComponent', () => {
     expect(component.expanded()).toBe(false);
   });
 
-  it('renders CMS data vintage footer', () => {
+  it('renders CMS data vintage footer with source attribution', () => {
     stub.results = [makeResult('a', 100, 1, { cmsDataYear: 2023 })];
     fixture.detectChanges();
 
     const vintage = fixture.nativeElement.querySelector('.cms-vintage');
-    expect(vintage?.textContent).toContain('2023');
+    const text = vintage?.textContent ?? '';
+    expect(text).toContain('2023');
+    expect(text).toMatch(/CMS/);
+    expect(text).toMatch(/Medicare/);
+  });
+
+  it('omits vintage footer when no row carries a cmsDataYear', () => {
+    stub.results = [makeResult('a', 100, 1, { cmsDataYear: 0 })];
+    fixture.detectChanges();
+
+    const vintage = fixture.nativeElement.querySelector('.cms-vintage');
+    expect(vintage).toBeNull();
+  });
+
+  it('keeps the radius toggle interactive in the empty state', () => {
+    stub.results = [];
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.empty')).toBeTruthy();
+
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('.radius-option'),
+    ) as HTMLButtonElement[];
+    expect(buttons.length).toBe(3);
+
+    const tenMiBtn = buttons.find((b) => b.textContent?.includes('10'));
+    tenMiBtn!.click();
+    fixture.detectChanges();
+
+    expect(component.radiusMiles()).toBe(10);
+    expect(fixture.nativeElement.querySelector('.empty')?.textContent).toContain(
+      'within 10 miles',
+    );
   });
 
   it('renders accepting badge when accepting new Medicare', () => {

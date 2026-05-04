@@ -70,9 +70,13 @@
 .table-head,
 .provider-row {
   display: grid;
-  grid-template-columns: 1fr 50px 40px;
+  grid-template-columns: 1fr 70px 40px;
   gap: 6px;
   align-items: center;
+}
+
+.table-head {
+  align-items: end;
 }
 
 .th {
@@ -93,7 +97,7 @@
 
 .sortable {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: flex-end;
   gap: 2px;
   background: transparent;
@@ -106,10 +110,16 @@
   &:hover {
     color: var(--foreground);
   }
+
+  .th-label {
+    line-height: 1.1;
+    text-align: right;
+  }
 }
 
 .sort-arrow {
   font-size: 8px;
+  line-height: 1;
 }
 
 .provider-row {

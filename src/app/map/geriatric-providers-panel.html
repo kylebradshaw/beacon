@@ -33,9 +33,9 @@
           role="columnheader"
           [attr.aria-sort]="sortDirection() === 'desc' ? 'descending' : 'ascending'"
           (click)="toggleSort()"
-          title="Medicare Beneficiaries (FFS). CMS suppresses cells of 1–10."
+          title="Medicare beneficiaries enrolled in fee-for-service (Original Medicare). Excludes Medicare Advantage, Medicaid, and commercial plans. CMS suppresses per-provider counts of 1–10."
         >
-          Patients
+          <span class="th-label">Medicare<br />Beneficiaries<br />(FFS)</span>
           <span class="sort-arrow" aria-hidden="true">{{ sortDirection() === 'desc' ? '▼' : '▲' }}</span>
         </button>
         <span class="th th-distance" role="columnheader">Dist</span>
@@ -69,7 +69,10 @@
             @if (p.properties.medicareBenes !== null) {
               <span>{{ p.properties.medicareBenes | number }}</span>
             } @else {
-              <span class="suppressed" title="CMS suppresses cells of 1–10">—</span>
+              <span
+                class="suppressed"
+                title="Suppressed by CMS: per-provider Medicare FFS counts of 1–10 are not published."
+              >—</span>
             }
           </div>
           <div class="cell cell-distance">
@@ -90,7 +93,7 @@
     </div>
 
     @if (cmsDataYear(); as year) {
-      <span class="cms-vintage">CMS data: {{ year }}</span>
+      <span class="cms-vintage">Source: CMS Medicare Physician PUF, CY {{ year }}</span>
     }
   }
 </div>
