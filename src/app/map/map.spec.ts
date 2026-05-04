@@ -4,6 +4,7 @@ import { MapComponent } from './map';
 import { MapCoreService } from './map-core.service';
 import { PopulationLayerService } from './population-layer.service';
 import { FacilityLayerService } from './facility-layer.service';
+import { PhysicianLayerService } from './physician-layer.service';
 import { ActiveStateDetectorService } from './active-state-detector.service';
 
 describe('MapComponent', () => {
@@ -29,6 +30,11 @@ describe('MapComponent', () => {
     radiusMiles: ReturnType<typeof signal>;
     isLoaded: ReturnType<typeof vi.fn>;
     resetLoaded: ReturnType<typeof vi.fn>;
+  };
+  let mockPhysLayer: {
+    load: ReturnType<typeof vi.fn>;
+    loaded: ReturnType<typeof signal<boolean>>;
+    findWithinRadius: ReturnType<typeof vi.fn>;
   };
   let mapHandlers: Record<string, Function[]>;
 
@@ -65,6 +71,12 @@ describe('MapComponent', () => {
       resetLoaded: vi.fn(),
     };
 
+    mockPhysLayer = {
+      load: vi.fn().mockResolvedValue(undefined),
+      loaded: signal(false),
+      findWithinRadius: vi.fn().mockReturnValue([]),
+    };
+
     const mockActiveState = {
       attach: vi.fn(),
       activeState: signal(null),
@@ -76,6 +88,7 @@ describe('MapComponent', () => {
         { provide: MapCoreService, useValue: mockMapCore },
         { provide: PopulationLayerService, useValue: mockPopLayer },
         { provide: FacilityLayerService, useValue: mockFacLayer },
+        { provide: PhysicianLayerService, useValue: mockPhysLayer },
         { provide: ActiveStateDetectorService, useValue: mockActiveState },
       ],
     }).compileComponents();

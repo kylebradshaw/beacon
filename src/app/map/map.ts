@@ -11,6 +11,7 @@ import mapboxgl from 'mapbox-gl';
 import { MapCoreService } from './map-core.service';
 import { PopulationLayerService } from './population-layer.service';
 import { FacilityLayerService } from './facility-layer.service';
+import { PhysicianLayerService } from './physician-layer.service';
 import { FilterService } from '../filters/filter.service';
 import { ActiveStateDetectorService } from './active-state-detector.service';
 import { TractDetailComponent } from './tract-detail';
@@ -45,6 +46,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     private mapCore: MapCoreService,
     protected populationLayer: PopulationLayerService,
     protected facilityLayer: FacilityLayerService,
+    protected physicianLayer: PhysicianLayerService,
     private filters: FilterService,
     private activeStateDetector: ActiveStateDetectorService,
   ) {
@@ -78,6 +80,8 @@ export class MapComponent implements AfterViewInit, OnDestroy {
   }
 
   private async addLayers(map: mapboxgl.Map): Promise<void> {
+    // Physician data has no Mapbox layer (panel-only); kick off load in parallel.
+    void this.physicianLayer.load();
     await this.populationLayer.addToMap(map);
     await this.facilityLayer.addToMap(map);
     this.populationLayer.updateChoropleth(
