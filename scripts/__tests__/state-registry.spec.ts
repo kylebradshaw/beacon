@@ -15,6 +15,7 @@ describe('StateRegistry', () => {
     expect(ma.name).toBe('Massachusetts');
     expect(ma.tractFile).toBe('ma-tracts.geojson');
     expect(ma.facilityFile).toBe('ma-facilities.geojson');
+    expect(ma.physicianFile).toBe('ma-physicians.geojson');
   });
 
   it('TN has correct FIPS and NPI state', () => {
@@ -24,6 +25,7 @@ describe('StateRegistry', () => {
     expect(tn.name).toBe('Tennessee');
     expect(tn.tractFile).toBe('tn-tracts.geojson');
     expect(tn.facilityFile).toBe('tn-facilities.geojson');
+    expect(tn.physicianFile).toBe('tn-physicians.geojson');
   });
 
   it('each state has at least one anchor with lat/lng/zoom', () => {

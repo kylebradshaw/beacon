@@ -26,6 +26,7 @@ import { fetchFacilities } from './facility-fetcher';
 import { fetchNpiFacilities } from './npi-fetcher';
 import { buildFacilityGeoJson } from './facility-builder';
 import { fetchHomeHealthFacilities } from './home-health-fetcher';
+import { fetchPhysiciansGeoJson } from './physician-fetcher';
 import { loadUtilizationRates } from './utilization-rate-loader';
 import { estimateUtilization } from './utilization-estimator';
 import type { UtilizationEstimate } from './utilization-estimator';
@@ -52,6 +53,18 @@ const OUTPUT_DIR = resolve(__dirname, '..', 'src', 'assets', 'data');
 const DPH_EXCEL_PATH = resolve(__dirname, '..', 'data', 'dph-facilities.xlsx');
 const CMS_PUF_PATH = resolve(__dirname, '..', 'data', 'cms-geographic-variation-state-county.csv');
 const CMS_HH_PATH = resolve(__dirname, '..', 'data', 'cms-home-health-providers.csv');
+const CMS_PHYSICIAN_PUF_PATH = resolve(
+  __dirname,
+  '..',
+  'data',
+  'cms-medicare-physician-by-provider.csv',
+);
+const CMS_DOCTORS_CLINICIANS_PATH = resolve(
+  __dirname,
+  '..',
+  'data',
+  'cms-doctors-and-clinicians.csv',
+);
 
 function parseStateArg(): StateKey[] {
   const idx = process.argv.indexOf('--state');
@@ -192,6 +205,26 @@ async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
 
   const facilitySizeMb = (Buffer.byteLength(JSON.stringify(facilityGeojson)) / 1_048_576).toFixed(2);
   console.log(`  File size: ${facilitySizeMb} MB`);
+
+  console.log('\n[9/9] Fetching geriatric physicians (NPPES + CMS join)...');
+  const physicianGeojson = await fetchPhysiciansGeoJson({
+    stateCode: entry.npiState,
+    medicarePufPath: existsSync(CMS_PHYSICIAN_PUF_PATH)
+      ? CMS_PHYSICIAN_PUF_PATH
+      : undefined,
+    doctorsCliniciansPath: existsSync(CMS_DOCTORS_CLINICIANS_PATH)
+      ? CMS_DOCTORS_CLINICIANS_PATH
+      : undefined,
+  });
+  const physicianOutPath = resolve(OUTPUT_DIR, entry.physicianFile);
+  writeFileSync(physicianOutPath, JSON.stringify(physicianGeojson));
+  console.log(
+    `\n  Wrote ${physicianGeojson.features.length} physician features to ${physicianOutPath}`,
+  );
+  const physicianSizeKb = (
+    Buffer.byteLength(JSON.stringify(physicianGeojson)) / 1024
+  ).toFixed(1);
+  console.log(`  File size: ${physicianSizeKb} KB`);
 }
 
 async function main() {

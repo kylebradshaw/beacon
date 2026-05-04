@@ -16,6 +16,7 @@ export interface StateEntry {
   bounds: { north: number; south: number; east: number; west: number };
   tractFile: string;
   facilityFile: string;
+  physicianFile: string;
 }
 
 export const STATE_REGISTRY: Record<StateKey, StateEntry> = {
@@ -30,6 +31,7 @@ export const STATE_REGISTRY: Record<StateKey, StateEntry> = {
     bounds: { north: 42.89, south: 41.18, east: -69.86, west: -73.51 },
     tractFile: 'ma-tracts.geojson',
     facilityFile: 'ma-facilities.geojson',
+    physicianFile: 'ma-physicians.geojson',
   },
   tn: {
     key: 'tn',
@@ -43,6 +45,7 @@ export const STATE_REGISTRY: Record<StateKey, StateEntry> = {
     bounds: { north: 36.68, south: 34.98, east: -81.65, west: -90.31 },
     tractFile: 'tn-tracts.geojson',
     facilityFile: 'tn-facilities.geojson',
+    physicianFile: 'tn-physicians.geojson',
   },
 };
 
