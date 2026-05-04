@@ -30,7 +30,7 @@ const EARTH_RADIUS_MILES = 3958.8;
 
 // Floating-point and Earth-curvature slack for boundary inclusion.
 // A feature ~5.005 mi away should still match a 5-mi query.
-const RADIUS_TOLERANCE_MILES = 0.01;
+export const RADIUS_TOLERANCE_MILES = 0.01;
 
 export function haversineMiles(
   lat1: number,

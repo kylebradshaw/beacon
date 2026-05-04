@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import type { FeatureCollection, Point } from 'geojson';
 import {
   PhysicianLayerService,
+  RADIUS_TOLERANCE_MILES,
   haversineMiles,
   type PhysicianFeatureProperties,
 } from './physician-layer.service';
@@ -128,7 +129,7 @@ describe('PhysicianLayerService', () => {
     expect(result).toHaveLength(4);
     for (const r of result) {
       expect(r.properties.distanceMiles).toBeGreaterThanOrEqual(0);
-      expect(r.properties.distanceMiles).toBeLessThanOrEqual(5);
+      expect(r.properties.distanceMiles).toBeLessThanOrEqual(5 + RADIUS_TOLERANCE_MILES);
     }
   });
 
