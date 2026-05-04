@@ -8,8 +8,6 @@ function makeTract(geoid: string, pop65plus: number): CensusTractData {
     name: `Tract ${geoid}`,
     totalPop: pop65plus * 5,
     age: {
-      pop55plus: pop65plus + 200,
-      pop60plus: pop65plus + 100,
       pop65plus,
       pop70plus: Math.floor(pop65plus * 0.7),
       pop75plus: Math.floor(pop65plus * 0.4),

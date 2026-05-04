@@ -12,8 +12,6 @@ function flattenTract(tract: CensusTractData): Omit<FlatTractProperties, 'areaLa
     geoid: tract.geoid,
     name: tract.name,
     totalPop: tract.totalPop,
-    age_pop55plus: tract.age.pop55plus,
-    age_pop60plus: tract.age.pop60plus,
     age_pop65plus: tract.age.pop65plus,
     age_pop70plus: tract.age.pop70plus,
     age_pop75plus: tract.age.pop75plus,

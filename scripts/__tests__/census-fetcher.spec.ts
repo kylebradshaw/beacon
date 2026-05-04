@@ -82,9 +82,6 @@ describe('parseRow', () => {
     // 85+: male(50) + female(45) = 95
     expect(result.age.pop85plus).toBe(95);
 
-    // 55+: all male(200+80+90+100+120+150+130+80+50) + all female(180+70+85+95+110+140+120+75+45)
-    // = 1000 + 920 = 1920
-    expect(result.age.pop55plus).toBe(1920);
   });
 
   it('computes pop65plusWithDisability from B18101 sub-buckets', () => {

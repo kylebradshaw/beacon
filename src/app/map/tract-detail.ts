@@ -7,8 +7,6 @@ export interface TractProperties {
   geoid: string;
   name: string;
   totalPop: number;
-  age_pop55plus: number;
-  age_pop60plus: number;
   age_pop65plus: number;
   age_pop70plus: number;
   age_pop75plus: number;
@@ -90,22 +88,8 @@ export class TractDetailComponent {
     return `$${val}`;
   }
 
-  get eligibleTooltip(): string {
-    if (this.tract.homecareEligible === null) return 'Data unavailable';
-    const v = Math.round(this.tract.homecareEligible * 0.25);
-    return `±${v}`;
-  }
-
-  get receivingTooltip(): string {
-    if (this.tract.homecareReceiving === null) return 'Data unavailable';
-    const v = Math.round(this.tract.homecareReceiving * 0.25);
-    return `±${v}`;
-  }
-
-  get gapTooltip(): string {
-    if (this.tract.homecareGap === null) return 'Data unavailable';
-    const low = this.tract.homecareConfidenceLow ?? 0;
-    const high = this.tract.homecareConfidenceHigh ?? 0;
-    return `±${Math.round((high - low) / 2)}`;
+  get gapPercent(): number {
+    if (!this.tract.homecareEligible || this.tract.homecareGap === null) return 0;
+    return (this.tract.homecareGap / this.tract.homecareEligible) * 100;
   }
 }

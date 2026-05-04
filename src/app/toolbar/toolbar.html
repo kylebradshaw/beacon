@@ -3,19 +3,6 @@
 
   <app-search-jump />
 
-  <!-- Anchor dots (easter-egg navigation) -->
-  <div class="anchor-dots">
-    @for (anchor of anchorNav.anchors; track $index) {
-      <button
-        class="anchor-dot"
-        [class.active]="$index === anchorNav.currentIndex()"
-        [class.state-active]="anchorStates[$index] === activeStateDetector.activeState()"
-        (click)="anchorNav.flyTo($index)"
-        [attr.aria-label]="anchor.label"
-      ></button>
-    }
-  </div>
-
   <!-- Desktop filters (hidden below lg) -->
   <div class="filters">
     <!-- Layer mode selector -->

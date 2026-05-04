@@ -24,8 +24,8 @@
           <span class="formula-note">Medicare uptake = {{ medicareUptake | number:'1.2-2' }}, county rate from CMS PUF</span>
         </div>
         <div class="formula">
-          <span class="formula-label">Gap</span>
-          <code>eligible − receiving</code>
+          <span class="formula-label">Gap %</span>
+          <code>(eligible − receiving) / eligible × 100</code>
           <span class="formula-note">Confidence band: ±{{ confidenceBand * 100 | number:'1.0-0' }}%</span>
         </div>
       </section>

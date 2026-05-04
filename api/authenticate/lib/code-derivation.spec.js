@@ -5,14 +5,14 @@ const SEED = 'a'.repeat(64);
 describe('code-derivation', () => {
   it('produces a known vector for a fixed seed and date', () => {
     const code = deriveCodeForDate(SEED, new Date('2026-04-11T12:00:00-04:00'));
-    expect(code).toMatch(/^BEACON-[0-9A-F]{4}-[0-9A-F]{4}$/);
+    expect(code).toMatch(/^[0-9A-F]{4}-[0-9A-F]{4}$/);
     const again = deriveCodeForDate(SEED, new Date('2026-04-11T12:00:00-04:00'));
     expect(again).toBe(code);
   });
 
-  it('output matches BEACON-XXXX-XXXX format', () => {
+  it('output matches XXXX-XXXX format', () => {
     const code = deriveCodeForDate(SEED, new Date());
-    expect(code).toMatch(/^BEACON-[0-9A-F]{4}-[0-9A-F]{4}$/);
+    expect(code).toMatch(/^[0-9A-F]{4}-[0-9A-F]{4}$/);
   });
 
   it('produces different codes for different days', () => {

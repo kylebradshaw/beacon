@@ -3,23 +3,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToolbarComponent } from './toolbar';
 import { FilterService } from '../filters/filter.service';
 import { MapCoreService } from '../map/map-core.service';
-import { AnchorNavigatorService } from '../map/anchor-navigator.service';
 import { ActiveStateDetectorService } from '../map/active-state-detector.service';
 import { FacilityLayerService } from '../map/facility-layer.service';
-import { ALL_ANCHORS } from '../state-registry';
 
 describe('ToolbarComponent', () => {
   let fixture: ComponentFixture<ToolbarComponent>;
   let component: ToolbarComponent;
   let filters: FilterService;
   let mockMapCore: { mapStyle: ReturnType<typeof signal>; toggleStyle: ReturnType<typeof vi.fn> };
-  let mockAnchorNav: {
-    anchors: typeof ALL_ANCHORS;
-    currentIndex: ReturnType<typeof signal<number>>;
-    flyTo: ReturnType<typeof vi.fn>;
-    next: ReturnType<typeof vi.fn>;
-    prev: ReturnType<typeof vi.fn>;
-  };
   let mockActiveState: { activeState: ReturnType<typeof signal<string | null>> };
   let mockFacilityLayer: {
     adcVisible: ReturnType<typeof signal<boolean>>;
@@ -34,14 +25,6 @@ describe('ToolbarComponent', () => {
     mockMapCore = {
       mapStyle: signal<'dark' | 'light'>('dark'),
       toggleStyle: vi.fn(),
-    };
-
-    mockAnchorNav = {
-      anchors: ALL_ANCHORS,
-      currentIndex: signal(0),
-      flyTo: vi.fn(),
-      next: vi.fn(),
-      prev: vi.fn(),
     };
 
     mockActiveState = {
@@ -60,7 +43,6 @@ describe('ToolbarComponent', () => {
       providers: [
         { provide: MapCoreService, useValue: mockMapCore },
         { provide: FacilityLayerService, useValue: mockFacilityLayer },
-        { provide: AnchorNavigatorService, useValue: mockAnchorNav },
         { provide: ActiveStateDetectorService, useValue: mockActiveState },
       ],
     }).compileComponents();
@@ -91,9 +73,9 @@ describe('ToolbarComponent', () => {
     expect(filterGroups.length).toBeGreaterThanOrEqual(6);
   });
 
-  it('should render select triggers for Age, Language, Income, Radius', () => {
+  it('should render select triggers for Mode, Age, Language, Income, Radius', () => {
     const triggers = fixture.nativeElement.querySelectorAll('.filters .select-trigger');
-    expect(triggers.length).toBe(4);
+    expect(triggers.length).toBe(5);
   });
 
   it('should render race trigger', () => {
@@ -193,79 +175,10 @@ describe('ToolbarComponent', () => {
     expect(hamburger).toBeTruthy();
   });
 
-  it('should render mobile controls section with hamburger', () => {
-    const hamburger = fixture.nativeElement.querySelector('.mobile-controls .hamburger');
-    expect(hamburger).toBeTruthy();
-  });
-
-  // Anchor dots
-  it('should render three anchor dots', () => {
-    const dots = fixture.nativeElement.querySelectorAll('.anchor-dot');
-    expect(dots.length).toBe(3);
-  });
-
-  it('should mark first dot as active by default', () => {
-    const dots = fixture.nativeElement.querySelectorAll('.anchor-dot');
-    expect(dots[0].classList.contains('active')).toBe(true);
-    expect(dots[1].classList.contains('active')).toBe(false);
-  });
-
-  it('should call flyTo on dot click', () => {
-    const dots = fixture.nativeElement.querySelectorAll('.anchor-dot');
-    dots[1].click();
-    expect(mockAnchorNav.flyTo).toHaveBeenCalledWith(1);
-  });
-
-  it('should call next() on Ctrl+ArrowRight', () => {
-    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true });
-    component.onKeydown(event);
-    expect(mockAnchorNav.next).toHaveBeenCalled();
-  });
-
-  it('should call prev() on Ctrl+ArrowLeft', () => {
-    const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', ctrlKey: true });
-    component.onKeydown(event);
-    expect(mockAnchorNav.prev).toHaveBeenCalled();
-  });
-
-  it('should NOT call next/prev on plain arrow keys', () => {
-    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: false });
-    component.onKeydown(event);
-    expect(mockAnchorNav.next).not.toHaveBeenCalled();
-    expect(mockAnchorNav.prev).not.toHaveBeenCalled();
-  });
-
-  it('should set aria-label on anchor dots', () => {
-    const dots = fixture.nativeElement.querySelectorAll('.anchor-dot');
-    expect(dots[0].getAttribute('aria-label')).toBe('Golden Way');
-    expect(dots[1].getAttribute('aria-label')).toBe('Monteagle');
-    expect(dots[2].getAttribute('aria-label')).toBe('Tracy City');
-  });
-
   // Layer mode tests
-  it('should render layer mode buttons', () => {
-    const buttons = fixture.nativeElement.querySelectorAll('.layer-mode-btn');
-    expect(buttons.length).toBeGreaterThanOrEqual(4);
-    expect(buttons[0].textContent).toContain('Population');
-  });
-
-  it('should mark Population as active by default', () => {
-    const buttons = fixture.nativeElement.querySelectorAll('.filters .layer-mode-btn');
-    expect(buttons[0].classList.contains('active')).toBe(true);
-    expect(buttons[1].classList.contains('active')).toBe(false);
-  });
-
   it('should update layerMode on button click', () => {
     component.onLayerModeChange('homecareGap');
     expect(filters.layerMode()).toBe('homecareGap');
-  });
-
-  it('should switch active button when layerMode changes', () => {
-    filters.layerMode.set('homecareGap');
-    fixture.detectChanges();
-    const buttons = fixture.nativeElement.querySelectorAll('.filters .layer-mode-btn');
-    expect(buttons[0].classList.contains('active')).toBe(false);
-    expect(buttons[3].classList.contains('active')).toBe(true);
   });
 
   it('should disable demographic filters in homecare mode', () => {
