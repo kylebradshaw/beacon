@@ -1,8 +1,13 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import {
   filterGeriatricPhysicians,
   parseMedicarePufCsv,
   parseDoctorsCliniciansCsv,
+  streamMedicarePufCsv,
+  streamDoctorsCliniciansCsv,
   geocodeWithFallback,
   buildPhysicianFeature,
   buildPhysicianGeoJson,
@@ -268,6 +273,242 @@ describe('parseDoctorsCliniciansCsv', () => {
 
   it('returns empty map for empty CSV', () => {
     expect(parseDoctorsCliniciansCsv('').size).toBe(0);
+  });
+});
+
+// ============================================================================
+// Streaming variants — same logic, but read from disk for files that exceed
+// Node's max string length. Behavior must match the in-memory parsers.
+// ============================================================================
+
+describe('streamMedicarePufCsv', () => {
+  const tmpDirs: string[] = [];
+  afterEach(() => {
+    while (tmpDirs.length) {
+      rmSync(tmpDirs.pop()!, { recursive: true, force: true });
+    }
+  });
+
+  function writeCsv(contents: string): string {
+    const dir = mkdtempSync(join(tmpdir(), 'beacon-stream-puf-'));
+    tmpDirs.push(dir);
+    const path = join(dir, 'puf.csv');
+    writeFileSync(path, contents);
+    return path;
+  }
+
+  it('parses ordinary bene counts from a stream', async () => {
+    const path = writeCsv(
+      [
+        'Rndrng_NPI,Tot_Benes,Year',
+        '1234567890,150,2022',
+        '2222222222,87,2022',
+      ].join('\n'),
+    );
+    const result = await streamMedicarePufCsv(path);
+    expect(result.size).toBe(2);
+    expect(result.get('1234567890')).toEqual({
+      npi: '1234567890',
+      totBenes: 150,
+      suppressed: false,
+      year: 2022,
+    });
+    expect(result.get('2222222222')?.totBenes).toBe(87);
+  });
+
+  it('honors small-cell suppression for cells of 1-10 and "*"', async () => {
+    const path = writeCsv(
+      [
+        'Rndrng_NPI,Tot_Benes,Year',
+        '1111111111,5,2022',
+        '2222222222,10,2022',
+        '3333333333,11,2022',
+        '4444444444,*,2022',
+      ].join('\n'),
+    );
+    const result = await streamMedicarePufCsv(path);
+    expect(result.get('1111111111')?.suppressed).toBe(true);
+    expect(result.get('1111111111')?.totBenes).toBeNull();
+    expect(result.get('2222222222')?.suppressed).toBe(true);
+    expect(result.get('3333333333')?.totBenes).toBe(11);
+    expect(result.get('3333333333')?.suppressed).toBe(false);
+    expect(result.get('4444444444')).toEqual({
+      npi: '4444444444',
+      totBenes: null,
+      suppressed: true,
+      year: 2022,
+    });
+  });
+
+  it('keeps the most recent year per NPI across rows', async () => {
+    const path = writeCsv(
+      [
+        'Rndrng_NPI,Tot_Benes,Year',
+        '1111111111,80,2020',
+        '1111111111,150,2022',
+        '1111111111,120,2021',
+      ].join('\n'),
+    );
+    const result = await streamMedicarePufCsv(path);
+    expect(result.size).toBe(1);
+    expect(result.get('1111111111')).toEqual({
+      npi: '1111111111',
+      totBenes: 150,
+      suppressed: false,
+      year: 2022,
+    });
+  });
+
+  it('filters by NPI set when provided (the hot-path use case)', async () => {
+    const path = writeCsv(
+      [
+        'Rndrng_NPI,Tot_Benes,Year',
+        '1111111111,150,2022',
+        '2222222222,80,2022',
+        '3333333333,200,2022',
+      ].join('\n'),
+    );
+    const result = await streamMedicarePufCsv(
+      path,
+      new Set(['2222222222', '3333333333']),
+    );
+    expect(result.size).toBe(2);
+    expect(result.has('1111111111')).toBe(false);
+    expect(result.get('2222222222')?.totBenes).toBe(80);
+    expect(result.get('3333333333')?.totBenes).toBe(200);
+  });
+
+  it('throws when required columns are missing', async () => {
+    const path = writeCsv(['Rndrng_NPI,Year', '1111111111,2022'].join('\n'));
+    await expect(streamMedicarePufCsv(path)).rejects.toThrow(/Tot_Benes/);
+  });
+
+  it('tolerates CRLF line endings', async () => {
+    const path = writeCsv(
+      'Rndrng_NPI,Tot_Benes,Year\r\n1111111111,150,2022\r\n',
+    );
+    const result = await streamMedicarePufCsv(path);
+    expect(result.get('1111111111')?.totBenes).toBe(150);
+  });
+
+  it('matches parseMedicarePufCsv on the same input', async () => {
+    const csv = [
+      'Rndrng_NPI,Tot_Benes,Year',
+      '1111111111,150,2022',
+      '2222222222,*,2022',
+      '3333333333,7,2022',
+      '4444444444,11,2021',
+      '4444444444,9,2022', // most-recent year wins; 9 → suppressed
+    ].join('\n');
+    const path = writeCsv(csv);
+    const streamed = await streamMedicarePufCsv(path);
+    const parsed = parseMedicarePufCsv(csv);
+    expect([...streamed.entries()].sort()).toEqual(
+      [...parsed.entries()].sort(),
+    );
+  });
+});
+
+describe('streamDoctorsCliniciansCsv', () => {
+  const tmpDirs: string[] = [];
+  afterEach(() => {
+    while (tmpDirs.length) {
+      rmSync(tmpDirs.pop()!, { recursive: true, force: true });
+    }
+  });
+
+  function writeCsv(contents: string): string {
+    const dir = mkdtempSync(join(tmpdir(), 'beacon-stream-care-'));
+    tmpDirs.push(dir);
+    const path = join(dir, 'care.csv');
+    writeFileSync(path, contents);
+    return path;
+  }
+
+  it('parses graduation year and accepting-new flag from a stream', async () => {
+    const path = writeCsv(
+      [
+        'NPI,Grd_yr,accepting_new_patients',
+        '1234567890,2002,Y',
+        '2222222222,1985,N',
+      ].join('\n'),
+    );
+    const result = await streamDoctorsCliniciansCsv(path);
+    expect(result.get('1234567890')).toEqual({
+      npi: '1234567890',
+      acceptingNewMedicare: true,
+      graduationYear: 2002,
+    });
+    expect(result.get('2222222222')).toEqual({
+      npi: '2222222222',
+      acceptingNewMedicare: false,
+      graduationYear: 1985,
+    });
+  });
+
+  it('honors aliased headers (Med_sch_grad_dt, Accpt_New_Mdcr_Pts)', async () => {
+    const path = writeCsv(
+      [
+        'NPI,Med_sch_grad_dt,Accpt_New_Mdcr_Pts',
+        '1234567890,1995-06-15,Y',
+      ].join('\n'),
+    );
+    const result = await streamDoctorsCliniciansCsv(path);
+    expect(result.get('1234567890')).toEqual({
+      npi: '1234567890',
+      acceptingNewMedicare: true,
+      graduationYear: 1995,
+    });
+  });
+
+  it('collapses multi-row NPIs by taking first non-null fields', async () => {
+    const path = writeCsv(
+      [
+        'NPI,Grd_yr,accepting_new_patients',
+        '1234567890,,',
+        '1234567890,2002,Y',
+      ].join('\n'),
+    );
+    const row = (await streamDoctorsCliniciansCsv(path)).get('1234567890');
+    expect(row?.graduationYear).toBe(2002);
+    expect(row?.acceptingNewMedicare).toBe(true);
+  });
+
+  it('filters by NPI set when provided', async () => {
+    const path = writeCsv(
+      [
+        'NPI,Grd_yr,accepting_new_patients',
+        '1111111111,2010,Y',
+        '2222222222,2005,N',
+      ].join('\n'),
+    );
+    const result = await streamDoctorsCliniciansCsv(
+      path,
+      new Set(['2222222222']),
+    );
+    expect(result.size).toBe(1);
+    expect(result.get('2222222222')?.graduationYear).toBe(2005);
+  });
+
+  it('throws when NPI column is missing', async () => {
+    const path = writeCsv('Grd_yr\n2002');
+    await expect(streamDoctorsCliniciansCsv(path)).rejects.toThrow(/NPI/);
+  });
+
+  it('matches parseDoctorsCliniciansCsv on the same input', async () => {
+    const csv = [
+      'NPI,Grd_yr,accepting_new_patients',
+      '1234567890,2002,Y',
+      '2222222222,1985,N',
+      '3333333333,,maybe',
+      '1234567890,,', // duplicate, no new info — first row wins
+    ].join('\n');
+    const path = writeCsv(csv);
+    const streamed = await streamDoctorsCliniciansCsv(path);
+    const parsed = parseDoctorsCliniciansCsv(csv);
+    expect([...streamed.entries()].sort()).toEqual(
+      [...parsed.entries()].sort(),
+    );
   });
 });
 

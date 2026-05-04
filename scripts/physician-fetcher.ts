@@ -1,4 +1,5 @@
-import { readFileSync, existsSync } from 'fs';
+import { createReadStream, existsSync } from 'fs';
+import { createInterface } from 'readline';
 import type { Feature, FeatureCollection, Point } from 'geojson';
 import { geocodeAddress as censusGeocode } from './facility-fetcher';
 import { parseCsvLine } from './utilization-rate-loader';
@@ -227,6 +228,135 @@ export function parseDoctorsCliniciansCsv(
 
     // Doctors & Clinicians has one row per practice location per NPI;
     // collapse to first non-null we encounter for each field.
+    const existing = result.get(npi);
+    if (!existing) {
+      result.set(npi, { npi, acceptingNewMedicare, graduationYear });
+    } else {
+      result.set(npi, {
+        npi,
+        acceptingNewMedicare:
+          existing.acceptingNewMedicare ?? acceptingNewMedicare,
+        graduationYear: existing.graduationYear ?? graduationYear,
+      });
+    }
+  }
+
+  return result;
+}
+
+// ============================================================================
+// Streaming variants — required for full-national CMS files that exceed
+// Node's max string length (~512MB) when read with readFileSync.
+// ============================================================================
+
+export async function streamMedicarePufCsv(
+  path: string,
+  npisToInclude?: Set<string>,
+): Promise<Map<string, MedicareBenes>> {
+  const result = new Map<string, MedicareBenes>();
+  const rl = createInterface({
+    input: createReadStream(path, { encoding: 'utf-8' }),
+    crlfDelay: Infinity,
+  });
+
+  let iNpi = -1;
+  let iBenes = -1;
+  let iYear = -1;
+  let isFirstLine = true;
+
+  for await (const rawLine of rl) {
+    if (isFirstLine) {
+      isFirstLine = false;
+      const headers = parseCsvLine(rawLine);
+      iNpi = findHeader(headers, ['Rndrng_NPI', 'NPI']);
+      iBenes = findHeader(headers, ['Tot_Benes', 'Bene_Cnt']);
+      iYear = findHeader(headers, ['Year', 'YEAR']);
+      if (iNpi === -1 || iBenes === -1 || iYear === -1) {
+        throw new Error(
+          `MedicarePuf: required columns missing (need Rndrng_NPI, Tot_Benes, Year)`,
+        );
+      }
+      continue;
+    }
+
+    const line = rawLine.trim();
+    if (!line) continue;
+    const cols = parseCsvLine(line);
+    const npi = cols[iNpi]?.trim();
+    if (!npi) continue;
+    if (npisToInclude && !npisToInclude.has(npi)) continue;
+
+    const yearRaw = cols[iYear]?.trim() ?? '';
+    const year = parseInt(yearRaw, 10);
+    if (isNaN(year)) continue;
+
+    const beneRaw = (cols[iBenes] ?? '').trim();
+    let totBenes: number | null = null;
+    let suppressed = false;
+    if (!beneRaw || beneRaw === '*') {
+      suppressed = true;
+    } else {
+      const n = parseFloat(beneRaw);
+      if (!isNaN(n)) {
+        if (n >= 1 && n <= 10) {
+          suppressed = true;
+        } else {
+          totBenes = n;
+        }
+      }
+    }
+
+    const existing = result.get(npi);
+    if (!existing || year > existing.year) {
+      result.set(npi, { npi, totBenes, suppressed, year });
+    }
+  }
+
+  return result;
+}
+
+export async function streamDoctorsCliniciansCsv(
+  path: string,
+  npisToInclude?: Set<string>,
+): Promise<Map<string, DoctorsClinicianRow>> {
+  const result = new Map<string, DoctorsClinicianRow>();
+  const rl = createInterface({
+    input: createReadStream(path, { encoding: 'utf-8' }),
+    crlfDelay: Infinity,
+  });
+
+  let iNpi = -1;
+  let iAccept = -1;
+  let iGrad = -1;
+  let isFirstLine = true;
+
+  for await (const rawLine of rl) {
+    if (isFirstLine) {
+      isFirstLine = false;
+      const headers = parseCsvLine(rawLine);
+      iNpi = findHeader(headers, ['NPI']);
+      if (iNpi === -1) throw new Error('DoctorsClinicians: missing NPI column');
+      iAccept = findHeader(headers, [
+        'accepting_new_patients',
+        'Acc_new_pts',
+        'Accpt_New_Mdcr_Pts',
+      ]);
+      iGrad = findHeader(headers, ['Grd_yr', 'grd_yr', 'Med_sch_grad_dt']);
+      continue;
+    }
+
+    const line = rawLine.trim();
+    if (!line) continue;
+    const cols = parseCsvLine(line);
+    const npi = cols[iNpi]?.trim();
+    if (!npi) continue;
+    if (npisToInclude && !npisToInclude.has(npi)) continue;
+
+    const acceptingNewMedicare =
+      iAccept !== -1 ? parseYesNo(cols[iAccept]) : null;
+    const graduationYear =
+      iGrad !== -1 ? parseGraduationYear(cols[iGrad]) : null;
+
     const existing = result.get(npi);
     if (!existing) {
       result.set(npi, { npi, acceptingNewMedicare, graduationYear });
@@ -505,17 +635,11 @@ export async function fetchPhysiciansGeoJson(
   const npiSet = new Set(physicians.map((p) => p.npi));
   const medicareMap =
     options.medicarePufPath && existsSync(options.medicarePufPath)
-      ? parseMedicarePufCsv(
-          readFileSync(options.medicarePufPath, 'utf-8'),
-          npiSet,
-        )
+      ? await streamMedicarePufCsv(options.medicarePufPath, npiSet)
       : new Map<string, MedicareBenes>();
   const careMap =
     options.doctorsCliniciansPath && existsSync(options.doctorsCliniciansPath)
-      ? parseDoctorsCliniciansCsv(
-          readFileSync(options.doctorsCliniciansPath, 'utf-8'),
-          npiSet,
-        )
+      ? await streamDoctorsCliniciansCsv(options.doctorsCliniciansPath, npiSet)
       : new Map<string, DoctorsClinicianRow>();
   console.log(
     `  CMS join: ${medicareMap.size} bene rows, ${careMap.size} care-compare rows`,
