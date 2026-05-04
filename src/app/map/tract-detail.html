@@ -51,9 +51,7 @@
         <span class="homecare-label">Eligible</span>
         <span class="homecare-value">
           @if (tract.homecareEligible !== null) {
-            {{ tract.homecareEligible | number }}
-            <span class="estimate-badge" [title]="eligibleTooltip">est</span>
-          } @else {
+            {{ tract.homecareEligible | number }}          } @else {
             <span class="homecare-unknown">?</span>
           }
         </span>
@@ -62,9 +60,7 @@
         <span class="homecare-label">Receiving</span>
         <span class="homecare-value">
           @if (tract.homecareReceiving !== null) {
-            {{ tract.homecareReceiving | number }}
-            <span class="estimate-badge" [title]="receivingTooltip">est</span>
-          } @else {
+            {{ tract.homecareReceiving | number }}          } @else {
             <span class="homecare-unknown">?</span>
           }
         </span>
@@ -72,10 +68,9 @@
       <div class="homecare-row homecare-gap-row">
         <span class="homecare-label">Gap</span>
         <span class="homecare-value">
-          @if (tract.homecareGap !== null) {
-            {{ tract.homecareGap | number }}
-            <span class="estimate-badge" [title]="gapTooltip">est</span>
-          } @else {
+          @if (tract.homecareGap !== null && tract.homecareEligible) {
+            {{ gapPercent | number:'1.1-1' }}%          } @else if (tract.homecareGap !== null) {
+            {{ tract.homecareGap | number }}          } @else {
             <span class="homecare-unknown">?</span>
           }
         </span>
@@ -86,7 +81,7 @@
 
   <div class="section metrics">
     <div class="metric">
-      <span class="metric-label">Median Income</span>
+      <span class="metric-label" title="Median Income">Median</span>
       <span class="metric-value">{{ formatIncome(tract.income_median) }}</span>
     </div>
     <div class="metric">

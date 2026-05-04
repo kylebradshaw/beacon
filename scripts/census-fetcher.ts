@@ -111,8 +111,6 @@ function buildAgeBreakdown(row: Record<string, string>): CensusTractData['age'] 
   const allBrackets = ['55_59', '60_61', '62_64', '65_66', '67_69', '70_74', '75_79', '80_84', '85_plus'];
 
   return {
-    pop55plus: sum(allBrackets),
-    pop60plus: sum(allBrackets.slice(1)),
     pop65plus: sum(allBrackets.slice(3)),
     pop70plus: sum(allBrackets.slice(5)),
     pop75plus: sum(allBrackets.slice(6)),

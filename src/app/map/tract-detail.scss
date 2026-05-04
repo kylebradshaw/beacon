@@ -166,6 +166,7 @@
   letter-spacing: 0.3px;
   color: var(--muted-foreground);
   margin-bottom: 2px;
+  cursor: help;
 }
 
 .metric-value {
@@ -216,16 +217,6 @@
   font-style: italic;
 }
 
-.estimate-badge {
-  font-size: 8px;
-  font-weight: 500;
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--muted-foreground) 20%, transparent);
-  color: var(--muted-foreground);
-  cursor: help;
-  white-space: nowrap;
-}
 
 .methodology-link {
   display: block;

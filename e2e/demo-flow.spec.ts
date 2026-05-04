@@ -3,13 +3,11 @@ import { test, expect, type Page } from '@playwright/test';
 /**
  * Phase 7: End-to-end demo-flow regression test.
  *
- * Exercises the full demo keystroke-by-keystroke:
- * 1. App loads → password gate bypassed → app opens on Golden Way (MA)
- * 2. Ctrl+ArrowRight cycles to Monteagle (TN)
- * 3. Layer mode switches to Homecare Gap
- * 4. Click a tract → Homecare section visible with figures + EstimateBadge
- * 5. "View methodology →" opens the panel → panel closes via Escape
- * 6. Ctrl+ArrowRight cycles to Tracy City
+ * Exercises the full demo:
+ * 1. App loads → password gate bypassed → app opens on map
+ * 2. Layer mode switches to Homecare Gap
+ * 3. Click a tract → Homecare section visible with figures + EstimateBadge
+ * 4. "View methodology →" opens the panel → panel closes via Escape
  *
  * This test is the demo-day gate: if it goes red, demo flow is broken.
  */
@@ -30,19 +28,6 @@ async function waitForMapReady(page: Page) {
   await page.waitForTimeout(3000);
 }
 
-/** Press Ctrl+ArrowRight to advance to the next anchor. */
-async function ctrlArrowRight(page: Page) {
-  await page.keyboard.press('Control+ArrowRight');
-  // Allow flyTo animation to settle
-  await page.waitForTimeout(1500);
-}
-
-/** Press Ctrl+ArrowLeft to go to the previous anchor. */
-async function ctrlArrowLeft(page: Page) {
-  await page.keyboard.press('Control+ArrowLeft');
-  await page.waitForTimeout(1500);
-}
-
 test.describe('Demo flow', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -50,78 +35,24 @@ test.describe('Demo flow', () => {
     await waitForMapReady(page);
   });
 
-  test('app loads with toolbar, map canvas, and three anchor dots', async ({ page }) => {
+  test('app loads with toolbar and map canvas', async ({ page }) => {
     // Toolbar is visible
     await expect(page.locator('.toolbar')).toBeVisible();
 
     // Mapbox canvas rendered
     await expect(page.locator('.mapboxgl-canvas')).toBeVisible();
-
-    // Three anchor dots present (Golden Way, Monteagle, Tracy City)
-    const anchorDots = page.locator('.anchor-dot');
-    await expect(anchorDots).toHaveCount(3);
-
-    // First dot (Golden Way) should start as active
-    await expect(anchorDots.nth(0)).toHaveClass(/active/);
-  });
-
-  test('layer mode selector shows four modes with Population as default', async ({ page }) => {
-    const modeButtons = page.locator('.layer-mode-buttons .layer-mode-btn');
-    await expect(modeButtons).toHaveCount(4);
-
-    // Population is the default active mode
-    const populationBtn = modeButtons.filter({ hasText: 'Population' });
-    await expect(populationBtn).toHaveClass(/active/);
-  });
-
-  test('Ctrl+ArrowRight cycles through anchors in order', async ({ page }) => {
-    const anchorDots = page.locator('.anchor-dot');
-
-    // Start: Golden Way (index 0) is active
-    await expect(anchorDots.nth(0)).toHaveClass(/active/);
-
-    // Ctrl+Right → Monteagle (index 1)
-    await ctrlArrowRight(page);
-    await expect(anchorDots.nth(1)).toHaveClass(/active/);
-
-    // Ctrl+Right → Tracy City (index 2)
-    await ctrlArrowRight(page);
-    await expect(anchorDots.nth(2)).toHaveClass(/active/);
-
-    // Ctrl+Right → wraps to Golden Way (index 0)
-    await ctrlArrowRight(page);
-    await expect(anchorDots.nth(0)).toHaveClass(/active/);
-  });
-
-  test('Ctrl+ArrowLeft cycles anchors backward with wrap', async ({ page }) => {
-    const anchorDots = page.locator('.anchor-dot');
-
-    // Start: Golden Way (index 0)
-    await expect(anchorDots.nth(0)).toHaveClass(/active/);
-
-    // Ctrl+Left → wraps to Tracy City (index 2)
-    await ctrlArrowLeft(page);
-    await expect(anchorDots.nth(2)).toHaveClass(/active/);
-  });
-
-  test('clicking anchor dot flies to that anchor', async ({ page }) => {
-    const anchorDots = page.locator('.anchor-dot');
-
-    // Click the Monteagle dot (index 1)
-    await anchorDots.nth(1).click();
-    await page.waitForTimeout(1500);
-    await expect(anchorDots.nth(1)).toHaveClass(/active/);
   });
 
   test('switching layer mode to HC Gap repaints choropleth and disables demographic filters', async ({
     page,
   }) => {
-    // Click "HC Gap" button
-    const gapBtn = page.locator('.layer-mode-buttons .layer-mode-btn').filter({ hasText: 'HC Gap' });
-    await gapBtn.click();
+    // Open the Mode dropdown and select HC Gap
+    const modeSelect = page.locator('.filters .filter-group').first();
+    const modeTrigger = modeSelect.locator('.select-trigger');
+    await modeTrigger.click();
 
-    // HC Gap button should now be active
-    await expect(gapBtn).toHaveClass(/active/);
+    const gapItem = page.locator('[brnSelectItem]').filter({ hasText: 'HC Gap' });
+    await gapItem.click();
 
     // Demographic filter groups should be visually disabled
     const disabledFilters = page.locator('.filters .filters-disabled');
@@ -130,7 +61,7 @@ test.describe('Demo flow', () => {
   });
 
   test('clicking a tract opens popup with Homecare section', async ({ page }) => {
-    // Click on the map center (Golden Way area — should have MA tracts)
+    // Click on the map center (should have tracts)
     const canvas = page.locator('.mapboxgl-canvas');
     const box = await canvas.boundingBox();
     if (!box) throw new Error('Canvas not found');
@@ -167,11 +98,9 @@ test.describe('Demo flow', () => {
         const row = rows.nth(i);
         const value = row.locator('.homecare-value');
         const text = await value.textContent();
-        // Should contain either a number (with commas) + "~25%" badge, or "?"
         expect(text).toBeTruthy();
         expect(text!.trim().length).toBeGreaterThan(0);
 
-        // Either has an estimate badge or an unknown marker
         const hasBadge = (await row.locator('.estimate-badge').count()) > 0;
         const hasUnknown = (await row.locator('.homecare-unknown').count()) > 0;
         expect(hasBadge || hasUnknown).toBe(true);
@@ -239,34 +168,24 @@ test.describe('Demo flow', () => {
   });
 });
 
-test.describe('Demo flow — full keystroke sequence', () => {
-  /**
-   * This single test exercises the complete demo flow end-to-end,
-   * as described in the PRD: the presenter's keystroke-by-keystroke path.
-   */
-  test('full demo: Golden Way → Monteagle → HC Gap → tract click → methodology → Tracy City', async ({
+test.describe('Demo flow — full sequence', () => {
+  test('full demo: map load → HC Gap → tract click → methodology', async ({
     page,
   }) => {
     await page.goto('/');
     await page.waitForSelector('.toolbar', { timeout: 10_000 });
     await waitForMapReady(page);
 
-    const anchorDots = page.locator('.anchor-dot');
+    // Step 1: App opens with map visible
+    await expect(page.locator('.mapboxgl-canvas')).toBeVisible();
 
-    // Step 1: App opens on Golden Way (MA)
-    await expect(anchorDots).toHaveCount(3);
-    await expect(anchorDots.nth(0)).toHaveClass(/active/);
+    // Step 2: Switch layer mode to HC Gap via dropdown
+    const modeTrigger = page.locator('.filters .filter-group').first().locator('.select-trigger');
+    await modeTrigger.click();
+    const gapItem = page.locator('[brnSelectItem]').filter({ hasText: 'HC Gap' });
+    await gapItem.click();
 
-    // Step 2: Ctrl+ArrowRight → Monteagle
-    await ctrlArrowRight(page);
-    await expect(anchorDots.nth(1)).toHaveClass(/active/);
-
-    // Step 3: Switch layer mode to HC Gap
-    const gapBtn = page.locator('.layer-mode-buttons .layer-mode-btn').filter({ hasText: 'HC Gap' });
-    await gapBtn.click();
-    await expect(gapBtn).toHaveClass(/active/);
-
-    // Step 4: Click a tract on the map
+    // Step 3: Click a tract on the map
     const canvas = page.locator('.mapboxgl-canvas');
     const box = await canvas.boundingBox();
     expect(box).toBeTruthy();
@@ -287,7 +206,7 @@ test.describe('Demo flow — full keystroke sequence', () => {
       await expect(page.locator('.homecare-metrics')).toBeVisible();
       await expect(page.locator('.homecare-row')).toHaveCount(3);
 
-      // Step 5: Open methodology panel
+      // Step 4: Open methodology panel
       await page.locator('.methodology-link').click();
       const panel = page.locator('.methodology-panel');
       await expect(panel).toBeVisible({ timeout: 2000 });
@@ -300,9 +219,5 @@ test.describe('Demo flow — full keystroke sequence', () => {
       await page.locator('.tract-detail .close-btn').click();
       await expect(tractDetail).not.toBeVisible();
     }
-
-    // Step 6: Ctrl+ArrowRight → Tracy City
-    await ctrlArrowRight(page);
-    await expect(anchorDots.nth(2)).toHaveClass(/active/);
   });
 });

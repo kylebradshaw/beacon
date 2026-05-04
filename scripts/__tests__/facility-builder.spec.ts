@@ -16,8 +16,6 @@ function makeTractFeature(
       geoid,
       name: `Tract ${geoid}`,
       totalPop: pop65plus * 5,
-      age_pop55plus: pop65plus + 200,
-      age_pop60plus: pop65plus + 100,
       age_pop65plus: pop65plus,
       age_pop70plus: Math.floor(pop65plus * 0.7),
       age_pop75plus: Math.floor(pop65plus * 0.4),

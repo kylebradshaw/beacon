@@ -25,12 +25,15 @@ if (dateArg) {
 }
 
 const code = deriveCodeForDate(seed, date);
+const url = `https://beacon.sdir.cc/?access=${code}`;
+
 console.log(code);
+console.log(url);
 
 if (copyFlag) {
   try {
-    execSync('pbcopy', { input: code });
-    console.log('(copied to clipboard)');
+    execSync('pbcopy', { input: url });
+    console.log('(URL copied to clipboard)');
   } catch {
     console.error('(clipboard copy failed — pbcopy not available)');
   }

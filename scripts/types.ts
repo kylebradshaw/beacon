@@ -3,8 +3,6 @@ export interface CensusTractData {
   name: string;
   totalPop: number;
   age: {
-    pop55plus: number;
-    pop60plus: number;
     pop65plus: number;
     pop70plus: number;
     pop75plus: number;
@@ -57,8 +55,6 @@ export interface FlatTractProperties {
   geoid: string;
   name: string;
   totalPop: number;
-  age_pop55plus: number;
-  age_pop60plus: number;
   age_pop65plus: number;
   age_pop70plus: number;
   age_pop75plus: number;

@@ -24,7 +24,7 @@ function deriveCodeForDate(seed, date) {
   const hash = hmac.digest();
   const truncated = hash.readUInt32BE(0);
   const hex = truncated.toString(16).toUpperCase().padStart(8, '0');
-  return `BEACON-${hex.slice(0, 4)}-${hex.slice(4)}`;
+  return `${hex.slice(0, 4)}-${hex.slice(4)}`;
 }
 
 module.exports = { deriveCodeForDate, dateStringET };

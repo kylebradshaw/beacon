@@ -1,6 +1,4 @@
 export type AgeBracket =
-  | 'age_pop55plus'
-  | 'age_pop60plus'
   | 'age_pop65plus'
   | 'age_pop70plus'
   | 'age_pop75plus'
@@ -36,8 +34,6 @@ export const LAYER_MODE_OPTIONS: { value: LayerMode; label: string; property: st
 ];
 
 export const AGE_OPTIONS: { value: AgeBracket; label: string }[] = [
-  { value: 'age_pop55plus', label: '55+' },
-  { value: 'age_pop60plus', label: '60+' },
   { value: 'age_pop65plus', label: '65+' },
   { value: 'age_pop70plus', label: '70+' },
   { value: 'age_pop75plus', label: '75+' },

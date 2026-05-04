@@ -5,8 +5,6 @@ const SAMPLE_TRACT: TractProperties = {
   geoid: '25025000201',
   name: 'Census Tract 2.01, Suffolk County',
   totalPop: 3842,
-  age_pop55plus: 1150,
-  age_pop60plus: 890,
   age_pop65plus: 654,
   age_pop70plus: 420,
   age_pop75plus: 265,
@@ -88,7 +86,7 @@ describe('TractDetailComponent', () => {
   it('should render age distribution rows', () => {
     const el: HTMLElement = fixture.nativeElement;
     const rows = el.querySelectorAll('.bar-row');
-    expect(rows.length).toBeGreaterThanOrEqual(7);
+    expect(rows.length).toBeGreaterThanOrEqual(5);
   });
 
   it('should return correct age population', () => {
@@ -152,13 +150,8 @@ describe('TractDetailComponent', () => {
     expect(rows.length).toBe(3);
     expect(rows[0]?.textContent).toContain('301');
     expect(rows[1]?.textContent).toContain('62');
-    expect(rows[2]?.textContent).toContain('239');
-  });
-
-  it('should display estimate badges', () => {
-    const el: HTMLElement = fixture.nativeElement;
-    const badges = el.querySelectorAll('.estimate-badge');
-    expect(badges.length).toBe(3);
+    // Gap displayed as percentage: 239/301 * 100 = 79.4%
+    expect(rows[2]?.textContent).toContain('79.4%');
   });
 
   it('should display ? for null homecare values', async () => {
@@ -178,15 +171,6 @@ describe('TractDetailComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     const unknowns = el.querySelectorAll('.homecare-unknown');
     expect(unknowns.length).toBe(3);
-  });
-
-  it('should provide tooltip for eligible value', () => {
-    expect(component.eligibleTooltip).toContain('301');
-  });
-
-  it('should provide tooltip for gap with confidence range', () => {
-    expect(component.gapTooltip).toContain('179');
-    expect(component.gapTooltip).toContain('299');
   });
 
   it('should render View methodology link', () => {

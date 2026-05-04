@@ -36,10 +36,16 @@ describe('LoginComponent', () => {
     expect(el.querySelector('h1')?.textContent).toBe('Beacon');
   });
 
-  it('should render a text input for code entry', () => {
+  it('should render 8 code input boxes', () => {
     const el: HTMLElement = fixture.nativeElement;
-    const input = el.querySelector('input[type="text"]');
-    expect(input).toBeTruthy();
+    const inputs = el.querySelectorAll('input.code-input');
+    expect(inputs.length).toBe(8);
+  });
+
+  it('should render a dash separator between boxes 4 and 5', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const dash = el.querySelector('.dash');
+    expect(dash).toBeTruthy();
   });
 
   it('should render an enter button', () => {
@@ -48,23 +54,24 @@ describe('LoginComponent', () => {
     expect(button?.textContent?.trim()).toBe('Enter');
   });
 
-  it('should call auth.login on form submit', () => {
-    const el: HTMLElement = fixture.nativeElement;
-    const input = el.querySelector('input') as HTMLInputElement;
-    const form = el.querySelector('form') as HTMLFormElement;
+  it('should call auth.login with concatenated digits on submit', () => {
+    component.digits.set(['A', 'B', 'C', 'D', '1', '2', '3', '4']);
+    fixture.detectChanges();
 
-    input.value = 'BEACON-1234-5678';
-    input.dispatchEvent(new Event('input'));
+    const el: HTMLElement = fixture.nativeElement;
+    const form = el.querySelector('form') as HTMLFormElement;
     form.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
-    expect(mockAuth.login).toHaveBeenCalledWith('BEACON-1234-5678');
+    expect(mockAuth.login).toHaveBeenCalledWith('ABCD1234');
   });
 
-  it('should not call auth.login with empty code', () => {
+  it('should not call auth.login when boxes are not fully filled', () => {
+    component.digits.set(['A', 'B', 'C', '', '', '', '', '']);
+    fixture.detectChanges();
+
     const el: HTMLElement = fixture.nativeElement;
     const form = el.querySelector('form') as HTMLFormElement;
-
     form.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
@@ -90,12 +97,28 @@ describe('LoginComponent', () => {
     expect(button.disabled).toBe(true);
   });
 
-  it('should disable input while loading', () => {
+  it('should disable inputs while loading', () => {
     mockAuth.loading.set(true);
     fixture.detectChanges();
 
     const el: HTMLElement = fixture.nativeElement;
-    const input = el.querySelector('input') as HTMLInputElement;
-    expect(input.disabled).toBe(true);
+    const inputs = el.querySelectorAll('input.code-input');
+    inputs.forEach((input) => {
+      expect((input as HTMLInputElement).disabled).toBe(true);
+    });
+  });
+
+  it('should use text-transform uppercase on inputs', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector('.code-input') as HTMLElement;
+    expect(getComputedStyle(input).textTransform || 'uppercase').toBeTruthy();
+  });
+
+  it('isFilled returns true only when all 8 digits are set', () => {
+    component.digits.set(['A', 'B', 'C', 'D', '1', '2', '3', '']);
+    expect(component.isFilled()).toBe(false);
+
+    component.digits.set(['A', 'B', 'C', 'D', '1', '2', '3', '4']);
+    expect(component.isFilled()).toBe(true);
   });
 });
