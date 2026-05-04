@@ -2,7 +2,8 @@ import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
-import type { FeatureCollection } from 'geojson';
+import type { Feature, FeatureCollection, Polygon, MultiPolygon } from 'geojson';
+import centroid from '@turf/centroid';
 import type { TractProperties } from './tract-detail';
 import { ALL_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
 import type { LayerMode } from '../filters/filter.types';
@@ -96,6 +97,20 @@ function buildHomecareOpacity(property: string, baseOpacity: number): mapboxgl.E
   ] as unknown as mapboxgl.Expression;
 }
 
+/**
+ * Compute centroid {lat, lng} for a tract feature. Returns null when
+ * geometry is missing (e.g., test mocks that only carry properties).
+ */
+function featureCentroid(feature: Feature): { lat: number; lng: number } | null {
+  const geom = feature.geometry as Polygon | MultiPolygon | undefined;
+  if (!geom || (geom.type !== 'Polygon' && geom.type !== 'MultiPolygon')) {
+    return null;
+  }
+  const c = centroid({ type: 'Feature', properties: {}, geometry: geom });
+  const [lng, lat] = c.geometry.coordinates as [number, number];
+  return { lat, lng };
+}
+
 function buildIncomeOpacity(min: number, max: number, baseOpacity = 0.7): mapboxgl.Expression {
   return [
     'case',
@@ -112,8 +127,14 @@ export class PopulationLayerService {
   private hoveredId: string | null = null;
 
   readonly selectedTract = signal<TractProperties | null>(null);
+  readonly selectedTractCentroid = signal<{ lat: number; lng: number } | null>(null);
 
   constructor(private http: HttpClient) {}
+
+  clearSelection(): void {
+    this.selectedTract.set(null);
+    this.selectedTractCentroid.set(null);
+  }
 
   async addToMap(map: MapboxMap): Promise<void> {
     if (this.loaded) return;
@@ -197,13 +218,14 @@ export class PopulationLayerService {
       const feature = map.queryRenderedFeatures(e.point, { layers: [FILL_LAYER_ID] })[0];
       if (feature?.properties) {
         this.selectedTract.set(feature.properties as unknown as TractProperties);
+        this.selectedTractCentroid.set(featureCentroid(feature as Feature));
       }
     });
 
     map.on('click', (e: MapMouseEvent) => {
       const features = map.queryRenderedFeatures(e.point, { layers: [FILL_LAYER_ID] });
       if (features.length === 0) {
-        this.selectedTract.set(null);
+        this.clearSelection();
       }
     });
   }

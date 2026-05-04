@@ -44,6 +44,10 @@
     </div>
   </div>
 
+  @if (centroid) {
+    <app-geriatric-providers-panel [centroid]="centroid" />
+  }
+
   <div class="section">
     <div class="section-label">Homecare Utilization</div>
     <div class="homecare-metrics">

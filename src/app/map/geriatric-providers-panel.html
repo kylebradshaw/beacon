@@ -1,0 +1,96 @@
+<div class="section geriatric-providers-panel">
+  <div class="panel-header">
+    <span class="section-label">Geriatric Care Providers</span>
+    <div class="radius-toggle" role="radiogroup" aria-label="Radius (miles)">
+      @for (r of radiusOptions; track r) {
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="r === radiusMiles()"
+          class="radius-option"
+          [class.active]="r === radiusMiles()"
+          (click)="setRadius(r)"
+        >{{ r }}mi</button>
+      }
+    </div>
+  </div>
+
+  @if (!loaded()) {
+    <div class="loading">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="row skeleton"></div>
+      }
+    </div>
+  } @else if (sortedProviders().length === 0) {
+    <p class="empty">No geriatric care providers within {{ radiusMiles() }} miles.</p>
+  } @else {
+    <div class="providers-table" role="table">
+      <div class="table-head" role="row">
+        <span class="th th-name" role="columnheader">Provider</span>
+        <button
+          type="button"
+          class="th th-patients sortable"
+          role="columnheader"
+          [attr.aria-sort]="sortDirection() === 'desc' ? 'descending' : 'ascending'"
+          (click)="toggleSort()"
+          title="Medicare Beneficiaries (FFS). CMS suppresses cells of 1–10."
+        >
+          Patients
+          <span class="sort-arrow" aria-hidden="true">{{ sortDirection() === 'desc' ? '▼' : '▲' }}</span>
+        </button>
+        <span class="th th-distance" role="columnheader">Dist</span>
+      </div>
+
+      @for (p of visibleProviders(); track p.properties.npi) {
+        <div class="row provider-row" role="row">
+          <div class="cell cell-name">
+            <a
+              class="provider-name"
+              [href]="npiUrl(p.properties.npi)"
+              target="_blank"
+              rel="noopener"
+            >{{ p.properties.name }} ↗</a>
+            @if (p.properties.practiceName) {
+              <span class="practice-name">{{ p.properties.practiceName }}</span>
+            }
+            <span class="practice-address">{{ p.properties.practiceAddress }}</span>
+            <div class="badges">
+              @if (p.properties.acceptingNewMedicare === true) {
+                <span class="badge accepting" title="Accepting new Medicare patients">Accepting</span>
+              } @else if (p.properties.acceptingNewMedicare === false) {
+                <span class="badge not-accepting" title="Not accepting new Medicare patients">Not accepting</span>
+              }
+              @if (yearsInPractice(p.properties.graduationYear); as years) {
+                <span class="badge years">{{ years }}y</span>
+              }
+            </div>
+          </div>
+          <div class="cell cell-patients">
+            @if (p.properties.medicareBenes !== null) {
+              <span>{{ p.properties.medicareBenes | number }}</span>
+            } @else {
+              <span class="suppressed" title="CMS suppresses cells of 1–10">—</span>
+            }
+          </div>
+          <div class="cell cell-distance">
+            {{ p.properties.distanceMiles | number:'1.1-1' }}mi
+          </div>
+        </div>
+      }
+
+      @if (hiddenCount() > 0 && !expanded()) {
+        <button type="button" class="expand-toggle" (click)="toggleExpanded()">
+          Show more ({{ hiddenCount() }} more)
+        </button>
+      } @else if (expanded() && sortedProviders().length > collapsedLimit) {
+        <button type="button" class="expand-toggle" (click)="toggleExpanded()">
+          Show less
+        </button>
+      }
+    </div>
+
+    @if (cmsDataYear(); as year) {
+      <span class="cms-vintage">CMS data: {{ year }}</span>
+    }
+  }
+</div>

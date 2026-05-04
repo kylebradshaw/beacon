@@ -1,5 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TractDetailComponent, type TractProperties } from './tract-detail';
+import { PhysicianLayerService } from './physician-layer.service';
+
+class StubPhysicianLayer {
+  readonly loaded = signal(false);
+  findWithinRadius() { return []; }
+}
 
 const SAMPLE_TRACT: TractProperties = {
   geoid: '25025000201',
@@ -49,6 +58,11 @@ describe('TractDetailComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TractDetailComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: PhysicianLayerService, useValue: new StubPhysicianLayer() },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TractDetailComponent);

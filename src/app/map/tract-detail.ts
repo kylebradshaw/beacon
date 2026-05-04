@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { AGE_OPTIONS, LANGUAGE_OPTIONS } from '../filters/filter.types';
 import { HlmOverlayCard } from '../ui/overlay-card';
+import { GeriatricProvidersPanelComponent } from './geriatric-providers-panel';
 
 export interface TractProperties {
   geoid: string;
@@ -47,12 +48,13 @@ export interface TractProperties {
 @Component({
   selector: 'app-tract-detail',
   standalone: true,
-  imports: [DecimalPipe, HlmOverlayCard],
+  imports: [DecimalPipe, HlmOverlayCard, GeriatricProvidersPanelComponent],
   templateUrl: './tract-detail.html',
   styleUrl: './tract-detail.scss',
 })
 export class TractDetailComponent {
   @Input({ required: true }) tract!: TractProperties;
+  @Input() centroid: { lat: number; lng: number } | null = null;
   @Output() closed = new EventEmitter<void>();
   @Output() methodologyRequested = new EventEmitter<void>();
 

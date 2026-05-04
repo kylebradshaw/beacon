@@ -20,6 +20,8 @@ describe('MapComponent', () => {
     addToMap: ReturnType<typeof vi.fn>;
     updateChoropleth: ReturnType<typeof vi.fn>;
     selectedTract: ReturnType<typeof signal>;
+    selectedTractCentroid: ReturnType<typeof signal>;
+    clearSelection: ReturnType<typeof vi.fn>;
     isLoaded: ReturnType<typeof vi.fn>;
     resetLoaded: ReturnType<typeof vi.fn>;
   };
@@ -58,6 +60,8 @@ describe('MapComponent', () => {
       addToMap: vi.fn().mockResolvedValue(undefined),
       updateChoropleth: vi.fn(),
       selectedTract: signal(null),
+      selectedTractCentroid: signal(null),
+      clearSelection: vi.fn(),
       isLoaded: vi.fn().mockReturnValue(false),
       resetLoaded: vi.fn(),
     };

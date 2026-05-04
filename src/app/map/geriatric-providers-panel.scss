@@ -1,0 +1,222 @@
+.geriatric-providers-panel {
+  // Inherits .section spacing from tract-detail.scss; no positioning here.
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  gap: 8px;
+}
+
+.radius-toggle {
+  display: inline-flex;
+  background: var(--input);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.radius-option {
+  padding: 2px 6px;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  cursor: pointer;
+  font-family: inherit;
+
+  &.active {
+    background: var(--accent);
+    color: var(--accent-foreground, var(--foreground));
+  }
+
+  &:hover:not(.active) {
+    color: var(--foreground);
+  }
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skeleton {
+  height: 24px;
+  background: linear-gradient(
+    90deg,
+    var(--input) 0%,
+    color-mix(in srgb, var(--input) 70%, var(--muted-foreground)) 50%,
+    var(--input) 100%
+  );
+  border-radius: 4px;
+  opacity: 0.6;
+}
+
+.empty {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  font-style: italic;
+  margin: 0;
+}
+
+.providers-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.table-head,
+.provider-row {
+  display: grid;
+  grid-template-columns: 1fr 50px 40px;
+  gap: 6px;
+  align-items: center;
+}
+
+.th {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.th-patients {
+  text-align: right;
+}
+
+.th-distance {
+  text-align: right;
+}
+
+.sortable {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+
+  &:hover {
+    color: var(--foreground);
+  }
+}
+
+.sort-arrow {
+  font-size: 8px;
+}
+
+.provider-row {
+  padding: 4px 6px;
+  background: var(--input);
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.cell-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.provider-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--foreground);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.practice-name {
+  font-size: 10px;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.practice-address {
+  font-size: 10px;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.badge {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--muted-foreground) 25%, transparent);
+  color: var(--muted-foreground);
+
+  &.accepting {
+    background: color-mix(in srgb, #2e7d32 30%, transparent);
+    color: #a5d6a7;
+  }
+
+  &.not-accepting {
+    background: color-mix(in srgb, #b71c1c 30%, transparent);
+    color: #ef9a9a;
+  }
+}
+
+.cell-patients {
+  text-align: right;
+  font-weight: 600;
+}
+
+.suppressed {
+  color: var(--muted-foreground);
+  cursor: help;
+}
+
+.cell-distance {
+  text-align: right;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+
+.expand-toggle {
+  margin-top: 4px;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  font-size: 10px;
+  color: var(--accent);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.cms-vintage {
+  display: block;
+  margin-top: 4px;
+  font-size: 9px;
+  color: var(--muted-foreground);
+  font-style: italic;
+}

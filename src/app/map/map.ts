@@ -27,7 +27,7 @@ import { MethodologyPanelComponent } from './methodology-panel';
     <div #mapContainer class="map-container"></div>
     <app-legend />
     @if (populationLayer.selectedTract(); as tract) {
-      <app-tract-detail [tract]="tract" (closed)="populationLayer.selectedTract.set(null)" (methodologyRequested)="showMethodology.set(true)" />
+      <app-tract-detail [tract]="tract" [centroid]="populationLayer.selectedTractCentroid()" (closed)="populationLayer.clearSelection()" (methodologyRequested)="showMethodology.set(true)" />
     }
     @if (facilityLayer.selectedFacility(); as facility) {
       <app-facility-detail [facility]="facility" [activeRadius]="facilityLayer.radiusMiles()" (closed)="facilityLayer.selectedFacility.set(null)" />
