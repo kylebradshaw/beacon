@@ -24,7 +24,6 @@ function makeResult(
       practiceAddress: '1 Main St, Anywhere',
       medicareBenes,
       medicareSuppressed: medicareBenes === null,
-      acceptingNewMedicare: true,
       graduationYear: 2000,
       cmsDataYear: 2024,
       distanceMiles,
@@ -176,7 +175,7 @@ describe('GeriatricProvidersPanelComponent', () => {
     expect(title).toMatch(/1.{1,2}10/);
   });
 
-  it('Patients column header reads "Medicare Beneficiaries (FFS)"', () => {
+  it('Patients column header reads "Patients"', () => {
     stub.results = [makeResult('a', 100, 1)];
     fixture.detectChanges();
 
@@ -184,7 +183,7 @@ describe('GeriatricProvidersPanelComponent', () => {
       '.th-patients .th-label',
     ) as HTMLElement;
     const text = header.textContent?.replace(/\s+/g, ' ').trim();
-    expect(text).toBe('Medicare Beneficiaries (FFS)');
+    expect(text).toBe('Patients');
   });
 
   it('Patients header tooltip explains FFS scope and CMS suppression', () => {
@@ -209,11 +208,11 @@ describe('GeriatricProvidersPanelComponent', () => {
     const buttons = Array.from(
       fixture.nativeElement.querySelectorAll('.radius-option'),
     ) as HTMLButtonElement[];
-    const threeMiBtn = buttons.find((b) => b.textContent?.includes('3'));
-    threeMiBtn!.click();
+    const fifteenMiBtn = buttons.find((b) => b.textContent?.includes('15'));
+    fifteenMiBtn!.click();
     fixture.detectChanges();
 
-    expect(component.radiusMiles()).toBe(3);
+    expect(component.radiusMiles()).toBe(15);
   });
 
   it('resets radius / sort / expanded when centroid input changes', () => {
@@ -222,12 +221,12 @@ describe('GeriatricProvidersPanelComponent', () => {
     );
     fixture.detectChanges();
 
-    component.setRadius(3);
+    component.setRadius(15);
     component.toggleSort();
     component.toggleExpanded();
     fixture.detectChanges();
 
-    expect(component.radiusMiles()).toBe(3);
+    expect(component.radiusMiles()).toBe(15);
     expect(component.sortDirection()).toBe('asc');
     expect(component.expanded()).toBe(true);
 
@@ -267,9 +266,9 @@ describe('GeriatricProvidersPanelComponent', () => {
     const buttons = Array.from(
       fixture.nativeElement.querySelectorAll('.radius-option'),
     ) as HTMLButtonElement[];
-    expect(buttons.length).toBe(3);
+    expect(buttons.length).toBe(4);
 
-    const tenMiBtn = buttons.find((b) => b.textContent?.includes('10'));
+    const tenMiBtn = buttons.find((b) => b.textContent?.trim() === '10mi');
     tenMiBtn!.click();
     fixture.detectChanges();
 
@@ -279,27 +278,47 @@ describe('GeriatricProvidersPanelComponent', () => {
     );
   });
 
-  it('renders accepting badge when accepting new Medicare', () => {
-    stub.results = [makeResult('a', 100, 1, { acceptingNewMedicare: true })];
+  it('">15mi" mode appends up to 5 closest providers beyond 15 mi', () => {
+    const within = Array.from({ length: 7 }, (_, i) =>
+      makeResult(`w${i}`, 100, i + 1),
+    );
+    const beyond = Array.from({ length: 8 }, (_, i) =>
+      makeResult(`b${i}`, 100, 16 + i),
+    );
+    stub.findWithinRadius = (_c, r) =>
+      r >= 16 ? [...within, ...beyond] : within;
     fixture.detectChanges();
 
-    const badge = fixture.nativeElement.querySelector('.badge.accepting');
-    expect(badge?.textContent.trim()).toBe('Accepting');
+    component.setRadius('beyond');
+    fixture.detectChanges();
+
+    // 7 within 15mi + 5 beyond cap = 12 total
+    expect(component.providers().length).toBe(12);
+    const distances = component.providers().map((p) => p.properties.distanceMiles);
+    expect(distances.slice(7)).toEqual([16, 17, 18, 19, 20]);
   });
 
-  it('renders not-accepting badge when not accepting new Medicare', () => {
-    stub.results = [makeResult('a', 100, 1, { acceptingNewMedicare: false })];
+  it('">15mi" mode shows only the 5 closest when nothing is within 15 mi', () => {
+    const beyond = Array.from({ length: 10 }, (_, i) =>
+      makeResult(`b${i}`, 100, 20 + i),
+    );
+    stub.findWithinRadius = (_c, r) => (r >= 20 ? beyond : []);
     fixture.detectChanges();
 
-    const badge = fixture.nativeElement.querySelector('.badge.not-accepting');
-    expect(badge).toBeTruthy();
+    component.setRadius('beyond');
+    fixture.detectChanges();
+
+    expect(component.providers().length).toBe(5);
   });
 
-  it('omits years badge when graduationYear is null', () => {
-    stub.results = [makeResult('a', 100, 1, { graduationYear: null })];
+  it('">15mi" empty state reads "found in this state" when zero providers exist', () => {
+    stub.findWithinRadius = () => [];
     fixture.detectChanges();
 
-    const yearsBadge = fixture.nativeElement.querySelector('.badge.years');
-    expect(yearsBadge).toBeNull();
+    component.setRadius('beyond');
+    fixture.detectChanges();
+
+    const empty = fixture.nativeElement.querySelector('.empty');
+    expect(empty?.textContent).toContain('found in this state');
   });
 });

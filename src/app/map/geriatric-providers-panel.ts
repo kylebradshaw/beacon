@@ -2,12 +2,15 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { DecimalPipe } from '@angular/common';
 import { PhysicianLayerService, type PhysicianResult } from './physician-layer.service';
 import {
+  BEYOND_BASE_MILES,
+  BEYOND_EXTRA_CAP,
   COLLAPSED_LIMIT,
   DEFAULT_RADIUS,
   DEFAULT_SORT,
   RADIUS_OPTIONS,
-  type RadiusMiles,
+  type RadiusOption,
   type SortDirection,
+  radiusOptionLabel,
   sortProviders,
   topN,
 } from './geriatric-providers-panel.helpers';
@@ -22,12 +25,13 @@ import {
 export class GeriatricProvidersPanelComponent {
   readonly centroid = input.required<{ lat: number; lng: number }>();
 
-  readonly radiusMiles = signal<RadiusMiles>(DEFAULT_RADIUS);
+  readonly radiusMiles = signal<RadiusOption>(DEFAULT_RADIUS);
   readonly sortDirection = signal<SortDirection>(DEFAULT_SORT);
   readonly expanded = signal(false);
 
   readonly radiusOptions = RADIUS_OPTIONS;
   readonly collapsedLimit = COLLAPSED_LIMIT;
+  readonly radiusLabel = radiusOptionLabel;
 
   private readonly layer = inject(PhysicianLayerService);
   readonly loaded = this.layer.loaded;
@@ -45,7 +49,11 @@ export class GeriatricProvidersPanelComponent {
   readonly providers = computed<PhysicianResult[]>(() => {
     if (!this.loaded()) return [];
     const c = this.centroid();
-    return this.layer.findWithinRadius(c, this.radiusMiles());
+    const r = this.radiusMiles();
+    if (r !== 'beyond') return this.layer.findWithinRadius(c, r);
+    const within = this.layer.findWithinRadius(c, BEYOND_BASE_MILES);
+    const all = this.layer.findWithinRadius(c, Number.POSITIVE_INFINITY);
+    return [...within, ...all.slice(within.length, within.length + BEYOND_EXTRA_CAP)];
   });
 
   readonly sortedProviders = computed(() =>
@@ -67,7 +75,7 @@ export class GeriatricProvidersPanelComponent {
     return first ? first.properties.cmsDataYear : null;
   });
 
-  setRadius(r: RadiusMiles): void {
+  setRadius(r: RadiusOption): void {
     this.radiusMiles.set(r);
     this.expanded.set(false);
   }

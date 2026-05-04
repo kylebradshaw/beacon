@@ -1,12 +1,19 @@
 import type { PhysicianResult } from './physician-layer.service';
 
 export type SortDirection = 'asc' | 'desc';
-export type RadiusMiles = 3 | 5 | 10;
+export type RadiusMiles = 5 | 10 | 15;
+export type RadiusOption = RadiusMiles | 'beyond';
 
-export const RADIUS_OPTIONS: ReadonlyArray<RadiusMiles> = [3, 5, 10];
-export const DEFAULT_RADIUS: RadiusMiles = 5;
+export const RADIUS_OPTIONS: ReadonlyArray<RadiusOption> = [5, 10, 15, 'beyond'];
+export const DEFAULT_RADIUS: RadiusOption = 5;
 export const DEFAULT_SORT: SortDirection = 'desc';
 export const COLLAPSED_LIMIT = 8;
+export const BEYOND_BASE_MILES = 15;
+export const BEYOND_EXTRA_CAP = 5;
+
+export function radiusOptionLabel(opt: RadiusOption): string {
+  return opt === 'beyond' ? '>15mi' : `${opt}mi`;
+}
 
 /**
  * Sort by Medicare beneficiary count. Suppressed/null counts always sink to

@@ -134,9 +134,9 @@ describe('filterGeriatricPhysicians', () => {
 describe('parseMedicarePufCsv', () => {
   it('parses ordinary bene counts', () => {
     const csv = [
-      'Rndrng_NPI,Tot_Benes,Year',
-      '1234567890,150,2022',
-      '2222222222,87,2022',
+      'Rndrng_NPI,Tot_Benes',
+      '1234567890,150',
+      '2222222222,87',
     ].join('\n');
     const result = parseMedicarePufCsv(csv);
     expect(result.size).toBe(2);
@@ -144,24 +144,22 @@ describe('parseMedicarePufCsv', () => {
       npi: '1234567890',
       totBenes: 150,
       suppressed: false,
-      year: 2022,
     });
     expect(result.get('2222222222')?.totBenes).toBe(87);
   });
 
   it('honors small-cell suppression for cells of 1-10', () => {
     const csv = [
-      'Rndrng_NPI,Tot_Benes,Year',
-      '1111111111,5,2022',
-      '2222222222,10,2022',
-      '3333333333,11,2022',
+      'Rndrng_NPI,Tot_Benes',
+      '1111111111,5',
+      '2222222222,10',
+      '3333333333,11',
     ].join('\n');
     const result = parseMedicarePufCsv(csv);
     expect(result.get('1111111111')).toEqual({
       npi: '1111111111',
       totBenes: null,
       suppressed: true,
-      year: 2022,
     });
     expect(result.get('2222222222')?.suppressed).toBe(true);
     expect(result.get('2222222222')?.totBenes).toBeNull();
@@ -170,41 +168,31 @@ describe('parseMedicarePufCsv', () => {
   });
 
   it('treats "*" cell as suppressed', () => {
-    const csv = [
-      'Rndrng_NPI,Tot_Benes,Year',
-      '1111111111,*,2022',
-    ].join('\n');
+    const csv = ['Rndrng_NPI,Tot_Benes', '1111111111,*'].join('\n');
     const result = parseMedicarePufCsv(csv);
     expect(result.get('1111111111')).toEqual({
       npi: '1111111111',
       totBenes: null,
       suppressed: true,
-      year: 2022,
     });
   });
 
-  it('keeps the most recent year per NPI', () => {
+  it('keeps the first row per NPI when duplicates appear', () => {
     const csv = [
-      'Rndrng_NPI,Tot_Benes,Year',
-      '1111111111,80,2020',
-      '1111111111,150,2022',
-      '1111111111,120,2021',
+      'Rndrng_NPI,Tot_Benes',
+      '1111111111,80',
+      '1111111111,150',
     ].join('\n');
     const result = parseMedicarePufCsv(csv);
     expect(result.size).toBe(1);
-    expect(result.get('1111111111')).toEqual({
-      npi: '1111111111',
-      totBenes: 150,
-      suppressed: false,
-      year: 2022,
-    });
+    expect(result.get('1111111111')?.totBenes).toBe(80);
   });
 
   it('filters by NPI set when provided', () => {
     const csv = [
-      'Rndrng_NPI,Tot_Benes,Year',
-      '1111111111,150,2022',
-      '2222222222,80,2022',
+      'Rndrng_NPI,Tot_Benes',
+      '1111111111,150',
+      '2222222222,80',
     ].join('\n');
     const result = parseMedicarePufCsv(csv, new Set(['2222222222']));
     expect(result.size).toBe(1);
@@ -212,59 +200,39 @@ describe('parseMedicarePufCsv', () => {
   });
 
   it('throws if required column is missing', () => {
-    const csv = ['Rndrng_NPI,Year', '1111111111,2022'].join('\n');
+    const csv = ['Rndrng_NPI', '1111111111'].join('\n');
     expect(() => parseMedicarePufCsv(csv)).toThrow(/Tot_Benes/);
   });
 });
 
 describe('parseDoctorsCliniciansCsv', () => {
-  it('parses graduation year and accepting-new flag', () => {
+  it('parses graduation year', () => {
     const csv = [
-      'NPI,Grd_yr,accepting_new_patients',
-      '1234567890,2002,Y',
-      '2222222222,1985,N',
+      'NPI,Grd_yr',
+      '1234567890,2002',
+      '2222222222,1985',
     ].join('\n');
     const result = parseDoctorsCliniciansCsv(csv);
     expect(result.get('1234567890')).toEqual({
       npi: '1234567890',
-      acceptingNewMedicare: true,
       graduationYear: 2002,
     });
     expect(result.get('2222222222')).toEqual({
       npi: '2222222222',
-      acceptingNewMedicare: false,
       graduationYear: 1985,
     });
   });
 
   it('extracts year from full-date graduation field', () => {
-    const csv = [
-      'NPI,Med_sch_grad_dt,accepting_new_patients',
-      '1234567890,1995-06-15,Y',
-    ].join('\n');
+    const csv = ['NPI,Med_sch_grad_dt', '1234567890,1995-06-15'].join('\n');
     const result = parseDoctorsCliniciansCsv(csv);
     expect(result.get('1234567890')?.graduationYear).toBe(1995);
   });
 
-  it('returns null for unrecognized accept values', () => {
-    const csv = [
-      'NPI,Grd_yr,accepting_new_patients',
-      '1234567890,2002,maybe',
-    ].join('\n');
-    expect(
-      parseDoctorsCliniciansCsv(csv).get('1234567890')?.acceptingNewMedicare,
-    ).toBeNull();
-  });
-
-  it('collapses multi-row NPIs by taking first non-null fields', () => {
-    const csv = [
-      'NPI,Grd_yr,accepting_new_patients',
-      '1234567890,,',
-      '1234567890,2002,Y',
-    ].join('\n');
+  it('collapses multi-row NPIs by taking first non-null grad year', () => {
+    const csv = ['NPI,Grd_yr', '1234567890,', '1234567890,2002'].join('\n');
     const row = parseDoctorsCliniciansCsv(csv).get('1234567890');
     expect(row?.graduationYear).toBe(2002);
-    expect(row?.acceptingNewMedicare).toBe(true);
   });
 
   it('throws if NPI column is missing', () => {
@@ -299,11 +267,7 @@ describe('streamMedicarePufCsv', () => {
 
   it('parses ordinary bene counts from a stream', async () => {
     const path = writeCsv(
-      [
-        'Rndrng_NPI,Tot_Benes,Year',
-        '1234567890,150,2022',
-        '2222222222,87,2022',
-      ].join('\n'),
+      ['Rndrng_NPI,Tot_Benes', '1234567890,150', '2222222222,87'].join('\n'),
     );
     const result = await streamMedicarePufCsv(path);
     expect(result.size).toBe(2);
@@ -311,7 +275,6 @@ describe('streamMedicarePufCsv', () => {
       npi: '1234567890',
       totBenes: 150,
       suppressed: false,
-      year: 2022,
     });
     expect(result.get('2222222222')?.totBenes).toBe(87);
   });
@@ -319,11 +282,11 @@ describe('streamMedicarePufCsv', () => {
   it('honors small-cell suppression for cells of 1-10 and "*"', async () => {
     const path = writeCsv(
       [
-        'Rndrng_NPI,Tot_Benes,Year',
-        '1111111111,5,2022',
-        '2222222222,10,2022',
-        '3333333333,11,2022',
-        '4444444444,*,2022',
+        'Rndrng_NPI,Tot_Benes',
+        '1111111111,5',
+        '2222222222,10',
+        '3333333333,11',
+        '4444444444,*',
       ].join('\n'),
     );
     const result = await streamMedicarePufCsv(path);
@@ -336,36 +299,29 @@ describe('streamMedicarePufCsv', () => {
       npi: '4444444444',
       totBenes: null,
       suppressed: true,
-      year: 2022,
     });
   });
 
-  it('keeps the most recent year per NPI across rows', async () => {
+  it('keeps the first row per NPI when duplicates appear', async () => {
     const path = writeCsv(
       [
-        'Rndrng_NPI,Tot_Benes,Year',
-        '1111111111,80,2020',
-        '1111111111,150,2022',
-        '1111111111,120,2021',
+        'Rndrng_NPI,Tot_Benes',
+        '1111111111,80',
+        '1111111111,150',
       ].join('\n'),
     );
     const result = await streamMedicarePufCsv(path);
     expect(result.size).toBe(1);
-    expect(result.get('1111111111')).toEqual({
-      npi: '1111111111',
-      totBenes: 150,
-      suppressed: false,
-      year: 2022,
-    });
+    expect(result.get('1111111111')?.totBenes).toBe(80);
   });
 
   it('filters by NPI set when provided (the hot-path use case)', async () => {
     const path = writeCsv(
       [
-        'Rndrng_NPI,Tot_Benes,Year',
-        '1111111111,150,2022',
-        '2222222222,80,2022',
-        '3333333333,200,2022',
+        'Rndrng_NPI,Tot_Benes',
+        '1111111111,150',
+        '2222222222,80',
+        '3333333333,200',
       ].join('\n'),
     );
     const result = await streamMedicarePufCsv(
@@ -379,26 +335,22 @@ describe('streamMedicarePufCsv', () => {
   });
 
   it('throws when required columns are missing', async () => {
-    const path = writeCsv(['Rndrng_NPI,Year', '1111111111,2022'].join('\n'));
+    const path = writeCsv(['Rndrng_NPI', '1111111111'].join('\n'));
     await expect(streamMedicarePufCsv(path)).rejects.toThrow(/Tot_Benes/);
   });
 
   it('tolerates CRLF line endings', async () => {
-    const path = writeCsv(
-      'Rndrng_NPI,Tot_Benes,Year\r\n1111111111,150,2022\r\n',
-    );
+    const path = writeCsv('Rndrng_NPI,Tot_Benes\r\n1111111111,150\r\n');
     const result = await streamMedicarePufCsv(path);
     expect(result.get('1111111111')?.totBenes).toBe(150);
   });
 
   it('matches parseMedicarePufCsv on the same input', async () => {
     const csv = [
-      'Rndrng_NPI,Tot_Benes,Year',
-      '1111111111,150,2022',
-      '2222222222,*,2022',
-      '3333333333,7,2022',
-      '4444444444,11,2021',
-      '4444444444,9,2022', // most-recent year wins; 9 → suppressed
+      'Rndrng_NPI,Tot_Benes',
+      '1111111111,150',
+      '2222222222,*',
+      '3333333333,7',
     ].join('\n');
     const path = writeCsv(csv);
     const streamed = await streamMedicarePufCsv(path);
@@ -425,62 +377,43 @@ describe('streamDoctorsCliniciansCsv', () => {
     return path;
   }
 
-  it('parses graduation year and accepting-new flag from a stream', async () => {
+  it('parses graduation year from a stream', async () => {
     const path = writeCsv(
-      [
-        'NPI,Grd_yr,accepting_new_patients',
-        '1234567890,2002,Y',
-        '2222222222,1985,N',
-      ].join('\n'),
+      ['NPI,Grd_yr', '1234567890,2002', '2222222222,1985'].join('\n'),
     );
     const result = await streamDoctorsCliniciansCsv(path);
     expect(result.get('1234567890')).toEqual({
       npi: '1234567890',
-      acceptingNewMedicare: true,
       graduationYear: 2002,
     });
     expect(result.get('2222222222')).toEqual({
       npi: '2222222222',
-      acceptingNewMedicare: false,
       graduationYear: 1985,
     });
   });
 
-  it('honors aliased headers (Med_sch_grad_dt, Accpt_New_Mdcr_Pts)', async () => {
+  it('honors aliased grad-year header (Med_sch_grad_dt)', async () => {
     const path = writeCsv(
-      [
-        'NPI,Med_sch_grad_dt,Accpt_New_Mdcr_Pts',
-        '1234567890,1995-06-15,Y',
-      ].join('\n'),
+      ['NPI,Med_sch_grad_dt', '1234567890,1995-06-15'].join('\n'),
     );
     const result = await streamDoctorsCliniciansCsv(path);
     expect(result.get('1234567890')).toEqual({
       npi: '1234567890',
-      acceptingNewMedicare: true,
       graduationYear: 1995,
     });
   });
 
-  it('collapses multi-row NPIs by taking first non-null fields', async () => {
+  it('collapses multi-row NPIs by taking first non-null grad year', async () => {
     const path = writeCsv(
-      [
-        'NPI,Grd_yr,accepting_new_patients',
-        '1234567890,,',
-        '1234567890,2002,Y',
-      ].join('\n'),
+      ['NPI,Grd_yr', '1234567890,', '1234567890,2002'].join('\n'),
     );
     const row = (await streamDoctorsCliniciansCsv(path)).get('1234567890');
     expect(row?.graduationYear).toBe(2002);
-    expect(row?.acceptingNewMedicare).toBe(true);
   });
 
   it('filters by NPI set when provided', async () => {
     const path = writeCsv(
-      [
-        'NPI,Grd_yr,accepting_new_patients',
-        '1111111111,2010,Y',
-        '2222222222,2005,N',
-      ].join('\n'),
+      ['NPI,Grd_yr', '1111111111,2010', '2222222222,2005'].join('\n'),
     );
     const result = await streamDoctorsCliniciansCsv(
       path,
@@ -497,11 +430,11 @@ describe('streamDoctorsCliniciansCsv', () => {
 
   it('matches parseDoctorsCliniciansCsv on the same input', async () => {
     const csv = [
-      'NPI,Grd_yr,accepting_new_patients',
-      '1234567890,2002,Y',
-      '2222222222,1985,N',
-      '3333333333,,maybe',
-      '1234567890,,', // duplicate, no new info — first row wins
+      'NPI,Grd_yr',
+      '1234567890,2002',
+      '2222222222,1985',
+      '3333333333,',
+      '1234567890,',
     ].join('\n');
     const path = writeCsv(csv);
     const streamed = await streamDoctorsCliniciansCsv(path);
@@ -601,12 +534,8 @@ describe('buildPhysicianFeature', () => {
     const joined: JoinedPhysician = {
       record: makePhysician(),
       coords: { lat: 42.36, lng: -71.05 },
-      benes: { npi: '1234567890', totBenes: 150, suppressed: false, year: 2022 },
-      carecompare: {
-        npi: '1234567890',
-        acceptingNewMedicare: true,
-        graduationYear: 2001,
-      },
+      benes: { npi: '1234567890', totBenes: 150, suppressed: false },
+      carecompare: { npi: '1234567890', graduationYear: 2001 },
     };
     const feature = buildPhysicianFeature(joined, 2022);
     expect(feature.type).toBe('Feature');
@@ -622,7 +551,6 @@ describe('buildPhysicianFeature', () => {
       practiceAddress: '1 Main St, Boston',
       medicareBenes: 150,
       medicareSuppressed: false,
-      acceptingNewMedicare: true,
       graduationYear: 2001,
       cmsDataYear: 2022,
     });
@@ -632,7 +560,7 @@ describe('buildPhysicianFeature', () => {
     const joined: JoinedPhysician = {
       record: makePhysician(),
       coords: { lat: 42, lng: -71 },
-      benes: { npi: '1234567890', totBenes: null, suppressed: true, year: 2022 },
+      benes: { npi: '1234567890', totBenes: null, suppressed: true },
       carecompare: null,
     };
     const props = buildPhysicianFeature(joined, 2022).properties;
@@ -652,7 +580,7 @@ describe('buildPhysicianFeature', () => {
     );
   });
 
-  it('null-fills benes/accepting/grad when joins are absent (never undefined or 0)', () => {
+  it('null-fills benes/grad when joins are absent (never undefined or 0)', () => {
     const joined: JoinedPhysician = {
       record: makePhysician({ enumerationYear: null }),
       coords: { lat: 42, lng: -71 },
@@ -662,7 +590,6 @@ describe('buildPhysicianFeature', () => {
     const props = buildPhysicianFeature(joined, 2022).properties;
     expect(props.medicareBenes).toBeNull();
     expect(props.medicareSuppressed).toBe(false);
-    expect(props.acceptingNewMedicare).toBeNull();
     expect(props.graduationYear).toBeNull();
   });
 });
@@ -751,21 +678,21 @@ describe('buildPhysicianGeoJson — golden file', () => {
   ];
 
   const MEDICARE_CSV = [
-    'Rndrng_NPI,Tot_Benes,Year',
-    '1000000001,250,2022',     // ordinary
-    '1000000002,*,2022',       // suppressed (asterisk)
-    '1000000003,7,2022',       // suppressed (1-10)
-    '1000000004,11,2022',      // boundary — not suppressed
+    'Rndrng_NPI,Tot_Benes',
+    '1000000001,250',     // ordinary
+    '1000000002,*',       // suppressed (asterisk)
+    '1000000003,7',       // suppressed (1-10)
+    '1000000004,11',      // boundary — not suppressed
     // 1000000005 — not present in PUF (missing join)
   ].join('\n');
 
   const CARE_CSV = [
-    'NPI,Grd_yr,accepting_new_patients',
-    '1000000001,1998,Y',
-    '1000000002,2010,N',
-    '1000000003,2008,Y',
-    '1000000004,2002,',        // accepting unknown
-    '1000000005,,Y',           // grad year unknown
+    'NPI,Grd_yr',
+    '1000000001,1998',
+    '1000000002,2010',
+    '1000000003,2008',
+    '1000000004,2002',
+    '1000000005,',           // grad year unknown
   ].join('\n');
 
   const FIXED_COORDS = new Map<string, { lat: number; lng: number }>([
@@ -812,7 +739,6 @@ const EXPECTED_GOLDEN = {
         practiceAddress: '10 Allen St, Waltham',
         medicareBenes: 250,
         medicareSuppressed: false,
-        acceptingNewMedicare: true,
         graduationYear: 1998,
         cmsDataYear: 2022,
       },
@@ -828,7 +754,6 @@ const EXPECTED_GOLDEN = {
         practiceAddress: '20 Brown Ave, Boston',
         medicareBenes: null,
         medicareSuppressed: true,
-        acceptingNewMedicare: false,
         graduationYear: 2010,
         cmsDataYear: 2022,
       },
@@ -844,7 +769,6 @@ const EXPECTED_GOLDEN = {
         practiceAddress: '30 Chen Way, Cambridge',
         medicareBenes: null,
         medicareSuppressed: true,
-        acceptingNewMedicare: true,
         graduationYear: 2008,
         cmsDataYear: 2022,
       },
@@ -860,7 +784,6 @@ const EXPECTED_GOLDEN = {
         practiceAddress: '40 Diaz Rd, Worcester',
         medicareBenes: 11,
         medicareSuppressed: false,
-        acceptingNewMedicare: null,
         graduationYear: 2002,
         cmsDataYear: 2022,
       },
@@ -876,7 +799,6 @@ const EXPECTED_GOLDEN = {
         practiceAddress: '50 Evans Pl, Lowell',
         medicareBenes: null,
         medicareSuppressed: false,
-        acceptingNewMedicare: true,
         graduationYear: 2018, // grad year null in CMS → falls back to NPPES enumeration year
         cmsDataYear: 2022,
       },

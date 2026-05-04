@@ -10,6 +10,18 @@
   gap: 8px;
 }
 
+.section {
+  margin-bottom: 12px;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted-foreground);
+}
+
 .radius-toggle {
   display: inline-flex;
   background: var(--input);
@@ -179,16 +191,6 @@
   border-radius: 3px;
   background: color-mix(in srgb, var(--muted-foreground) 25%, transparent);
   color: var(--muted-foreground);
-
-  &.accepting {
-    background: color-mix(in srgb, #2e7d32 30%, transparent);
-    color: #a5d6a7;
-  }
-
-  &.not-accepting {
-    background: color-mix(in srgb, #b71c1c 30%, transparent);
-    color: #ef9a9a;
-  }
 }
 
 .cell-patients {

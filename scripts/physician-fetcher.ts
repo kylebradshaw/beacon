@@ -98,7 +98,6 @@ export interface MedicareBenes {
   npi: string;
   totBenes: number | null;
   suppressed: boolean;
-  year: number;
 }
 
 function findHeader(headers: string[], names: string[]): number {
@@ -121,10 +120,9 @@ export function parseMedicarePufCsv(
   const headers = parseCsvLine(lines[0]);
   const iNpi = findHeader(headers, ['Rndrng_NPI', 'NPI']);
   const iBenes = findHeader(headers, ['Tot_Benes', 'Bene_Cnt']);
-  const iYear = findHeader(headers, ['Year', 'YEAR']);
-  if (iNpi === -1 || iBenes === -1 || iYear === -1) {
+  if (iNpi === -1 || iBenes === -1) {
     throw new Error(
-      `MedicarePuf: required columns missing (need Rndrng_NPI, Tot_Benes, Year)`,
+      `MedicarePuf: required columns missing (need Rndrng_NPI, Tot_Benes)`,
     );
   }
 
@@ -135,10 +133,6 @@ export function parseMedicarePufCsv(
     const npi = cols[iNpi]?.trim();
     if (!npi) continue;
     if (npisToInclude && !npisToInclude.has(npi)) continue;
-
-    const yearRaw = cols[iYear]?.trim() ?? '';
-    const year = parseInt(yearRaw, 10);
-    if (isNaN(year)) continue;
 
     const beneRaw = (cols[iBenes] ?? '').trim();
     let totBenes: number | null = null;
@@ -156,9 +150,8 @@ export function parseMedicarePufCsv(
       }
     }
 
-    const existing = result.get(npi);
-    if (!existing || year > existing.year) {
-      result.set(npi, { npi, totBenes, suppressed, year });
+    if (!result.has(npi)) {
+      result.set(npi, { npi, totBenes, suppressed });
     }
   }
 
@@ -172,7 +165,6 @@ export function parseMedicarePufCsv(
 
 export interface DoctorsClinicianRow {
   npi: string;
-  acceptingNewMedicare: boolean | null;
   graduationYear: number | null;
 }
 
@@ -187,14 +179,6 @@ function parseGraduationYear(raw: string | undefined): number | null {
   return year;
 }
 
-function parseYesNo(raw: string | undefined): boolean | null {
-  if (!raw) return null;
-  const t = raw.trim().toUpperCase();
-  if (t === 'Y' || t === 'YES' || t === 'TRUE' || t === '1') return true;
-  if (t === 'N' || t === 'NO' || t === 'FALSE' || t === '0') return false;
-  return null;
-}
-
 export function parseDoctorsCliniciansCsv(
   csv: string,
   npisToInclude?: Set<string>,
@@ -206,11 +190,6 @@ export function parseDoctorsCliniciansCsv(
   const headers = parseCsvLine(lines[0]);
   const iNpi = findHeader(headers, ['NPI']);
   if (iNpi === -1) throw new Error('DoctorsClinicians: missing NPI column');
-  const iAccept = findHeader(headers, [
-    'accepting_new_patients',
-    'Acc_new_pts',
-    'Accpt_New_Mdcr_Pts',
-  ]);
   const iGrad = findHeader(headers, ['Grd_yr', 'grd_yr', 'Med_sch_grad_dt']);
 
   for (let i = 1; i < lines.length; i++) {
@@ -221,23 +200,14 @@ export function parseDoctorsCliniciansCsv(
     if (!npi) continue;
     if (npisToInclude && !npisToInclude.has(npi)) continue;
 
-    const acceptingNewMedicare =
-      iAccept !== -1 ? parseYesNo(cols[iAccept]) : null;
     const graduationYear =
       iGrad !== -1 ? parseGraduationYear(cols[iGrad]) : null;
 
-    // Doctors & Clinicians has one row per practice location per NPI;
-    // collapse to first non-null we encounter for each field.
     const existing = result.get(npi);
     if (!existing) {
-      result.set(npi, { npi, acceptingNewMedicare, graduationYear });
-    } else {
-      result.set(npi, {
-        npi,
-        acceptingNewMedicare:
-          existing.acceptingNewMedicare ?? acceptingNewMedicare,
-        graduationYear: existing.graduationYear ?? graduationYear,
-      });
+      result.set(npi, { npi, graduationYear });
+    } else if (existing.graduationYear === null && graduationYear !== null) {
+      result.set(npi, { npi, graduationYear });
     }
   }
 
@@ -261,7 +231,6 @@ export async function streamMedicarePufCsv(
 
   let iNpi = -1;
   let iBenes = -1;
-  let iYear = -1;
   let isFirstLine = true;
 
   for await (const rawLine of rl) {
@@ -270,10 +239,9 @@ export async function streamMedicarePufCsv(
       const headers = parseCsvLine(rawLine);
       iNpi = findHeader(headers, ['Rndrng_NPI', 'NPI']);
       iBenes = findHeader(headers, ['Tot_Benes', 'Bene_Cnt']);
-      iYear = findHeader(headers, ['Year', 'YEAR']);
-      if (iNpi === -1 || iBenes === -1 || iYear === -1) {
+      if (iNpi === -1 || iBenes === -1) {
         throw new Error(
-          `MedicarePuf: required columns missing (need Rndrng_NPI, Tot_Benes, Year)`,
+          `MedicarePuf: required columns missing (need Rndrng_NPI, Tot_Benes)`,
         );
       }
       continue;
@@ -285,10 +253,6 @@ export async function streamMedicarePufCsv(
     const npi = cols[iNpi]?.trim();
     if (!npi) continue;
     if (npisToInclude && !npisToInclude.has(npi)) continue;
-
-    const yearRaw = cols[iYear]?.trim() ?? '';
-    const year = parseInt(yearRaw, 10);
-    if (isNaN(year)) continue;
 
     const beneRaw = (cols[iBenes] ?? '').trim();
     let totBenes: number | null = null;
@@ -306,9 +270,8 @@ export async function streamMedicarePufCsv(
       }
     }
 
-    const existing = result.get(npi);
-    if (!existing || year > existing.year) {
-      result.set(npi, { npi, totBenes, suppressed, year });
+    if (!result.has(npi)) {
+      result.set(npi, { npi, totBenes, suppressed });
     }
   }
 
@@ -326,7 +289,6 @@ export async function streamDoctorsCliniciansCsv(
   });
 
   let iNpi = -1;
-  let iAccept = -1;
   let iGrad = -1;
   let isFirstLine = true;
 
@@ -336,11 +298,6 @@ export async function streamDoctorsCliniciansCsv(
       const headers = parseCsvLine(rawLine);
       iNpi = findHeader(headers, ['NPI']);
       if (iNpi === -1) throw new Error('DoctorsClinicians: missing NPI column');
-      iAccept = findHeader(headers, [
-        'accepting_new_patients',
-        'Acc_new_pts',
-        'Accpt_New_Mdcr_Pts',
-      ]);
       iGrad = findHeader(headers, ['Grd_yr', 'grd_yr', 'Med_sch_grad_dt']);
       continue;
     }
@@ -352,21 +309,14 @@ export async function streamDoctorsCliniciansCsv(
     if (!npi) continue;
     if (npisToInclude && !npisToInclude.has(npi)) continue;
 
-    const acceptingNewMedicare =
-      iAccept !== -1 ? parseYesNo(cols[iAccept]) : null;
     const graduationYear =
       iGrad !== -1 ? parseGraduationYear(cols[iGrad]) : null;
 
     const existing = result.get(npi);
     if (!existing) {
-      result.set(npi, { npi, acceptingNewMedicare, graduationYear });
-    } else {
-      result.set(npi, {
-        npi,
-        acceptingNewMedicare:
-          existing.acceptingNewMedicare ?? acceptingNewMedicare,
-        graduationYear: existing.graduationYear ?? graduationYear,
-      });
+      result.set(npi, { npi, graduationYear });
+    } else if (existing.graduationYear === null && graduationYear !== null) {
+      result.set(npi, { npi, graduationYear });
     }
   }
 
@@ -426,7 +376,6 @@ export interface PhysicianFeatureProperties {
   practiceAddress: string;
   medicareBenes: number | null;
   medicareSuppressed: boolean;
-  acceptingNewMedicare: boolean | null;
   graduationYear: number | null;
   cmsDataYear: number;
 }
@@ -455,7 +404,6 @@ export function buildPhysicianFeature(
       practiceAddress,
       medicareBenes: benes?.totBenes ?? null,
       medicareSuppressed: benes?.suppressed ?? false,
-      acceptingNewMedicare: carecompare?.acceptingNewMedicare ?? null,
       graduationYear: carecompare?.graduationYear ?? record.enumerationYear,
       cmsDataYear,
     },
@@ -670,12 +618,5 @@ export async function fetchPhysiciansGeoJson(
   }
   console.log(`  Geocoded ${geocoded}, failed ${failed}`);
 
-  let cmsDataYear = options.cmsDataYear ?? 0;
-  if (!cmsDataYear) {
-    for (const v of medicareMap.values()) {
-      if (v.year > cmsDataYear) cmsDataYear = v.year;
-    }
-  }
-
-  return buildPhysicianGeoJson(joined, cmsDataYear);
+  return buildPhysicianGeoJson(joined, options.cmsDataYear ?? 0);
 }

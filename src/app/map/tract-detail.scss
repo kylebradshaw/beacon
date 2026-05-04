@@ -2,7 +2,7 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 280px;
+  width: 336px;
   padding: 14px;
   color: var(--foreground);
   font-size: 12px;
@@ -67,11 +67,6 @@
   &:hover {
     color: var(--accent);
   }
-}
-
-.total-pop {
-  font-size: 11px;
-  color: var(--muted-foreground);
 }
 
 .section {

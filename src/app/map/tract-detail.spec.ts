@@ -91,10 +91,11 @@ describe('TractDetailComponent', () => {
     expect(name?.textContent).toContain('Tract 2.01');
   });
 
-  it('should render total population', () => {
+  it('should render total population in age distribution header', () => {
     const el: HTMLElement = fixture.nativeElement;
-    const pop = el.querySelector('.total-pop');
-    expect(pop?.textContent).toContain('3,842');
+    const labels = Array.from(el.querySelectorAll('.section-label'));
+    const ageLabel = labels.find((l) => l.textContent?.includes('Age Distribution'));
+    expect(ageLabel?.textContent).toContain('pop. 3,842');
   });
 
   it('should render age distribution rows', () => {

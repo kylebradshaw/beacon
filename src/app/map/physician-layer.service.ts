@@ -14,7 +14,6 @@ export interface PhysicianFeatureProperties {
   practiceAddress: string;
   medicareBenes: number | null;
   medicareSuppressed: boolean;
-  acceptingNewMedicare: boolean | null;
   graduationYear: number | null;
   cmsDataYear: number;
 }

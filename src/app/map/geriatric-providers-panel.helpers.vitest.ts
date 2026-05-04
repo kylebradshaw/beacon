@@ -25,7 +25,6 @@ function makeResult(
       practiceAddress: '1 Main St, Anywhere',
       medicareBenes,
       medicareSuppressed: medicareBenes === null,
-      acceptingNewMedicare: true,
       graduationYear: 2000,
       cmsDataYear: 2024,
       distanceMiles,
@@ -125,8 +124,8 @@ describe('topN', () => {
 });
 
 describe('panel constants', () => {
-  it('exposes 3, 5, 10 radius options', () => {
-    expect([...RADIUS_OPTIONS]).toEqual([3, 5, 10]);
+  it('exposes 5, 10, 15, beyond radius options', () => {
+    expect([...RADIUS_OPTIONS]).toEqual([5, 10, 15, 'beyond']);
   });
 
   it('defaults radius=5, sort=desc, collapsed limit=8', () => {

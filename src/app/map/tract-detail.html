@@ -8,11 +8,10 @@
 
   <div class="header">
     <a class="tract-name" [href]="censusReporterUrl" target="_blank" rel="noopener">{{ tractLabel }} ↗</a>
-    <span class="total-pop">Pop {{ tract.totalPop | number }}</span>
   </div>
 
   <div class="section">
-    <div class="section-label">Age Distribution</div>
+    <div class="section-label">Age Distribution (pop. {{ tract.totalPop | number }})</div>
     <div class="bar-rows">
       @for (row of ageRows; track row.value) {
         <div class="bar-row">

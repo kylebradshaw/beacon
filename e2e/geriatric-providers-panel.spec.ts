@@ -6,7 +6,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
  * Asserts the demo loop documented in PRD #9 / plan #10 §Phase 5:
  * 1. Click a tract → panel renders between Top Languages and Homecare Utilization
  * 2. Defaults — radius 5 mi, sort patient-count descending
- * 3. Radius 3 mi reduces row count (or empty state)
+ * 3. Radius 15 mi widens row count (or stays equal)
  * 4. "Patients" header click flips sort direction (aria-sort)
  * 5. "Show more" reveals additional rows when >8 providers exist
  * 6. NPI anchor: target=_blank, rel=noopener, href = NPI Registry URL with real NPI
@@ -114,13 +114,17 @@ test.describe('Geriatric Care Providers panel (E2E)', () => {
     expect(panelBox!.y).toBeLessThan(homecareBox!.y);
 
     // Default radius is 5 mi (aria-checked on the "5mi" radio button).
-    const fiveMi = panel.locator('.radius-option', { hasText: '5mi' });
+    const fiveMi = panel.locator('.radius-option', { hasText: /^5mi$/ });
     await expect(fiveMi).toHaveAttribute('aria-checked', 'true');
-    await expect(panel.locator('.radius-option', { hasText: '3mi' })).toHaveAttribute(
+    await expect(panel.locator('.radius-option', { hasText: /^10mi$/ })).toHaveAttribute(
       'aria-checked',
       'false',
     );
-    await expect(panel.locator('.radius-option', { hasText: '10mi' })).toHaveAttribute(
+    await expect(panel.locator('.radius-option', { hasText: /^15mi$/ })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    await expect(panel.locator('.radius-option', { hasText: /^>15mi$/ })).toHaveAttribute(
       'aria-checked',
       'false',
     );
@@ -129,7 +133,7 @@ test.describe('Geriatric Care Providers panel (E2E)', () => {
     await expect(panel.locator('.th-patients')).toHaveAttribute('aria-sort', 'descending');
   });
 
-  test('radius toggle reduces (or empties) provider rows when set to 3 mi', async ({
+  test('radius toggle widens (or keeps) provider rows when set to 15 mi', async ({
     page,
   }) => {
     const canvas = page.locator('.mapboxgl-canvas');
@@ -143,19 +147,12 @@ test.describe('Geriatric Care Providers panel (E2E)', () => {
     const fiveMiCount = await panel.locator('.provider-row').count();
     expect(fiveMiCount).toBeGreaterThan(0);
 
-    await panel.locator('.radius-option', { hasText: '3mi' }).click();
+    await panel.locator('.radius-option', { hasText: /^15mi$/ }).click();
     await page.waitForTimeout(200);
 
-    const threeMiRows = panel.locator('.provider-row');
-    const threeMiCount = await threeMiRows.count();
-    const emptyVisible = await panel.locator('p.empty').isVisible();
-
-    if (emptyVisible) {
-      await expect(panel.locator('p.empty')).toContainText('within 3 miles');
-    } else {
-      // 3 mi must be a strict subset of 5 mi (radius-monotonic).
-      expect(threeMiCount).toBeLessThanOrEqual(fiveMiCount);
-    }
+    // 15 mi must be a superset of 5 mi (radius-monotonic).
+    const fifteenMiCount = await panel.locator('.provider-row').count();
+    expect(fifteenMiCount).toBeGreaterThanOrEqual(fiveMiCount);
   });
 
   test('clicking the Patients header toggles aria-sort between descending and ascending', async ({
@@ -208,17 +205,17 @@ test.describe('Geriatric Care Providers panel (E2E)', () => {
     if (!populated) return;
 
     const panel = page.locator('.geriatric-providers-panel');
-    // Try widening to 10 mi to maximize the chance of >8 hits in the test
-    // dataset (many MA tracts have ≥9 providers within 10 mi even when 5 mi
+    // Try widening to 15 mi to maximize the chance of >8 hits in the test
+    // dataset (many MA tracts have ≥9 providers within 15 mi even when 5 mi
     // doesn't cross that threshold).
-    await panel.locator('.radius-option', { hasText: '10mi' }).click();
+    await panel.locator('.radius-option', { hasText: /^15mi$/ }).click();
     await page.waitForTimeout(200);
 
     const expandToggle = panel.locator('.expand-toggle');
     if (!(await expandToggle.isVisible())) {
       test.info().annotations.push({
         type: 'skipped-assertion',
-        description: 'Selected tract has ≤8 geriatric providers within 10 mi; expand-toggle not present.',
+        description: 'Selected tract has ≤8 geriatric providers within 15 mi; expand-toggle not present.',
       });
       return;
     }
@@ -247,8 +244,8 @@ test.describe('Geriatric Care Providers panel (E2E)', () => {
 
     const panel = page.locator('.geriatric-providers-panel');
 
-    // Mutate state on the first tract: radius 3, ascending sort, expand if available.
-    await panel.locator('.radius-option', { hasText: '3mi' }).click();
+    // Mutate state on the first tract: radius 15, ascending sort, expand if available.
+    await panel.locator('.radius-option', { hasText: /^15mi$/ }).click();
     await page.waitForTimeout(200);
     await panel.locator('.th-patients').click();
     await page.waitForTimeout(100);
@@ -260,7 +257,7 @@ test.describe('Geriatric Care Providers panel (E2E)', () => {
 
     // Sanity — state is mutated.
     await expect(
-      panel.locator('.radius-option', { hasText: '3mi' }),
+      panel.locator('.radius-option', { hasText: /^15mi$/ }),
     ).toHaveAttribute('aria-checked', 'true');
     await expect(panel.locator('.th-patients')).toHaveAttribute(
       'aria-sort',
@@ -293,7 +290,7 @@ test.describe('Geriatric Care Providers panel (E2E)', () => {
     // Defaults must be restored on the freshly selected tract regardless of
     // whether the panel has rows for that one.
     await expect(
-      panel.locator('.radius-option', { hasText: '5mi' }),
+      panel.locator('.radius-option', { hasText: /^5mi$/ }),
     ).toHaveAttribute('aria-checked', 'true');
     // The Patients header is only present when sortedProviders().length > 0;
     // assert defaults only when it's rendered.

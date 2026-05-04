@@ -23,7 +23,6 @@ function makeFeature(
     practiceAddress: '1 Main St, Anywhere',
     medicareBenes: 100,
     medicareSuppressed: false,
-    acceptingNewMedicare: true,
     graduationYear: 2000,
     cmsDataYear: 2024,
   };

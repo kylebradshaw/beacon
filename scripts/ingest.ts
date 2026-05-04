@@ -66,6 +66,10 @@ const CMS_DOCTORS_CLINICIANS_PATH = resolve(
   'cms-doctors-and-clinicians.csv',
 );
 
+// CMS Medicare Physician & Other Practitioners "by Provider" PUF is one CSV
+// per calendar year and the file itself has no Year column. Bump when refreshing.
+const CMS_PHYSICIAN_PUF_YEAR = 2023;
+
 function parseStateArg(): StateKey[] {
   const idx = process.argv.indexOf('--state');
   if (idx === -1 || idx + 1 >= process.argv.length) return ALL_STATE_KEYS;
@@ -215,6 +219,7 @@ async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
     doctorsCliniciansPath: existsSync(CMS_DOCTORS_CLINICIANS_PATH)
       ? CMS_DOCTORS_CLINICIANS_PATH
       : undefined,
+    cmsDataYear: CMS_PHYSICIAN_PUF_YEAR,
   });
   const physicianOutPath = resolve(OUTPUT_DIR, entry.physicianFile);
   writeFileSync(physicianOutPath, JSON.stringify(physicianGeojson));
