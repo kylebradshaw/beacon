@@ -1,5 +1,11 @@
 # DEPLOYMENT
 
+## SNIFF TEST
+
+`pnpm build && npx http-server dist/beacon/browser -p 4300`
+
+http://localhost:4300/?access=j0si3
+
 ## GITHUB ACTIONS
 
 To kick off azure deployment process in gh actions, run the following command in your terminal:
