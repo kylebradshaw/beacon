@@ -6,6 +6,8 @@ import { PopulationLayerService } from './population-layer.service';
 import { FacilityLayerService } from './facility-layer.service';
 import { PhysicianLayerService } from './physician-layer.service';
 import { ActiveStateDetectorService } from './active-state-detector.service';
+import { DataQualityService } from './data-quality.service';
+import { LOADED_STATE_KEYS } from '../state-registry';
 
 describe('MapComponent', () => {
   let fixture: ComponentFixture<MapComponent>;
@@ -92,6 +94,12 @@ describe('MapComponent', () => {
       activeState: signal(null),
     };
 
+    const mockDataQuality = {
+      loadState: vi.fn().mockResolvedValue(undefined),
+      get: vi.fn().mockReturnValue(null),
+      byState: signal(new Map()),
+    };
+
     await TestBed.configureTestingModule({
       imports: [MapComponent],
       providers: [
@@ -100,6 +108,7 @@ describe('MapComponent', () => {
         { provide: FacilityLayerService, useValue: mockFacLayer },
         { provide: PhysicianLayerService, useValue: mockPhysLayer },
         { provide: ActiveStateDetectorService, useValue: mockActiveState },
+        { provide: DataQualityService, useValue: mockDataQuality },
       ],
     }).compileComponents();
 
@@ -161,7 +170,7 @@ describe('MapComponent', () => {
     expect(mockPhysLayer.load).toHaveBeenCalledWith(['ma']);
   });
 
-  it('should pass empty seed when no active state is detected', async () => {
+  it('should fall back to LOADED_STATE_KEYS when no active state is detected', async () => {
     const mockActiveState = TestBed.inject(ActiveStateDetectorService) as unknown as {
       attach: ReturnType<typeof vi.fn>;
       activeState: ReturnType<typeof signal>;
@@ -172,9 +181,9 @@ describe('MapComponent', () => {
     fixture.detectChanges();
     await mapHandlers['load'][0]();
 
-    expect(mockPopLayer.addToMap).toHaveBeenCalledWith(expect.anything(), []);
-    expect(mockFacLayer.addToMap).toHaveBeenCalledWith(expect.anything(), []);
-    expect(mockPhysLayer.load).toHaveBeenCalledWith([]);
+    expect(mockPopLayer.addToMap).toHaveBeenCalledWith(expect.anything(), LOADED_STATE_KEYS);
+    expect(mockFacLayer.addToMap).toHaveBeenCalledWith(expect.anything(), LOADED_STATE_KEYS);
+    expect(mockPhysLayer.load).toHaveBeenCalledWith(LOADED_STATE_KEYS);
   });
 
   it('should re-add layers on style change', async () => {
@@ -204,5 +213,24 @@ describe('MapComponent', () => {
     fixture.detectChanges();
     component.ngOnDestroy();
     expect(mockMapCore.destroy).toHaveBeenCalled();
+  });
+
+  it('should fire DataQualityService.loadState when active state changes', async () => {
+    const mockActiveState = TestBed.inject(ActiveStateDetectorService) as unknown as {
+      attach: ReturnType<typeof vi.fn>;
+      activeState: ReturnType<typeof signal>;
+    };
+    const mockDQ = TestBed.inject(DataQualityService) as unknown as {
+      loadState: ReturnType<typeof vi.fn>;
+    };
+
+    fixture.detectChanges();
+    await mapHandlers['load'][0]();
+
+    mockDQ.loadState.mockClear();
+    mockActiveState.activeState.set('tn');
+    fixture.detectChanges();
+
+    expect(mockDQ.loadState).toHaveBeenCalledWith('tn');
   });
 });

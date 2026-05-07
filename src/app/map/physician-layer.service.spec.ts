@@ -184,7 +184,7 @@ describe('PhysicianLayerService', () => {
 
   it('loadState is a no-op for states without published artifacts', async () => {
     await service.loadState('fl');
-    httpTesting.expectNone(/fl-physicians\.geojson$/);
+    httpTesting.expectNone((req) => req.url.endsWith('fl-physicians.geojson'));
   });
 
   it('loadState after bootstrap load() does not re-fetch already-loaded states', async () => {

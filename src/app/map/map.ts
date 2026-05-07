@@ -14,6 +14,8 @@ import { FacilityLayerService } from './facility-layer.service';
 import { PhysicianLayerService } from './physician-layer.service';
 import { FilterService } from '../filters/filter.service';
 import { ActiveStateDetectorService } from './active-state-detector.service';
+import { DataQualityService } from './data-quality.service';
+import { LOADED_STATE_KEYS } from '../state-registry';
 import { TractDetailComponent } from './tract-detail';
 import { FacilityDetailComponent } from './facility-detail';
 import { LegendComponent } from './legend';
@@ -49,6 +51,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     protected physicianLayer: PhysicianLayerService,
     private filters: FilterService,
     private activeStateDetector: ActiveStateDetectorService,
+    private dataQuality: DataQualityService,
   ) {
     effect(() => {
       const property = this.filters.activeColorProperty();
@@ -74,6 +77,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
       void this.populationLayer.loadState(state);
       void this.facilityLayer.loadState(state);
       void this.physicianLayer.loadState(state);
+      void this.dataQuality.loadState(state);
     });
   }
 
@@ -97,13 +101,13 @@ export class MapComponent implements AfterViewInit, OnDestroy {
   }
 
   private async addLayers(map: mapboxgl.Map): Promise<void> {
-    // Seed the bootstrap with the active state only. The active-state effect
-    // (constructor) handles every subsequent state change, so this seed is
-    // sufficient. A null activeState (viewport center outside every bbox) or
-    // a state without published artifacts both produce a no-op bootstrap; the
-    // user sees state data the moment they pan into a LOADED state.
+    // Seed the bootstrap with the active state when one is detected, otherwise
+    // fall back to all LOADED states so the default fit-bounds view (which
+    // typically sits *between* loaded-state bboxes) still shows data on first
+    // paint. The active-state effect (constructor) handles every subsequent
+    // state change, so this seed is sufficient.
     const active = this.activeStateDetector.activeState();
-    const seed = active ? [active] : [];
+    const seed = active ? [active] : LOADED_STATE_KEYS;
     // Physician data has no Mapbox layer (panel-only); kick off load in parallel.
     void this.physicianLayer.load(seed);
     await this.populationLayer.addToMap(map, seed);

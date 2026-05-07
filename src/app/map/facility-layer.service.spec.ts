@@ -232,7 +232,7 @@ describe('FacilityLayerService', () => {
 
   it('loadState is a no-op for states without published artifacts', async () => {
     await service.loadState('fl');
-    httpTesting.expectNone(/fl-facilities\.geojson$/);
+    httpTesting.expectNone((req) => req.url.endsWith('fl-facilities.geojson'));
   });
 
   it('loadState after addToMap reuses the bootstrap cache and refreshes the source via setData', async () => {
