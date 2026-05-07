@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { SearchJumpService } from '../map/search-jump.service';
-import { ActiveStateDetectorService } from '../map/active-state-detector.service';
 import {
   ALL_STATE_KEYS,
+  LOADED_STATE_KEYS,
   STATE_REGISTRY,
   type StateKey,
 } from '../state-registry';
@@ -12,8 +12,10 @@ export interface StatePickerOption {
   name: string;
 }
 
-export function buildStateOptions(): StatePickerOption[] {
-  return ALL_STATE_KEYS
+export function buildStateOptions(
+  loaded: readonly StateKey[] = LOADED_STATE_KEYS,
+): StatePickerOption[] {
+  return loaded
     .map((key) => ({ key, name: STATE_REGISTRY[key].name }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -30,8 +32,8 @@ export function isValidStateKey(value: string): value is StateKey {
       <span class="visually-hidden">Jump to state</span>
       <select
         class="state-select"
-        [value]="activeState() ?? ''"
-        (change)="onChange($any($event.target).value)"
+        [value]="''"
+        (change)="onChange($any($event.target).value); $any($event.target).value = ''"
         aria-label="Jump to state"
       >
         <option value="" disabled>State…</option>
@@ -100,10 +102,8 @@ export function isValidStateKey(value: string): value is StateKey {
 })
 export class StatePickerComponent {
   private searchJump = inject(SearchJumpService);
-  private detector = inject(ActiveStateDetectorService);
 
   readonly states = buildStateOptions();
-  readonly activeState = this.detector.activeState;
 
   async onChange(value: string): Promise<void> {
     if (!isValidStateKey(value)) return;

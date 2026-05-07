@@ -98,6 +98,7 @@ export const STATE_REGISTRY = {
   fl: entry({
     key: 'fl', fips: '12', name: 'Florida',
     bounds: { north: 31.00, south: 24.52, east: -80.03, west: -87.63 },
+    hasArtifacts: false,
     anchors: [A('Tallahassee', 30.4383, -84.2807, 7)],
   }),
   ga: entry({
@@ -230,6 +231,7 @@ export const STATE_REGISTRY = {
   oh: entry({
     key: 'oh', fips: '39', name: 'Ohio',
     bounds: { north: 42.32, south: 38.40, east: -80.52, west: -84.82 },
+    hasArtifacts: true,
     anchors: [A('Columbus', 39.9612, -82.9988, 7)],
   }),
   ok: entry({

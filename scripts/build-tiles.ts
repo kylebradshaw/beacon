@@ -2,10 +2,12 @@
  * Phase 6 — PMTiles tract build step.
  *
  * Consumes per-state tract GeoJSON from src/assets/data/<key>-tracts.geojson
- * and emits a single PMTiles archive containing all states with published
- * artifacts. Tract scoring properties (population, score, demographic
- * breakdowns) bake into tile feature attributes at tile-build time —
- * re-scoring requires a re-tile.
+ * and emits a single PMTiles archive. With no flag, every state whose tract
+ * file exists on disk is included — the tile build follows what was actually
+ * ingested, not the registry's `hasArtifacts` flag (that flag controls
+ * frontend loading, not tile coverage). Tract scoring properties (population,
+ * score, demographic breakdowns) bake into tile feature attributes at
+ * tile-build time — re-scoring requires a re-tile.
  *
  * Prerequisites (system binaries, NOT installed by pnpm):
  *   - tippecanoe   (brew install tippecanoe)
@@ -27,7 +29,7 @@ import { existsSync, mkdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOADED_STATE_KEYS, STATE_REGISTRY, type StateKey } from './state-registry';
+import { ALL_STATE_KEYS, STATE_REGISTRY, type StateKey } from './state-registry';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -45,9 +47,23 @@ interface BuildOptions {
   states: StateKey[];
 }
 
-export function parseStateArg(argv: readonly string[] = process.argv): StateKey[] {
+/**
+ * With no `--states` flag, default to every state whose tract GeoJSON exists
+ * on disk. The tile build is a function of what was actually ingested, not of
+ * the `hasArtifacts` registry flag (which is a frontend concern — whether the
+ * UI should try to load a state). Coupling the two caused tiles to silently
+ * cover only MA+TN even after other states were ingested.
+ */
+export function parseStateArg(
+  argv: readonly string[] = process.argv,
+  sourceDir: string = SOURCE_DIR,
+): StateKey[] {
   const idx = argv.indexOf('--states');
-  if (idx === -1 || idx + 1 >= argv.length) return LOADED_STATE_KEYS;
+  if (idx === -1 || idx + 1 >= argv.length) {
+    return ALL_STATE_KEYS.filter((k) =>
+      existsSync(resolve(sourceDir, STATE_REGISTRY[k].tractFile)),
+    );
+  }
   const raw = argv[idx + 1] as string;
   const keys = raw.split(',').map((k) => k.trim()).filter(Boolean);
   for (const k of keys) {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-05-07T09:59:57.172Z",
+  "generatedAt": "2026-05-07T11:38:47.511Z",
   "baseUrl": "/assets/data",
   "tiles": {
     "tracts": "/assets/data/../tiles/tracts.pmtiles"
@@ -283,7 +283,7 @@
       "state": "ma",
       "hasArtifacts": true,
       "tier": "full",
-      "lastRefresh": "2026-05-04T15:05:38.000Z",
+      "lastRefresh": "2026-05-07T10:55:34.793Z",
       "warnings": [],
       "urls": {
         "tracts": "/assets/data/ma-tracts.geojson",
@@ -463,9 +463,9 @@
     },
     "oh": {
       "state": "oh",
-      "hasArtifacts": false,
-      "tier": "unknown",
-      "lastRefresh": null,
+      "hasArtifacts": true,
+      "tier": "npi-only",
+      "lastRefresh": "2026-05-07T11:34:11.466Z",
       "warnings": [],
       "urls": {
         "tracts": "/assets/data/oh-tracts.geojson",
@@ -556,7 +556,7 @@
       "state": "tn",
       "hasArtifacts": true,
       "tier": "npi-only",
-      "lastRefresh": "2026-05-04T15:05:38.000Z",
+      "lastRefresh": "2026-05-07T10:58:13.603Z",
       "warnings": [],
       "urls": {
         "tracts": "/assets/data/tn-tracts.geojson",

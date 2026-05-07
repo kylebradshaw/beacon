@@ -1,10 +1,34 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
 import { buildTippecanoeArgs, parseStateArg } from '../build-tiles';
-import { LOADED_STATE_KEYS } from '../state-registry';
+import { STATE_REGISTRY } from '../state-registry';
 
 describe('parseStateArg', () => {
-  it('defaults to LOADED_STATE_KEYS when no flag is supplied', () => {
-    expect(parseStateArg(['node', 'build-tiles.ts'])).toEqual(LOADED_STATE_KEYS);
+  let tmpDir: string;
+
+  beforeEach(() => {
+    tmpDir = mkdtempSync(resolve(tmpdir(), 'beacon-tiles-'));
+  });
+
+  afterEach(() => {
+    rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it('defaults to every state whose tract GeoJSON exists on disk', () => {
+    writeFileSync(resolve(tmpDir, STATE_REGISTRY.ma.tractFile), '{}');
+    writeFileSync(resolve(tmpDir, STATE_REGISTRY.fl.tractFile), '{}');
+    writeFileSync(resolve(tmpDir, STATE_REGISTRY.ny.tractFile), '{}');
+    expect(parseStateArg(['node', 'build-tiles.ts'], tmpDir).sort()).toEqual([
+      'fl',
+      'ma',
+      'ny',
+    ]);
+  });
+
+  it('returns an empty list when no tract files are present', () => {
+    expect(parseStateArg(['node', 'build-tiles.ts'], tmpDir)).toEqual([]);
   });
 
   it('parses --states comma-separated keys', () => {

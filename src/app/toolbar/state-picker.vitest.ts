@@ -7,50 +7,55 @@
  * is exercised via the .spec.ts file when ng test is unblocked.
  */
 
-import { ALL_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
+import {
+  ALL_STATE_KEYS,
+  LOADED_STATE_KEYS,
+  STATE_REGISTRY,
+  type StateKey,
+} from '../state-registry';
 import {
   buildStateOptions,
   isValidStateKey,
 } from './state-picker';
 
 describe('buildStateOptions', () => {
-  it('includes every registered state', () => {
+  it('includes only states with published artifacts', () => {
     const options = buildStateOptions();
-    expect(options.length).toBe(ALL_STATE_KEYS.length);
+    expect(options.length).toBe(LOADED_STATE_KEYS.length);
+    expect(options.length).toBeLessThan(ALL_STATE_KEYS.length);
+    for (const o of options) {
+      expect(STATE_REGISTRY[o.key].hasArtifacts).toBe(true);
+    }
   });
 
-  it('includes all 50 states + DC (51 total)', () => {
-    const options = buildStateOptions();
-    expect(options.length).toBe(51);
+  it('omits states without published artifacts', () => {
+    const keys = buildStateOptions().map((o) => o.key);
+    const unloaded = ALL_STATE_KEYS.filter(
+      (k) => !STATE_REGISTRY[k].hasArtifacts,
+    );
+    for (const k of unloaded) {
+      expect(keys).not.toContain(k);
+    }
   });
 
   it('sorts options alphabetically by full state name', () => {
-    const options = buildStateOptions();
-    const names = options.map((o) => o.name);
-    const sorted = [...names].sort((a, b) => a.localeCompare(b));
-    expect(names).toEqual(sorted);
-  });
-
-  it('places Alabama first and Wyoming last (alphabetical)', () => {
-    const options = buildStateOptions();
-    expect(options[0].name).toBe('Alabama');
-    expect(options[options.length - 1].name).toBe('Wyoming');
+    const options = buildStateOptions(['wy', 'ma', 'al', 'tn'] as StateKey[]);
+    expect(options.map((o) => o.name)).toEqual([
+      'Alabama',
+      'Massachusetts',
+      'Tennessee',
+      'Wyoming',
+    ]);
   });
 
   it('exposes registry name and lowercase key for each option', () => {
-    const options = buildStateOptions();
-    const ma = options.find((o) => o.key === 'ma')!;
-    expect(ma.name).toBe(STATE_REGISTRY.ma.name);
-    expect(ma.key).toBe('ma');
+    const options = buildStateOptions(['ma'] as StateKey[]);
+    expect(options[0].name).toBe(STATE_REGISTRY.ma.name);
+    expect(options[0].key).toBe('ma');
   });
 
-  it('includes DC and a sampling of mid-rollout states', () => {
-    const keys = buildStateOptions().map((o) => o.key);
-    expect(keys).toContain('dc');
-    expect(keys).toContain('ca');
-    expect(keys).toContain('fl');
-    expect(keys).toContain('tx');
-    expect(keys).toContain('ny');
+  it('returns empty when no states have artifacts', () => {
+    expect(buildStateOptions([] as StateKey[])).toEqual([]);
   });
 });
 
