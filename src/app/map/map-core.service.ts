@@ -1,9 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import mapboxgl from 'mapbox-gl';
 import { environment } from '../../environments/environment';
+import { computeDefaultBounds } from './default-view';
 
-const MA_CENTER: [number, number] = [-71.8, 42.1];
-const MA_ZOOM = 7.5;
 const OCEAN_NAVY = '#0a1628';
 
 @Injectable({ providedIn: 'root' })
@@ -20,11 +19,12 @@ export class MapCoreService {
   initialize(container: HTMLElement): mapboxgl.Map {
     mapboxgl.accessToken = environment.mapboxToken;
 
+    const { sw, ne } = computeDefaultBounds();
     this.map = new mapboxgl.Map({
       container,
       style: this.styleUrl,
-      center: MA_CENTER,
-      zoom: MA_ZOOM,
+      bounds: [sw, ne],
+      fitBoundsOptions: { padding: 24 },
     });
 
     this.map.addControl(new mapboxgl.NavigationControl(), 'bottom-right');

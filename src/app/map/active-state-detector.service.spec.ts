@@ -18,20 +18,27 @@ describe('ActiveStateDetectorService', () => {
       expect(detectState(35.15, -90.05)).toBe('tn');
     });
 
-    it('should return null for coordinates outside both states', () => {
+    it('should return null for coordinates outside every registered state', () => {
       // Middle of the Atlantic
       expect(detectState(40.0, -60.0)).toBeNull();
-      // Florida
-      expect(detectState(28.0, -82.0)).toBeNull();
-      // Pacific Ocean
-      expect(detectState(37.0, -122.0)).toBeNull();
+      // Mexico (south of TX)
+      expect(detectState(25.0, -100.0)).toBeNull();
+      // Open Pacific (well outside HI bounds)
+      expect(detectState(35.0, -150.0)).toBeNull();
     });
 
     it('should return the correct state for edge coordinates on bounds', () => {
-      // MA north bound
-      expect(detectState(42.89, -71.0)).toBe('ma');
-      // TN south bound
+      // TN south bound — overlaps AL bbox; smallest-area tiebreak picks TN.
       expect(detectState(34.98, -86.0)).toBe('tn');
+      // Memphis sits inside both TN and AR bbox; smallest-area picks TN.
+      expect(detectState(35.15, -90.05)).toBe('tn');
+    });
+
+    it('prefers smaller-bbox states over their larger neighbors', () => {
+      // DC sits inside MD and VA bbox; the smallest-area tiebreak resolves it.
+      expect(detectState(38.9072, -77.0369)).toBe('dc');
+      // RI overlaps MA bbox; smallest-area picks RI.
+      expect(detectState(41.82, -71.41)).toBe('ri');
     });
   });
 });

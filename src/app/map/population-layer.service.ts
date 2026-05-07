@@ -5,7 +5,7 @@ import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import type { Feature, FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 import centroid from '@turf/centroid';
 import type { TractProperties } from './tract-detail';
-import { ALL_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
+import { LOADED_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
 import type { LayerMode } from '../filters/filter.types';
 
 const SOURCE_ID = 'all-tracts';
@@ -141,10 +141,17 @@ export class PopulationLayerService {
 
     this.map = map;
 
-    const requests = ALL_STATE_KEYS.map((key) =>
-      this.http.get<FeatureCollection>(`/assets/data/${STATE_REGISTRY[key].tractFile}`),
-    );
-    const collections = await firstValueFrom(forkJoin(requests));
+    const collections = LOADED_STATE_KEYS.length
+      ? await firstValueFrom(
+          forkJoin(
+            LOADED_STATE_KEYS.map((key) =>
+              this.http.get<FeatureCollection>(
+                `/assets/data/${STATE_REGISTRY[key].tractFile}`,
+              ),
+            ),
+          ),
+        )
+      : [];
     const geojson: FeatureCollection = {
       type: 'FeatureCollection',
       features: collections.flatMap((c) => c.features),

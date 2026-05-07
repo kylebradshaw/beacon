@@ -30,7 +30,7 @@ import { fetchPhysiciansGeoJson } from './physician-fetcher';
 import { loadUtilizationRates } from './utilization-rate-loader';
 import { estimateUtilization } from './utilization-estimator';
 import type { UtilizationEstimate } from './utilization-estimator';
-import { STATE_REGISTRY, ALL_STATE_KEYS } from './state-registry';
+import { STATE_REGISTRY, ALL_STATE_KEYS, LOADED_STATE_KEYS } from './state-registry';
 import type { StateKey } from './state-registry';
 import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 import type { FlatTractProperties, FacilityData, CensusTractData } from './types';
@@ -72,7 +72,7 @@ const CMS_PHYSICIAN_PUF_YEAR = 2023;
 
 function parseStateArg(): StateKey[] {
   const idx = process.argv.indexOf('--state');
-  if (idx === -1 || idx + 1 >= process.argv.length) return ALL_STATE_KEYS;
+  if (idx === -1 || idx + 1 >= process.argv.length) return LOADED_STATE_KEYS;
   const val = process.argv[idx + 1] as string;
   if (!(val in STATE_REGISTRY)) {
     throw new Error(`Unknown state key "${val}". Valid: ${ALL_STATE_KEYS.join(', ')}`);

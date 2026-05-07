@@ -38,8 +38,18 @@ export class ActiveStateDetectorService implements OnDestroy {
   }
 }
 
-/** Pure helper — exported for unit testing without a real map. */
+/**
+ * Pure helper — exported for unit testing without a real map.
+ *
+ * Bounding boxes overlap (NH/MA, AR/TN, MD/VA/DC, …). When several states
+ * contain the point, prefer the one with the smallest bbox area — DC wins
+ * over MD/VA, RI over MA/CT — which approximates point-in-polygon for the
+ * common case without carrying real geometry. Border-straddling points
+ * remain best-effort.
+ */
 export function detectState(lat: number, lng: number): StateKey | null {
+  let best: StateKey | null = null;
+  let bestArea = Number.POSITIVE_INFINITY;
   for (const key of ALL_STATE_KEYS) {
     const { bounds } = STATE_REGISTRY[key];
     if (
@@ -48,8 +58,12 @@ export function detectState(lat: number, lng: number): StateKey | null {
       lng >= bounds.west &&
       lng <= bounds.east
     ) {
-      return key;
+      const area = (bounds.north - bounds.south) * (bounds.east - bounds.west);
+      if (area < bestArea) {
+        bestArea = area;
+        best = key;
+      }
     }
   }
-  return null;
+  return best;
 }

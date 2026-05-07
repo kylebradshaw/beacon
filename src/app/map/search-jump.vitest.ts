@@ -120,8 +120,16 @@ describe('matchState', () => {
     expect(result.center[1]).toBeCloseTo((north + south) / 2);
   });
 
+  it('matches every registered state by abbreviation and full name', () => {
+    // Spot-check a few states added in the 50-state expansion.
+    expect(matchState('California')).not.toBeNull();
+    expect(matchState('CA')).not.toBeNull();
+    expect(matchState('District of Columbia')).not.toBeNull();
+    expect(matchState('DC')).not.toBeNull();
+  });
+
   it('returns null for unknown states', () => {
-    expect(matchState('California')).toBeNull();
+    expect(matchState('Atlantis')).toBeNull();
     expect(matchState('XX')).toBeNull();
   });
 });

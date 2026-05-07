@@ -1,31 +1,83 @@
 import { describe, it, expect } from 'vitest';
-import { STATE_REGISTRY, ALL_STATE_KEYS } from '../state-registry';
+import {
+  STATE_REGISTRY,
+  ALL_STATE_KEYS,
+  LOADED_STATE_KEYS,
+  type StateEntry,
+  type StateKey,
+} from '../state-registry';
 
 describe('StateRegistry', () => {
-  it('contains MA and TN entries', () => {
+  it('contains all 50 states + DC', () => {
+    expect(ALL_STATE_KEYS).toHaveLength(51);
     expect(ALL_STATE_KEYS).toContain('ma');
     expect(ALL_STATE_KEYS).toContain('tn');
-    expect(ALL_STATE_KEYS).toHaveLength(2);
+    expect(ALL_STATE_KEYS).toContain('dc');
+    expect(ALL_STATE_KEYS).toContain('ca');
+    expect(ALL_STATE_KEYS).toContain('hi');
+    expect(ALL_STATE_KEYS).toContain('ak');
   });
 
-  it('MA has correct FIPS and NPI state', () => {
+  it('LOADED_STATE_KEYS lists only states with hasArtifacts=true (currently MA + TN)', () => {
+    expect(LOADED_STATE_KEYS).toContain('ma');
+    expect(LOADED_STATE_KEYS).toContain('tn');
+    expect(LOADED_STATE_KEYS).toHaveLength(2);
+    for (const k of LOADED_STATE_KEYS) {
+      expect(STATE_REGISTRY[k].hasArtifacts).toBe(true);
+    }
+  });
+
+  it('MA has correct FIPS, NPI state, and download adapter', () => {
     const ma = STATE_REGISTRY.ma;
     expect(ma.fips).toBe('25');
     expect(ma.npiState).toBe('MA');
     expect(ma.name).toBe('Massachusetts');
+    expect(ma.adapter).toBe('download');
+    expect(ma.hasArtifacts).toBe(true);
     expect(ma.tractFile).toBe('ma-tracts.geojson');
     expect(ma.facilityFile).toBe('ma-facilities.geojson');
     expect(ma.physicianFile).toBe('ma-physicians.geojson');
   });
 
-  it('TN has correct FIPS and NPI state', () => {
+  it('TN has correct FIPS, NPI state, and npiOnly adapter', () => {
     const tn = STATE_REGISTRY.tn;
     expect(tn.fips).toBe('47');
     expect(tn.npiState).toBe('TN');
     expect(tn.name).toBe('Tennessee');
+    expect(tn.adapter).toBe('npiOnly');
+    expect(tn.hasArtifacts).toBe(true);
     expect(tn.tractFile).toBe('tn-tracts.geojson');
-    expect(tn.facilityFile).toBe('tn-facilities.geojson');
-    expect(tn.physicianFile).toBe('tn-physicians.geojson');
+  });
+
+  it('every entry has the structural fields the ingest pipeline depends on', () => {
+    // Adding a new entry to the registry should be enough for the pipeline
+    // to ingest it — no per-state code branching. This guards that contract.
+    for (const key of ALL_STATE_KEYS) {
+      const e = STATE_REGISTRY[key];
+      expect(e.key).toBe(key);
+      expect(e.fips).toMatch(/^\d{2}$/);
+      expect(e.npiState).toMatch(/^[A-Z]{2}$/);
+      expect(e.name.length).toBeGreaterThan(0);
+      expect(['download', 'scrape', 'manual', 'npiOnly']).toContain(e.adapter);
+      expect(typeof e.hasArtifacts).toBe('boolean');
+      expect(e.tractFile).toBe(`${key}-tracts.geojson`);
+      expect(e.facilityFile).toBe(`${key}-facilities.geojson`);
+      expect(e.physicianFile).toBe(`${key}-physicians.geojson`);
+    }
+  });
+
+  it('newly-registered states default to npiOnly + hasArtifacts=false', () => {
+    // Spot-check three states that were not previously in the registry.
+    for (const key of ['ca', 'fl', 'tx'] as StateKey[]) {
+      const e = STATE_REGISTRY[key];
+      expect(e.adapter).toBe('npiOnly');
+      expect(e.hasArtifacts).toBe(false);
+    }
+  });
+
+  it('FIPS codes are unique across the registry', () => {
+    const fips = ALL_STATE_KEYS.map((k) => STATE_REGISTRY[k].fips);
+    expect(new Set(fips).size).toBe(fips.length);
   });
 
   it('each state has at least one anchor with lat/lng/zoom', () => {
@@ -40,11 +92,20 @@ describe('StateRegistry', () => {
     }
   });
 
-  it('each state has viewport bounds', () => {
+  it('each state has viewport bounds (north>south, east>west except wrap-around AK)', () => {
     for (const key of ALL_STATE_KEYS) {
       const { bounds } = STATE_REGISTRY[key];
       expect(bounds.north).toBeGreaterThan(bounds.south);
-      expect(bounds.east).toBeGreaterThan(bounds.west);
+      if (key !== 'ak') {
+        expect(bounds.east).toBeGreaterThan(bounds.west);
+      }
     }
+  });
+
+  it('StateEntry shape exposes adapter for downstream selection', () => {
+    // Type-level + runtime check that adapter is part of the public shape —
+    // future Phase 4 work routes facility-source through this field.
+    const e: StateEntry = STATE_REGISTRY.ma;
+    expect(e.adapter).toBeDefined();
   });
 });

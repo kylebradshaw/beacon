@@ -4,7 +4,7 @@ import { firstValueFrom, forkJoin } from 'rxjs';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import type { FeatureCollection, Feature, Point } from 'geojson';
 import circle from '@turf/circle';
-import { ALL_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
+import { LOADED_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
 
 export type ServiceType = 'adult-daycare' | 'home-health';
 
@@ -71,12 +71,17 @@ export class FacilityLayerService {
 
     this.map = map;
 
-    const requests = ALL_STATE_KEYS.map((key) =>
-      this.http.get<FeatureCollection<Point, FacilityProperties>>(
-        `/assets/data/${STATE_REGISTRY[key].facilityFile}`,
-      ),
-    );
-    const collections = await firstValueFrom(forkJoin(requests));
+    const collections = LOADED_STATE_KEYS.length
+      ? await firstValueFrom(
+          forkJoin(
+            LOADED_STATE_KEYS.map((key) =>
+              this.http.get<FeatureCollection<Point, FacilityProperties>>(
+                `/assets/data/${STATE_REGISTRY[key].facilityFile}`,
+              ),
+            ),
+          ),
+        )
+      : [];
     const geojson: FeatureCollection<Point, FacilityProperties> = {
       type: 'FeatureCollection',
       features: collections.flatMap((c) => c.features),

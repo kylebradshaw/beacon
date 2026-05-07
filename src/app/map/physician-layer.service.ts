@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import type { Feature, FeatureCollection, Point } from 'geojson';
-import { ALL_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
+import { LOADED_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
 
 export type GeriatricTaxonomy = '207QG0300X' | '363LG0600X' | '364SG0600X';
 
@@ -82,7 +82,14 @@ export class PhysicianLayerService {
   load(): Promise<void> {
     if (this.loadPromise) return this.loadPromise;
 
-    const requests = ALL_STATE_KEYS.map((key) =>
+    if (LOADED_STATE_KEYS.length === 0) {
+      this.features = [];
+      this.loaded.set(true);
+      this.loadPromise = Promise.resolve();
+      return this.loadPromise;
+    }
+
+    const requests = LOADED_STATE_KEYS.map((key) =>
       this.http.get<FeatureCollection<Point, PhysicianFeatureProperties>>(
         `/assets/data/${STATE_REGISTRY[key].physicianFile}`,
       ),
