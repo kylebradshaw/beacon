@@ -1,0 +1,102 @@
+{
+  "$schema": "./state-rollout-priority.schema.json",
+  "comment": "Ordered priority queue for DPH adapter onboarding. Driven by Dioun's M&A list — re-order as the pipeline shifts. The frontend does not consume this file; ingest order does. See .claude/plan/dph-adapter-onboarding.md.",
+  "queue": [
+    {
+      "state": "ma",
+      "status": "live",
+      "adapter": "download",
+      "source": "https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities",
+      "owner": "consultant",
+      "notes": "Reference flow. Excel download + NPI Registry. Golden Way (Waltham) acquisition target."
+    },
+    {
+      "state": "tn",
+      "status": "live",
+      "adapter": "npiOnly",
+      "source": "npi-registry",
+      "owner": "consultant",
+      "notes": "No equivalent statewide DPH excel surfaced. NPI-only tier is acceptable until a TN DPH source is found."
+    },
+    {
+      "state": "fl",
+      "status": "next",
+      "adapter": "npiOnly",
+      "source": "npi-registry",
+      "owner": "unassigned",
+      "notes": "High 65+ population, frequent elder-care M&A. Onboard via npiOnly first; upgrade to download when FL AHCA list is sourced."
+    },
+    {
+      "state": "ca",
+      "status": "queued",
+      "adapter": "manual",
+      "source": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/Pages/Adult-Day-Health-Care.aspx",
+      "owner": "unassigned",
+      "notes": "CDPH publishes ADHC roster as a PDF; manual CSV extract per refresh until a download URL is exposed."
+    },
+    {
+      "state": "tx",
+      "status": "queued",
+      "adapter": "scrape",
+      "source": "https://www.hhs.texas.gov/providers/long-term-care-providers/day-activity-health-services-dahs",
+      "owner": "unassigned",
+      "notes": "HHSC publishes a searchable provider directory; scraping required."
+    },
+    {
+      "state": "ny",
+      "status": "queued",
+      "adapter": "download",
+      "source": "https://health.data.ny.gov/Health/",
+      "owner": "unassigned",
+      "notes": "NY DOH Open Data hosts adult day health care center registry as CSV. Probable easiest non-MA download."
+    },
+    {
+      "state": "pa",
+      "status": "queued",
+      "adapter": "scrape",
+      "source": "https://www.aging.pa.gov/aging-services/Pages/Adult-Day-Services.aspx",
+      "owner": "unassigned",
+      "notes": "PA Department of Aging publishes provider list — needs scraping."
+    },
+    {
+      "state": "nj",
+      "status": "queued",
+      "adapter": "npiOnly",
+      "source": "npi-registry",
+      "owner": "unassigned",
+      "notes": "Start npi-only; NJ DOH adult day list is published but format varies year-to-year."
+    },
+    {
+      "state": "az",
+      "status": "queued",
+      "adapter": "npiOnly",
+      "source": "npi-registry",
+      "owner": "unassigned",
+      "notes": "Snowbird state; high elder population. AZ DHS adult day list is buried in a portal — defer download adapter."
+    },
+    {
+      "state": "il",
+      "status": "queued",
+      "adapter": "npiOnly",
+      "source": "npi-registry",
+      "owner": "unassigned",
+      "notes": "Aging Disability Resource Network publishes a list but in PDF form — manual adapter eventually."
+    },
+    {
+      "state": "oh",
+      "status": "queued",
+      "adapter": "npiOnly",
+      "source": "npi-registry",
+      "owner": "unassigned",
+      "notes": "ODH adult day services list is published quarterly. Could move to download with stable URL."
+    },
+    {
+      "state": "ga",
+      "status": "queued",
+      "adapter": "npiOnly",
+      "source": "npi-registry",
+      "owner": "unassigned",
+      "notes": "DCH licensure data accessible via DPH portal; npi-only acceptable until M&A activity warrants deeper integration."
+    }
+  ]
+}
