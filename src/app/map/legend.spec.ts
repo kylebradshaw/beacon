@@ -1,15 +1,48 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LegendComponent } from './legend';
 import { FilterService } from '../filters/filter.service';
+import { ActiveStateDetectorService } from './active-state-detector.service';
+import { DataQualityService } from './data-quality.service';
+import type { DataQuality } from './data-quality.helpers';
+import type { StateKey } from '../state-registry';
+
+function maManifest(overrides: Partial<DataQuality> = {}): DataQuality {
+  return {
+    state: 'ma',
+    adapter: 'download',
+    tier: 'full',
+    sources: [
+      { kind: 'dph', ok: true, count: 142 },
+      { kind: 'npi', ok: true, count: 88 },
+    ],
+    lastRefresh: new Date(Date.now() - 2 * 24 * 60 * 60_000).toISOString(),
+    warnings: [],
+    ...overrides,
+  };
+}
 
 describe('LegendComponent', () => {
   let fixture: ComponentFixture<LegendComponent>;
   let component: LegendComponent;
   let filters: FilterService;
+  let activeState: { activeState: ReturnType<typeof signal<StateKey | null>> };
+  let dataQuality: { get: ReturnType<typeof vi.fn>; byState: ReturnType<typeof signal> };
 
   beforeEach(async () => {
+    activeState = { activeState: signal<StateKey | null>(null) };
+    const byState = signal<ReadonlyMap<StateKey, DataQuality>>(new Map());
+    dataQuality = {
+      get: vi.fn((key: StateKey | null) => (key ? byState().get(key) ?? null : null)),
+      byState,
+    };
+
     await TestBed.configureTestingModule({
       imports: [LegendComponent],
+      providers: [
+        { provide: ActiveStateDetectorService, useValue: activeState },
+        { provide: DataQualityService, useValue: dataQuality },
+      ],
     }).compileComponents();
 
     filters = TestBed.inject(FilterService);
@@ -85,8 +118,6 @@ describe('LegendComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     const legend = el.querySelector('.legend') as HTMLElement;
     expect(legend).toBeTruthy();
-    // The overlay card directive should provide themed styling via Tailwind classes
-    // Verify the card-foreground token is inherited (no inline hex color)
     const title = el.querySelector('.title') as HTMLElement;
     expect(title).toBeTruthy();
   });
@@ -113,5 +144,109 @@ describe('LegendComponent', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.subtitle')?.textContent).toContain('People per tract');
+  });
+
+  // Phase 5 — data-quality row
+  describe('data-quality row', () => {
+    function setActive(key: StateKey, dq: DataQuality | null): void {
+      const byState = new Map<StateKey, DataQuality>();
+      if (dq) byState.set(key, dq);
+      dataQuality.byState.set(byState);
+      dataQuality.get.mockImplementation((k: StateKey | null) =>
+        k ? byState.get(k) ?? null : null,
+      );
+      activeState.activeState.set(key);
+      fixture.detectChanges();
+    }
+
+    it('does not render the data-quality row when no active state is set', () => {
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.data-quality')).toBeNull();
+    });
+
+    it('does not render the row when active state has no manifest yet', () => {
+      activeState.activeState.set('ma');
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.data-quality')).toBeNull();
+    });
+
+    it('renders the state name and full-tier badge for MA', () => {
+      setActive('ma', maManifest());
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.state-name')?.textContent).toContain('Massachusetts');
+      const badge = el.querySelector('.tier-badge');
+      expect(badge).toBeTruthy();
+      expect(badge?.textContent).toContain('Full coverage');
+      expect(badge?.classList.contains('tier-full')).toBe(true);
+    });
+
+    it('renders npi-only badge with the right variant class for TN', () => {
+      setActive('tn', {
+        state: 'tn',
+        adapter: 'npiOnly',
+        tier: 'npi-only',
+        sources: [{ kind: 'npi', ok: true, count: 56 }],
+        lastRefresh: new Date().toISOString(),
+        warnings: [],
+      });
+      const el: HTMLElement = fixture.nativeElement;
+      const badge = el.querySelector('.tier-badge');
+      expect(badge?.textContent).toContain('NPI-only');
+      expect(badge?.classList.contains('tier-npi-only')).toBe(true);
+    });
+
+    it('renders unavailable badge when tier is unavailable', () => {
+      setActive('ma', maManifest({ tier: 'unavailable' }));
+      const el: HTMLElement = fixture.nativeElement;
+      const badge = el.querySelector('.tier-badge');
+      expect(badge?.textContent).toContain('Unavailable');
+      expect(badge?.classList.contains('tier-unavailable')).toBe(true);
+    });
+
+    it('renders the relative refresh line', () => {
+      setActive('ma', maManifest());
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.dq-refresh')?.textContent).toContain('Updated');
+      expect(el.querySelector('.dq-refresh')?.textContent).toContain('ago');
+    });
+
+    it('renders the plain-language tier explanation', () => {
+      setActive('ma', maManifest({ tier: 'npi-only' }));
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.dq-explanation')?.textContent?.toLowerCase()).toContain(
+        'capacity',
+      );
+    });
+
+    it('does not render warnings when warnings is empty', () => {
+      setActive('ma', maManifest({ warnings: [] }));
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.dq-warnings')).toBeNull();
+    });
+
+    it('renders warning count when warnings is non-empty', () => {
+      setActive('ma', maManifest({ warnings: ['npi: rate limited', 'cms: 404'] }));
+      const el: HTMLElement = fixture.nativeElement;
+      const warn = el.querySelector('.dq-warnings');
+      expect(warn).toBeTruthy();
+      expect(warn?.textContent).toContain('2 warnings');
+      expect(warn?.getAttribute('title')).toContain('npi: rate limited');
+      expect(warn?.getAttribute('title')).toContain('cms: 404');
+    });
+
+    it('uses singular "warning" for a single warning', () => {
+      setActive('ma', maManifest({ warnings: ['only one'] }));
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.dq-warnings')?.textContent).toContain('1 warning');
+      expect(el.querySelector('.dq-warnings')?.textContent).not.toContain('warnings');
+    });
+
+    it('badge title attribute is the tier explanation (tooltip)', () => {
+      setActive('ma', maManifest({ tier: 'partial' }));
+      const el: HTMLElement = fixture.nativeElement;
+      const title = el.querySelector('.tier-badge')?.getAttribute('title');
+      expect(title?.toLowerCase()).toContain('one of');
+    });
   });
 });

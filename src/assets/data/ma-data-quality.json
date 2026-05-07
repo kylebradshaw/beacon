@@ -1,0 +1,24 @@
+{
+  "state": "ma",
+  "adapter": "download",
+  "tier": "full",
+  "sources": [
+    {
+      "kind": "dph",
+      "ok": true,
+      "count": 190
+    },
+    {
+      "kind": "npi",
+      "ok": true,
+      "count": 250
+    },
+    {
+      "kind": "cms-home-health",
+      "ok": true,
+      "count": 120
+    }
+  ],
+  "lastRefresh": "2026-05-04T15:05:38.000Z",
+  "warnings": []
+}

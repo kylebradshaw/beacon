@@ -1,0 +1,19 @@
+{
+  "state": "tn",
+  "adapter": "npiOnly",
+  "tier": "npi-only",
+  "sources": [
+    {
+      "kind": "npi",
+      "ok": true,
+      "count": 210
+    },
+    {
+      "kind": "cms-home-health",
+      "ok": true,
+      "count": 80
+    }
+  ],
+  "lastRefresh": "2026-05-04T15:05:38.000Z",
+  "warnings": []
+}

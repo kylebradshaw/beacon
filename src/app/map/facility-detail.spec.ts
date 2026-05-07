@@ -99,4 +99,48 @@ describe('FacilityDetailComponent', () => {
     expect(highlight).toBeTruthy();
     expect(highlight?.textContent).toContain('65+');
   });
+
+  describe('capacity unknown — NPI-only / source-driven', () => {
+    function freshFixtureWith(facility: FacilityProperties): ComponentFixture<FacilityDetailComponent> {
+      const f = TestBed.createComponent(FacilityDetailComponent);
+      f.componentInstance.facility = facility;
+      f.detectChanges();
+      return f;
+    }
+
+    it('renders the unknown branch when source is npi, even with non-zero capacity', () => {
+      // shouldn't appear — NPI doesn't publish capacity
+      const f = freshFixtureWith({ ...MOCK_FACILITY, source: 'npi', capacity: 30 });
+      const el: HTMLElement = f.nativeElement;
+      const unknown = el.querySelector('.metric.unknown');
+      expect(unknown).toBeTruthy();
+      expect(unknown?.querySelector('.metric-value')?.textContent?.trim()).toBe('—');
+      expect(unknown?.getAttribute('title')?.toLowerCase()).toContain('npi registry');
+    });
+
+    it('renders the unknown branch when capacity is 0 and source is unset', () => {
+      const f = freshFixtureWith({ ...MOCK_FACILITY, capacity: 0 });
+      expect(f.nativeElement.querySelector('.metric.unknown')).toBeTruthy();
+    });
+
+    it('uses an NPI-specific tooltip when source is npi', () => {
+      component.facility = { ...MOCK_FACILITY, source: 'npi', capacity: 0 };
+      expect(component.capacityUnknown).toBe(true);
+      expect(component.capacityUnknownNote.toLowerCase()).toContain('npi registry');
+    });
+
+    it('uses a generic tooltip when capacity is 0 and source is not npi', () => {
+      component.facility = { ...MOCK_FACILITY, capacity: 0 };
+      expect(component.capacityUnknown).toBe(true);
+      expect(component.capacityUnknownNote.toLowerCase()).not.toContain('npi registry');
+    });
+
+    it('renders the credible-capacity branch for dph-sourced facility with capacity', () => {
+      component.facility = { ...MOCK_FACILITY, source: 'dph', capacity: 40 };
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.metric.unknown')).toBeNull();
+      expect(el.querySelector('.metric-value')?.textContent?.trim()).toBe('40');
+    });
+  });
 });

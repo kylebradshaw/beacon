@@ -8,6 +8,15 @@ import {
 } from '../filters/filter.types';
 import { COLOR_RAMP, HOMECARE_RAMPS, ELIGIBLE_COLOR_RAMP } from './population-layer.service';
 import { HlmOverlayCard } from '../ui/overlay-card';
+import { ActiveStateDetectorService } from './active-state-detector.service';
+import { DataQualityService } from './data-quality.service';
+import { STATE_REGISTRY, type StateKey } from '../state-registry';
+import {
+  badgeVariant,
+  formatRelativeRefresh,
+  tierExplanation,
+  tierLabel,
+} from './data-quality.helpers';
 
 function formatStop(n: number): string {
   if (n >= 1000) return `${n / 1000}k`;
@@ -42,6 +51,28 @@ const HOMECARE_SUBTITLES: Record<string, string> = {
   imports: [HlmOverlayCard],
   template: `
     <div class="legend" hlmOverlayCard>
+      @if (dataQuality(); as dq) {
+        <div class="data-quality">
+          <div class="dq-row">
+            <span class="state-name">{{ stateName() }}</span>
+            <span
+              class="tier-badge"
+              [class]="'tier-badge tier-' + dq.tierVariant"
+              [title]="dq.explanation"
+            >{{ dq.label }}</span>
+          </div>
+          <div class="dq-meta">
+            <span class="dq-refresh">Updated {{ dq.refresh }}</span>
+            @if (dq.warningCount > 0) {
+              <span
+                class="dq-warnings"
+                [title]="dq.warningsJoined"
+              >{{ dq.warningCount }} warning{{ dq.warningCount === 1 ? '' : 's' }}</span>
+            }
+          </div>
+          <div class="dq-explanation">{{ dq.explanation }}</div>
+        </div>
+      }
       <div class="title">{{ title() }}</div>
       <div class="subtitle">{{ subtitle() }}</div>
       <div class="bar" [style.background]="gradient()"></div>
@@ -56,6 +87,8 @@ const HOMECARE_SUBTITLES: Record<string, string> = {
 })
 export class LegendComponent {
   private filters = inject(FilterService);
+  private activeStateDetector = inject(ActiveStateDetectorService);
+  private dataQualityService = inject(DataQualityService);
 
   private activeRamp = computed(() => {
     const mode = this.filters.layerMode();
@@ -97,5 +130,30 @@ export class LegendComponent {
     }
     const age = this.filters.ageBracket();
     return `Population ${AGE_LABEL.get(age) ?? age}`;
+  });
+
+  readonly stateName = computed<string>(() => {
+    const key = this.activeStateDetector.activeState();
+    if (!key) return '';
+    return STATE_REGISTRY[key as StateKey]?.name ?? '';
+  });
+
+  /**
+   * Composed view-model for the data-quality row. Returns null when there
+   * is no active state or no manifest has been fetched yet — the template
+   * suppresses the row entirely in that case rather than rendering a stub.
+   */
+  readonly dataQuality = computed(() => {
+    const key = this.activeStateDetector.activeState();
+    const dq = this.dataQualityService.get(key);
+    if (!dq) return null;
+    return {
+      tierVariant: badgeVariant(dq.tier),
+      label: tierLabel(dq.tier),
+      explanation: tierExplanation(dq.tier),
+      refresh: formatRelativeRefresh(dq.lastRefresh),
+      warningCount: dq.warnings.length,
+      warningsJoined: dq.warnings.join(' · '),
+    };
   });
 }

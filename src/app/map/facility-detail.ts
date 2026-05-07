@@ -33,6 +33,23 @@ export class FacilityDetailComponent {
     return `https://npiregistry.cms.hhs.gov/provider-view/${this.facility.npi}`;
   }
 
+  /**
+   * NPI Registry doesn't publish licensed capacity, so any facility sourced
+   * from NPI is treated as capacity-unknown regardless of the numeric value.
+   * For the rare DPH/CMS-sourced row with a recorded zero, fall back to the
+   * same display so we never paint "0" as a credible capacity.
+   */
+  get capacityUnknown(): boolean {
+    return this.facility.source === 'npi' || this.facility.capacity === 0;
+  }
+
+  get capacityUnknownNote(): string {
+    if (this.facility.source === 'npi') {
+      return 'Capacity is not published by the NPI Registry. Confirm against the state licensure list before pitching.';
+    }
+    return 'No capacity recorded for this facility. Confirm before pitching.';
+  }
+
   get activePop(): number {
     const r = this.activeRadius ?? 10;
     if (r === 5) return this.facility.pop65plus_5mi;

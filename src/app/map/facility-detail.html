@@ -11,15 +11,15 @@
   </div>
   <a class="address" [href]="mapsUrl" target="_blank" rel="noopener">{{ facility.address }}, {{ facility.city }} {{ facility.zip }} ↗</a>
   <div class="metrics">
-    @if (facility.capacity > 0) {
+    @if (capacityUnknown) {
+      <div class="metric unknown" [title]="capacityUnknownNote">
+        <span class="metric-label">Capacity</span>
+        <span class="metric-value">—</span>
+      </div>
+    } @else {
       <div class="metric">
         <span class="metric-label">Capacity</span>
         <span class="metric-value">{{ facility.capacity }}</span>
-      </div>
-    } @else {
-      <div class="metric unknown" title="Capacity is only published in the MA DPH license list. This facility is NPI-only.">
-        <span class="metric-label">Capacity</span>
-        <span class="metric-value">—</span>
       </div>
     }
     <div class="metric highlight">
