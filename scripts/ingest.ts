@@ -22,16 +22,15 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 import { fetchCensusData } from './census-fetcher';
 import { fetchTractGeometries } from './geometry-fetcher';
 import { buildTractGeoJson } from './geojson-builder';
-import { fetchFacilities } from './facility-fetcher';
-import { fetchNpiFacilities } from './npi-fetcher';
 import { buildFacilityGeoJson } from './facility-builder';
-import { fetchHomeHealthFacilities } from './home-health-fetcher';
 import { fetchPhysiciansGeoJson } from './physician-fetcher';
 import { loadUtilizationRates } from './utilization-rate-loader';
 import { estimateUtilization } from './utilization-estimator';
 import type { UtilizationEstimate } from './utilization-estimator';
 import { STATE_REGISTRY, ALL_STATE_KEYS, LOADED_STATE_KEYS } from './state-registry';
 import type { StateKey } from './state-registry';
+import { runFacilityAdapter } from './facility-fetcher-adapter';
+import { buildUnavailableDataQuality, type DataQuality } from './data-quality';
 import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 import type { FlatTractProperties, FacilityData, CensusTractData } from './types';
 
@@ -65,15 +64,36 @@ const CMS_DOCTORS_CLINICIANS_PATH = resolve(
   'data',
   'cms-doctors-and-clinicians.csv',
 );
+const MANUAL_CSV_DIR = resolve(__dirname, '..', 'data', 'manual-licensure');
 
 // CMS Medicare Physician & Other Practitioners "by Provider" PUF is one CSV
 // per calendar year and the file itself has no Year column. Bump when refreshing.
 const CMS_PHYSICIAN_PUF_YEAR = 2023;
 
-function parseStateArg(): StateKey[] {
-  const idx = process.argv.indexOf('--state');
-  if (idx === -1 || idx + 1 >= process.argv.length) return LOADED_STATE_KEYS;
-  const val = process.argv[idx + 1] as string;
+/**
+ * Parse `--state X` (single) or `--states a,b,c` (comma-separated). Both
+ * forms are supported; `--states` wins when both are present. With no flag,
+ * default to `LOADED_STATE_KEYS` (states with published artifacts).
+ */
+export function parseStateArg(argv: readonly string[] = process.argv): StateKey[] {
+  const multiIdx = argv.indexOf('--states');
+  if (multiIdx !== -1 && multiIdx + 1 < argv.length) {
+    const raw = argv[multiIdx + 1] as string;
+    const vals = raw.split(',').map((s) => s.trim()).filter(Boolean);
+    if (vals.length === 0) {
+      throw new Error(`--states value is empty. Example: --states ma,tn`);
+    }
+    for (const v of vals) {
+      if (!(v in STATE_REGISTRY)) {
+        throw new Error(`Unknown state key "${v}". Valid: ${ALL_STATE_KEYS.join(', ')}`);
+      }
+    }
+    return vals as StateKey[];
+  }
+
+  const idx = argv.indexOf('--state');
+  if (idx === -1 || idx + 1 >= argv.length) return LOADED_STATE_KEYS;
+  const val = argv[idx + 1] as string;
   if (!(val in STATE_REGISTRY)) {
     throw new Error(`Unknown state key "${val}". Valid: ${ALL_STATE_KEYS.join(', ')}`);
   }
@@ -110,6 +130,47 @@ function buildEstimates(
   return estimates;
 }
 
+function loadAdapterContext(entry: ReturnType<typeof entryFor>) {
+  const ctx: {
+    dphExcel: ArrayBuffer | null;
+    manualCsvText: string | null;
+    cmsHomeHealthCsvText: string | null;
+  } = { dphExcel: null, manualCsvText: null, cmsHomeHealthCsvText: null };
+
+  if (entry.adapter === 'download') {
+    if (entry.key === 'ma' && existsSync(DPH_EXCEL_PATH)) {
+      const buf = readFileSync(DPH_EXCEL_PATH);
+      ctx.dphExcel = buf.buffer.slice(
+        buf.byteOffset,
+        buf.byteOffset + buf.byteLength,
+      ) as ArrayBuffer;
+    }
+  }
+  if (entry.adapter === 'manual') {
+    const manualPath = resolve(MANUAL_CSV_DIR, `${entry.key}.csv`);
+    if (existsSync(manualPath)) {
+      ctx.manualCsvText = readFileSync(manualPath, 'utf-8');
+    }
+  }
+  if (existsSync(CMS_HH_PATH)) {
+    ctx.cmsHomeHealthCsvText = readFileSync(CMS_HH_PATH, 'utf-8');
+  }
+  return ctx;
+}
+
+function entryFor(stateKey: StateKey) {
+  return STATE_REGISTRY[stateKey];
+}
+
+function writeDataQuality(stateKey: StateKey, dq: DataQuality): void {
+  const entry = STATE_REGISTRY[stateKey];
+  const out = resolve(OUTPUT_DIR, entry.dataQualityFile);
+  writeFileSync(out, JSON.stringify(dq, null, 2));
+  console.log(
+    `  Wrote data-quality manifest (tier=${dq.tier}, ${dq.sources.length} source(s)) to ${out}`,
+  );
+}
+
 async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
   const entry = STATE_REGISTRY[stateKey];
   console.log(`\n=== ${entry.name} (${stateKey.toUpperCase()}, FIPS ${entry.fips}) ===\n`);
@@ -137,53 +198,41 @@ async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
   const tractSizeMb = (Buffer.byteLength(JSON.stringify(tractGeojson)) / 1_048_576).toFixed(1);
   console.log(`  File size: ${tractSizeMb} MB`);
 
-  const allFacilities: FacilityData[] = [];
+  console.log(`\n[5/8] Fetching facilities via "${entry.adapter}" adapter...`);
+  const adapterCtx = loadAdapterContext(entry);
 
-  // DPH Excel is MA-only
-  if (stateKey === 'ma') {
-    if (existsSync(DPH_EXCEL_PATH)) {
-      console.log('\n[5/7] Parsing DPH facility Excel + geocoding...');
-      const excelBuffer = readFileSync(DPH_EXCEL_PATH);
-      const dph = await fetchFacilities(excelBuffer.buffer as ArrayBuffer);
-      console.log(`  Got ${dph.length} geocoded DPH facilities`);
-      allFacilities.push(...dph);
-    } else if (process.env['BEACON_ALLOW_NPI_ONLY'] === '1') {
-      console.warn(
-        `\n[5/7] WARNING: DPH Excel not found at ${DPH_EXCEL_PATH}. ` +
-          `Proceeding NPI-only because BEACON_ALLOW_NPI_ONLY=1 is set. ` +
-          `Facility capacity will be 0 for every record.`,
-      );
-    } else {
-      console.error(
-        `\n[5/7] ERROR: DPH Excel not found at ${DPH_EXCEL_PATH}\n` +
-          `\n` +
-          `  The NPI Registry does not publish licensed capacity. Without the DPH list,\n` +
-          `  every facility's capacity will be 0 and the site feasibility calculator will\n` +
-          `  be meaningless.\n` +
-          `\n` +
-          `  Download "Adult Day Health" facilities from:\n` +
-          `    https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities\n` +
-          `  and save the Excel file to:\n` +
-          `    ${DPH_EXCEL_PATH}\n` +
-          `\n` +
-          `  To proceed NPI-only anyway (not recommended), rerun with BEACON_ALLOW_NPI_ONLY=1.\n`,
-      );
-      process.exit(1);
-    }
+  // For MA in download mode without the DPH file, surface the same actionable
+  // error that prior MA-hardcoded ingest emitted, unless BEACON_ALLOW_NPI_ONLY=1.
+  if (
+    entry.adapter === 'download' &&
+    stateKey === 'ma' &&
+    adapterCtx.dphExcel == null &&
+    process.env['BEACON_ALLOW_NPI_ONLY'] !== '1'
+  ) {
+    console.error(
+      `\n[5/8] ERROR: DPH Excel not found at ${DPH_EXCEL_PATH}\n` +
+        `\n` +
+        `  The NPI Registry does not publish licensed capacity. Without the DPH list,\n` +
+        `  every facility's capacity will be 0 and the site feasibility calculator will\n` +
+        `  be meaningless.\n` +
+        `\n` +
+        `  Download "Adult Day Health" facilities from:\n` +
+        `    https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities\n` +
+        `  and save the Excel file to:\n` +
+        `    ${DPH_EXCEL_PATH}\n` +
+        `\n` +
+        `  To proceed NPI-only anyway (not recommended), rerun with BEACON_ALLOW_NPI_ONLY=1.\n`,
+    );
+    throw new Error('DPH Excel missing for MA download adapter');
   }
 
-  console.log('\n[6/8] Fetching NPI Registry facilities...');
-  const npi = await fetchNpiFacilities(entry.npiState);
-  console.log(`  Got ${npi.length} geocoded NPI facilities`);
-  allFacilities.push(...npi);
+  const adapterResult = await runFacilityAdapter(entry, adapterCtx);
+  const allFacilities = adapterResult.facilities;
 
-  if (existsSync(CMS_HH_PATH)) {
-    console.log('\n[7/8] Fetching CMS Home Health agency facilities...');
-    const hh = await fetchHomeHealthFacilities(CMS_HH_PATH, entry.npiState);
-    console.log(`  Got ${hh.length} geocoded home health facilities`);
-    allFacilities.push(...hh);
-  } else {
-    console.warn(`\n[7/8] CMS Home Health CSV not found at ${CMS_HH_PATH} — skipping`);
+  for (const src of adapterResult.dataQuality.sources) {
+    const status = src.ok ? 'ok' : 'failed';
+    const note = src.note ? ` — ${src.note}` : '';
+    console.log(`  [${src.kind}] ${status}, ${src.count} facilities${note}`);
   }
 
   const merged = dedupeFacilities(allFacilities);
@@ -230,6 +279,9 @@ async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
     Buffer.byteLength(JSON.stringify(physicianGeojson)) / 1024
   ).toFixed(1);
   console.log(`  File size: ${physicianSizeKb} KB`);
+
+  console.log('\n[+] Writing data-quality manifest...');
+  writeDataQuality(stateKey, adapterResult.dataQuality);
 }
 
 async function main() {
@@ -244,14 +296,54 @@ async function main() {
   const states = parseStateArg();
   console.log(`States to ingest: ${states.map((s) => s.toUpperCase()).join(', ')}`);
 
+  const failures: Array<{ state: StateKey; error: unknown }> = [];
+
   for (const stateKey of states) {
-    await ingestState(stateKey, apiKey);
+    try {
+      await ingestState(stateKey, apiKey);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`\n!! ${stateKey.toUpperCase()} ingest failed: ${message}`);
+      failures.push({ state: stateKey, error: err });
+
+      // Emit an `unavailable` data-quality manifest so downstream consumers
+      // (manifest builder, frontend Phase 5 badges) see a documented failure
+      // rather than a missing file.
+      mkdirSync(OUTPUT_DIR, { recursive: true });
+      const dq = buildUnavailableDataQuality({
+        state: stateKey,
+        adapter: STATE_REGISTRY[stateKey].adapter,
+        reason: `Ingest threw: ${message}`,
+      });
+      try {
+        writeDataQuality(stateKey, dq);
+      } catch (writeErr) {
+        console.error(`  (also failed to write fallback data-quality.json: ${writeErr})`);
+      }
+    }
+  }
+
+  if (failures.length > 0) {
+    console.error(
+      `\n${failures.length} state(s) failed but pipeline continued: ` +
+        failures.map((f) => f.state.toUpperCase()).join(', '),
+    );
+    console.log('\nDone (with errors).');
+    process.exit(1);
   }
 
   console.log('\nDone.');
 }
 
-main().catch((err) => {
-  console.error('Ingestion failed:', err);
-  process.exit(1);
-});
+// Only auto-run when invoked directly (e.g. `pnpm ingest`). Importing this
+// module from tests should not start ingestion.
+const invokedAsScript =
+  process.argv[1] !== undefined &&
+  fileURLToPath(import.meta.url) === resolve(process.argv[1]);
+
+if (invokedAsScript) {
+  main().catch((err) => {
+    console.error('Ingestion failed:', err);
+    process.exit(1);
+  });
+}

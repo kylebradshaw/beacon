@@ -37,6 +37,7 @@ describe('StateRegistry', () => {
     expect(ma.tractFile).toBe('ma-tracts.geojson');
     expect(ma.facilityFile).toBe('ma-facilities.geojson');
     expect(ma.physicianFile).toBe('ma-physicians.geojson');
+    expect(ma.dataQualityFile).toBe('ma-data-quality.json');
   });
 
   it('TN has correct FIPS, NPI state, and npiOnly adapter', () => {
@@ -63,6 +64,7 @@ describe('StateRegistry', () => {
       expect(e.tractFile).toBe(`${key}-tracts.geojson`);
       expect(e.facilityFile).toBe(`${key}-facilities.geojson`);
       expect(e.physicianFile).toBe(`${key}-physicians.geojson`);
+      expect(e.dataQualityFile).toBe(`${key}-data-quality.json`);
     }
   });
 

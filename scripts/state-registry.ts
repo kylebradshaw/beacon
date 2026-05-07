@@ -20,6 +20,7 @@ export interface StateEntry {
   tractFile: string;
   facilityFile: string;
   physicianFile: string;
+  dataQualityFile: string;
 }
 
 function entry(args: {
@@ -45,6 +46,7 @@ function entry(args: {
     tractFile: `${k}-tracts.geojson`,
     facilityFile: `${k}-facilities.geojson`,
     physicianFile: `${k}-physicians.geojson`,
+    dataQualityFile: `${k}-data-quality.json`,
   };
 }
 
