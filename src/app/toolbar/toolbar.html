@@ -2,6 +2,7 @@
   <span class="wordmark font-serif">Beacon</span>
 
   <app-search-jump />
+  <app-state-picker />
 
   <!-- Desktop filters (hidden below lg) -->
   <div class="filters">
@@ -192,6 +193,12 @@
 
           <!-- Mobile filter controls (stacked vertically) -->
           <div class="mobile-filters">
+            <!-- State picker -->
+            <div class="mobile-filter-group">
+              <span class="mobile-filter-label">State</span>
+              <app-state-picker />
+            </div>
+
             <!-- Layer mode -->
             <div class="mobile-filter-group" brnPopover brnSelect [value]="filters.layerMode()" (valueChange)="onLayerModeChange($event)" [itemToString]="layerModeToString" hlmSelect>
               <span class="mobile-filter-label" hlmSelectLabel>Mode</span>

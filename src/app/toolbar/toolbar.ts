@@ -33,6 +33,7 @@ import { HlmSelectImports } from '../ui/select';
 import { HlmSlider } from '../ui/slider';
 import { HlmSheetContent, HlmSheetOverlay, HlmSheetTitle, HlmSheetClose } from '../ui/sheet';
 import { SearchJumpComponent } from './search-jump';
+import { StatePickerComponent } from './state-picker';
 
 const THEME_KEY = 'beacon-theme';
 
@@ -69,6 +70,7 @@ const LAYER_MODE_LABEL_MAP = new Map(LAYER_MODE_OPTIONS.map((o) => [o.value, o.l
     HlmSheetTitle,
     HlmSheetClose,
     SearchJumpComponent,
+    StatePickerComponent,
   ],
   templateUrl: './toolbar.html',
   styleUrl: './toolbar.scss',
