@@ -178,6 +178,133 @@ describe('FacilityLayerService.loadState', () => {
   });
 });
 
+describe('PopulationLayerService.addToMap seedKeys', () => {
+  function fakeMap() {
+    return {
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+      getStyle: vi.fn().mockReturnValue({ layers: [] }),
+      on: vi.fn(),
+      getCanvas: vi.fn().mockReturnValue({ style: {} }),
+      getSource: vi.fn().mockReturnValue({ setData: vi.fn() }),
+    };
+  }
+
+  it('with explicit seed=[] does not fetch any state on bootstrap', async () => {
+    const http = makeHttpStub(() => emptyTracts());
+    const service = new PopulationLayerService(http as never);
+
+    await service.addToMap(fakeMap() as never, []);
+
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
+  it('with seed=["ma"] fetches only ma, not tn', async () => {
+    const http = makeHttpStub(() => emptyTracts());
+    const service = new PopulationLayerService(http as never);
+
+    await service.addToMap(fakeMap() as never, ['ma']);
+
+    const urls = http.get.mock.calls.map((c) => String(c[0]));
+    expect(urls.some((u) => u.endsWith(STATE_REGISTRY['ma'].tractFile))).toBe(true);
+    expect(urls.some((u) => u.endsWith(STATE_REGISTRY['tn'].tractFile))).toBe(false);
+  });
+
+  it('post-bootstrap loadState for an unseeded LOADED state fires exactly one fetch', async () => {
+    const http = makeHttpStub(() => emptyTracts());
+    const service = new PopulationLayerService(http as never);
+
+    await service.addToMap(fakeMap() as never, ['ma']);
+    expect(http.get.mock.calls.length).toBe(1);
+
+    // tn was NOT in the seed; lazy-loading it via loadState should fetch once.
+    await service.loadState('tn');
+    const tnHits = http.get.mock.calls.filter((c) =>
+      String(c[0]).endsWith(STATE_REGISTRY['tn'].tractFile),
+    );
+    expect(tnHits.length).toBe(1);
+
+    // And re-calling loadState('tn') is still idempotent.
+    await service.loadState('tn');
+    const tnHitsAfter = http.get.mock.calls.filter((c) =>
+      String(c[0]).endsWith(STATE_REGISTRY['tn'].tractFile),
+    );
+    expect(tnHitsAfter.length).toBe(1);
+  });
+});
+
+describe('FacilityLayerService.addToMap seedKeys', () => {
+  function fakeMap() {
+    return {
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+      on: vi.fn(),
+      getCanvas: vi.fn().mockReturnValue({ style: {} }),
+      getSource: vi.fn().mockReturnValue({ setData: vi.fn() }),
+    };
+  }
+
+  it('with explicit seed=[] does not fetch any state on bootstrap', async () => {
+    const http = makeHttpStub(() => emptyFacilities());
+    const service = new FacilityLayerService(http as never);
+
+    await service.addToMap(fakeMap() as never, []);
+
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
+  it('with seed=["tn"] fetches only tn, not ma', async () => {
+    const http = makeHttpStub(() => emptyFacilities());
+    const service = new FacilityLayerService(http as never);
+
+    await service.addToMap(fakeMap() as never, ['tn']);
+
+    const urls = http.get.mock.calls.map((c) => String(c[0]));
+    expect(urls.some((u) => u.endsWith(STATE_REGISTRY['tn'].facilityFile))).toBe(true);
+    expect(urls.some((u) => u.endsWith(STATE_REGISTRY['ma'].facilityFile))).toBe(false);
+  });
+
+  it('seed containing a non-LOADED state silently no-ops, no http fired', async () => {
+    const http = makeHttpStub(() => emptyFacilities());
+    const service = new FacilityLayerService(http as never);
+
+    await service.addToMap(fakeMap() as never, [NON_LOADED_KEY]);
+
+    expect(http.get).not.toHaveBeenCalled();
+  });
+});
+
+describe('PhysicianLayerService.load seedKeys', () => {
+  it('with explicit seed=[] does not fetch any state but still flips loaded()', async () => {
+    const http = makeHttpStub(() => emptyPhysicians());
+    const service = new PhysicianLayerService(http as never);
+
+    await service.load([]);
+
+    expect(http.get).not.toHaveBeenCalled();
+    expect(service.loaded()).toBe(true);
+  });
+
+  it('with seed=["ma"] fetches only ma; subsequent load() calls remain idempotent regardless of arg', async () => {
+    const http = makeHttpStub(() => emptyPhysicians());
+    const service = new PhysicianLayerService(http as never);
+
+    await service.load(['ma']);
+    expect(http.get.mock.calls.length).toBe(1);
+
+    // A second load() with a different seed must NOT re-bootstrap; the
+    // load promise is one-shot. Lazy-loading 'tn' is the post-bootstrap path.
+    await service.load(['tn']);
+    expect(http.get.mock.calls.length).toBe(1);
+
+    await service.loadState('tn');
+    const tnHits = http.get.mock.calls.filter((c) =>
+      String(c[0]).endsWith(STATE_REGISTRY['tn'].physicianFile),
+    );
+    expect(tnHits.length).toBe(1);
+  });
+});
+
 describe('PhysicianLayerService.loadState', () => {
   it('is a no-op when the state has no published artifacts', async () => {
     const http = makeHttpStub(() => emptyPhysicians());

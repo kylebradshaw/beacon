@@ -80,8 +80,12 @@ export class MapComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     const map = this.mapCore.initialize(this.mapContainer.nativeElement);
     map.on('load', () => {
-      this.addLayers(map);
+      // Attach detector first so activeState is synchronously known before
+      // addLayers seeds the bootstrap. attach() sets activeState from the
+      // current viewport center; addLayers reads that signal and only fetches
+      // that one state, skipping the unconditional MA+TN bootstrap.
       this.activeStateDetector.attach();
+      this.addLayers(map);
     });
     map.on('style.load', () => {
       if (this.populationLayer.isLoaded() || this.facilityLayer.isLoaded()) {
@@ -93,10 +97,17 @@ export class MapComponent implements AfterViewInit, OnDestroy {
   }
 
   private async addLayers(map: mapboxgl.Map): Promise<void> {
+    // Seed the bootstrap with the active state only. The active-state effect
+    // (constructor) handles every subsequent state change, so this seed is
+    // sufficient. A null activeState (viewport center outside every bbox) or
+    // a state without published artifacts both produce a no-op bootstrap; the
+    // user sees state data the moment they pan into a LOADED state.
+    const active = this.activeStateDetector.activeState();
+    const seed = active ? [active] : [];
     // Physician data has no Mapbox layer (panel-only); kick off load in parallel.
-    void this.physicianLayer.load();
-    await this.populationLayer.addToMap(map);
-    await this.facilityLayer.addToMap(map);
+    void this.physicianLayer.load(seed);
+    await this.populationLayer.addToMap(map, seed);
+    await this.facilityLayer.addToMap(map, seed);
     this.populationLayer.updateChoropleth(
       this.filters.activeColorProperty(),
       this.filters.incomeRange(),

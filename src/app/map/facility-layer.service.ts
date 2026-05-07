@@ -74,15 +74,16 @@ export class FacilityLayerService {
 
   constructor(private http: HttpClient) {}
 
-  async addToMap(map: MapboxMap): Promise<void> {
+  async addToMap(map: MapboxMap, seedKeys: readonly StateKey[] = LOADED_STATE_KEYS): Promise<void> {
     if (this.loaded) return;
 
     this.map = map;
 
-    // Bootstrap states with published artifacts. Each loadState call is
-    // idempotent, so post-bootstrap loadState(key) for any LOADED state
-    // hits the cache rather than re-fetching.
-    await Promise.all(LOADED_STATE_KEYS.map((key) => this.loadStateInternal(key)));
+    // Bootstrap the requested seed states. Default is LOADED_STATE_KEYS for
+    // back-compat; MapComponent passes [activeState] (or []) so first paint
+    // fetches only the user's current state. Each loadStateInternal call is
+    // idempotent, so the active-state effect wiring will reuse this cache.
+    await Promise.all(seedKeys.map((key) => this.loadStateInternal(key)));
 
     const geojson = this.combinedCollection();
     this.facilityData = geojson;

@@ -87,16 +87,19 @@ export class PhysicianLayerService {
   constructor(private http: HttpClient) {}
 
   /**
-   * Bootstrap load — fetches every state with published artifacts in
-   * parallel. Idempotent at the bootstrap level. Per-state cache is shared
-   * with `loadState(key)`, so loading FL via the picker after bootstrap
-   * does not re-fetch MA/TN.
+   * Bootstrap load — fetches the seed states in parallel. Default seed is
+   * `LOADED_STATE_KEYS` for back-compat; MapComponent passes `[activeState]`
+   * (or `[]`) so first paint fetches only the user's current state. The
+   * per-state cache is shared with `loadState(key)`, so loading FL via the
+   * picker after bootstrap does not re-fetch any state already seeded.
+   * Idempotent at the bootstrap level — subsequent `load()` calls return
+   * the same promise regardless of the seed argument.
    */
-  load(): Promise<void> {
+  load(seedKeys: readonly StateKey[] = LOADED_STATE_KEYS): Promise<void> {
     if (this.loadPromise) return this.loadPromise;
 
     this.loadPromise = Promise.all(
-      LOADED_STATE_KEYS.map((key) => this.loadStateInternal(key)),
+      seedKeys.map((key) => this.loadStateInternal(key)),
     ).then(() => {
       this.loaded.set(true);
     });

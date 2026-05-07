@@ -126,6 +126,57 @@ describe('MapComponent', () => {
     expect(mockFacLayer.addToMap).toHaveBeenCalled();
   });
 
+  it('should attach the active-state detector before addLayers fires the first fetch', async () => {
+    const order: string[] = [];
+    const mockActiveState = TestBed.inject(ActiveStateDetectorService) as unknown as {
+      attach: ReturnType<typeof vi.fn>;
+      activeState: ReturnType<typeof signal>;
+    };
+    mockActiveState.attach.mockImplementation(() => order.push('attach'));
+    mockPopLayer.addToMap.mockImplementation(async () => {
+      order.push('addToMap');
+    });
+
+    fixture.detectChanges();
+    await mapHandlers['load'][0]();
+
+    expect(order[0]).toBe('attach');
+    expect(order).toContain('addToMap');
+    expect(order.indexOf('attach')).toBeLessThan(order.indexOf('addToMap'));
+  });
+
+  it('should pass active state as the bootstrap seed (only that state, not LOADED_STATE_KEYS)', async () => {
+    const mockActiveState = TestBed.inject(ActiveStateDetectorService) as unknown as {
+      attach: ReturnType<typeof vi.fn>;
+      activeState: ReturnType<typeof signal>;
+    };
+    // Simulate attach() resolving to MA as the active state.
+    mockActiveState.attach.mockImplementation(() => mockActiveState.activeState.set('ma'));
+
+    fixture.detectChanges();
+    await mapHandlers['load'][0]();
+
+    expect(mockPopLayer.addToMap).toHaveBeenCalledWith(expect.anything(), ['ma']);
+    expect(mockFacLayer.addToMap).toHaveBeenCalledWith(expect.anything(), ['ma']);
+    expect(mockPhysLayer.load).toHaveBeenCalledWith(['ma']);
+  });
+
+  it('should pass empty seed when no active state is detected', async () => {
+    const mockActiveState = TestBed.inject(ActiveStateDetectorService) as unknown as {
+      attach: ReturnType<typeof vi.fn>;
+      activeState: ReturnType<typeof signal>;
+    };
+    // attach() leaves activeState at null (e.g. viewport center outside every bbox)
+    mockActiveState.attach.mockImplementation(() => {});
+
+    fixture.detectChanges();
+    await mapHandlers['load'][0]();
+
+    expect(mockPopLayer.addToMap).toHaveBeenCalledWith(expect.anything(), []);
+    expect(mockFacLayer.addToMap).toHaveBeenCalledWith(expect.anything(), []);
+    expect(mockPhysLayer.load).toHaveBeenCalledWith([]);
+  });
+
   it('should re-add layers on style change', async () => {
     fixture.detectChanges();
     await mapHandlers['load'][0]();
