@@ -21,13 +21,17 @@ import {
 
 function createMockMap() {
   const handlers: Record<string, Function[]> = {};
+  const sources: Record<string, { setData: ReturnType<typeof vi.fn> }> = {};
   return {
-    addSource: vi.fn(),
+    addSource: vi.fn((id: string) => {
+      sources[id] = { setData: vi.fn() };
+    }),
     addLayer: vi.fn(),
     setPaintProperty: vi.fn(),
     setFilter: vi.fn(),
     queryRenderedFeatures: vi.fn().mockReturnValue([]),
     getCanvas: vi.fn().mockReturnValue({ style: {} }),
+    getSource: vi.fn((id: string) => sources[id]),
     getStyle: vi.fn().mockReturnValue({
       layers: [
         { id: 'background', type: 'background' },
@@ -41,6 +45,7 @@ function createMockMap() {
       (handlers[key] ??= []).push(fn);
     }),
     _handlers: handlers,
+    _sources: sources,
   };
 }
 
@@ -406,5 +411,23 @@ describe('PopulationLayerService', () => {
     expect(expr[1]).toEqual(['==', ['get', 'homecareGap'], null]);
     expect(expr[2]).toBe(MISSING_FILL_OPACITY);
     expect(expr[3]).toBe(0.7);
+  });
+
+  it('loadState is a no-op for states without published artifacts', async () => {
+    await service.loadState('fl');
+    httpTesting.expectNone(/fl-tracts\.geojson$/);
+  });
+
+  it('loadState after addToMap reuses the bootstrap cache and refreshes the source via setData', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushTractRequests();
+    await promise;
+
+    await service.loadState('ma');
+    httpTesting.expectNone('/assets/data/ma-tracts.geojson');
+
+    const source = mockMap._sources[SOURCE_ID];
+    expect(source.setData).toHaveBeenCalled();
   });
 });

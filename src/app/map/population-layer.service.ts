@@ -1,11 +1,11 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom, forkJoin } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import type { Feature, FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 import centroid from '@turf/centroid';
 import type { TractProperties } from './tract-detail';
-import { LOADED_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
+import { LOADED_STATE_KEYS, STATE_REGISTRY, type StateKey } from '../state-registry';
 import type { LayerMode } from '../filters/filter.types';
 
 const SOURCE_ID = 'all-tracts';
@@ -126,6 +126,11 @@ export class PopulationLayerService {
   private map: MapboxMap | null = null;
   private hoveredId: string | null = null;
 
+  /** Per-state tract feature cache. Survives style swaps and addToMap resets. */
+  private readonly loadedStateData = new Map<StateKey, FeatureCollection>();
+  /** Per-state in-flight or completed load promises — keyed for idempotency. */
+  private readonly loadStatePromises = new Map<StateKey, Promise<void>>();
+
   readonly selectedTract = signal<TractProperties | null>(null);
   readonly selectedTractCentroid = signal<{ lat: number; lng: number } | null>(null);
 
@@ -141,23 +146,12 @@ export class PopulationLayerService {
 
     this.map = map;
 
-    const collections = LOADED_STATE_KEYS.length
-      ? await firstValueFrom(
-          forkJoin(
-            LOADED_STATE_KEYS.map((key) =>
-              this.http.get<FeatureCollection>(
-                `/assets/data/${STATE_REGISTRY[key].tractFile}`,
-              ),
-            ),
-          ),
-        )
-      : [];
-    const geojson: FeatureCollection = {
-      type: 'FeatureCollection',
-      features: collections.flatMap((c) => c.features),
-    };
+    // Bootstrap states with published artifacts. Each loadState call is
+    // idempotent, so repeat addToMap calls (e.g. after style.load) hit
+    // the per-state cache rather than re-fetching.
+    await Promise.all(LOADED_STATE_KEYS.map((key) => this.loadStateInternal(key)));
 
-    map.addSource(SOURCE_ID, { type: 'geojson', data: geojson });
+    map.addSource(SOURCE_ID, { type: 'geojson', data: this.combinedCollection() });
 
     // Insert tract layers below the basemap water layer so that ocean/water
     // naturally masks coastal tract polygons that extend into territorial waters.
@@ -263,6 +257,51 @@ export class PopulationLayerService {
 
   resetLoaded(): void {
     this.loaded = false;
+  }
+
+  /**
+   * Per-state lazy load. Idempotent: repeat calls for the same key return
+   * the same promise. States without published artifacts are a no-op so
+   * the picker/detector wiring can call this freely without 404ing on
+   * non-LOADED states. After the fetch resolves, the source is refreshed
+   * via setData so the new tracts render without a full layer rebuild.
+   */
+  loadState(key: StateKey): Promise<void> {
+    return this.loadStateInternal(key).then(() => this.refreshSource());
+  }
+
+  private loadStateInternal(key: StateKey): Promise<void> {
+    const existing = this.loadStatePromises.get(key);
+    if (existing) return existing;
+
+    const entry = STATE_REGISTRY[key];
+    if (!entry?.hasArtifacts) {
+      const noop = Promise.resolve();
+      this.loadStatePromises.set(key, noop);
+      return noop;
+    }
+
+    const promise = firstValueFrom(
+      this.http.get<FeatureCollection>(`/assets/data/${entry.tractFile}`),
+    ).then((collection) => {
+      this.loadedStateData.set(key, collection);
+    });
+    this.loadStatePromises.set(key, promise);
+    return promise;
+  }
+
+  private combinedCollection(): FeatureCollection {
+    return {
+      type: 'FeatureCollection',
+      features: Array.from(this.loadedStateData.values()).flatMap((c) => c.features),
+    };
+  }
+
+  private refreshSource(): void {
+    if (!this.map || !this.loaded) return;
+    const source = this.map.getSource(SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
+    if (!source) return;
+    source.setData(this.combinedCollection());
   }
 }
 

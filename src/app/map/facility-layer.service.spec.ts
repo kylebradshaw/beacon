@@ -229,6 +229,24 @@ describe('FacilityLayerService', () => {
     expect(service.hhVisible()).toBe(false);
     expect(mockMap.setLayoutProperty).toHaveBeenCalledWith(FACILITY_HH_LAYER_ID, 'visibility', 'none');
   });
+
+  it('loadState is a no-op for states without published artifacts', async () => {
+    await service.loadState('fl');
+    httpTesting.expectNone(/fl-facilities\.geojson$/);
+  });
+
+  it('loadState after addToMap reuses the bootstrap cache and refreshes the source via setData', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushFacilityRequests();
+    await promise;
+
+    await service.loadState('ma');
+    httpTesting.expectNone('/assets/data/ma-facilities.geojson');
+
+    const source = mockMap._sources[FACILITY_SOURCE_ID];
+    expect(source.setData).toHaveBeenCalled();
+  });
 });
 
 describe('buildRadiusGeoJson', () => {

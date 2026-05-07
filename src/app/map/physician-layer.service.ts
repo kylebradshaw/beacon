@@ -1,8 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom, forkJoin } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import type { Feature, FeatureCollection, Point } from 'geojson';
-import { LOADED_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
+import { LOADED_STATE_KEYS, STATE_REGISTRY, type StateKey } from '../state-registry';
 
 export type GeriatricTaxonomy = '207QG0300X' | '363LG0600X' | '364SG0600X';
 
@@ -73,34 +73,70 @@ export function matchPhysiciansWithinRadius(
 
 @Injectable({ providedIn: 'root' })
 export class PhysicianLayerService {
+  /**
+   * `loaded()` flips true once the bootstrap (via `load()`) settles.
+   * Subsequent per-state `loadState(key)` calls do not toggle this signal —
+   * `findWithinRadius` already returns only features within the queried
+   * centroid radius regardless of which states are in the cache.
+   */
   readonly loaded = signal(false);
-  private features: PhysicianFeature[] = [];
+  private readonly loadedStateData = new Map<StateKey, PhysicianFeature[]>();
+  private readonly loadStatePromises = new Map<StateKey, Promise<void>>();
   private loadPromise: Promise<void> | null = null;
 
   constructor(private http: HttpClient) {}
 
+  /**
+   * Bootstrap load — fetches every state with published artifacts in
+   * parallel. Idempotent at the bootstrap level. Per-state cache is shared
+   * with `loadState(key)`, so loading FL via the picker after bootstrap
+   * does not re-fetch MA/TN.
+   */
   load(): Promise<void> {
     if (this.loadPromise) return this.loadPromise;
 
-    if (LOADED_STATE_KEYS.length === 0) {
-      this.features = [];
-      this.loaded.set(true);
-      this.loadPromise = Promise.resolve();
-      return this.loadPromise;
-    }
-
-    const requests = LOADED_STATE_KEYS.map((key) =>
-      this.http.get<FeatureCollection<Point, PhysicianFeatureProperties>>(
-        `/assets/data/${STATE_REGISTRY[key].physicianFile}`,
-      ),
-    );
-
-    this.loadPromise = firstValueFrom(forkJoin(requests)).then((collections) => {
-      this.features = collections.flatMap((c) => c.features);
+    this.loadPromise = Promise.all(
+      LOADED_STATE_KEYS.map((key) => this.loadStateInternal(key)),
+    ).then(() => {
       this.loaded.set(true);
     });
 
     return this.loadPromise;
+  }
+
+  /**
+   * Per-state lazy load. Idempotent: repeat calls for the same key return
+   * the same promise. States without published artifacts are a no-op so
+   * the picker/detector wiring can call this freely.
+   */
+  loadState(key: StateKey): Promise<void> {
+    return this.loadStateInternal(key);
+  }
+
+  private loadStateInternal(key: StateKey): Promise<void> {
+    const existing = this.loadStatePromises.get(key);
+    if (existing) return existing;
+
+    const entry = STATE_REGISTRY[key];
+    if (!entry?.hasArtifacts) {
+      const noop = Promise.resolve();
+      this.loadStatePromises.set(key, noop);
+      return noop;
+    }
+
+    const promise = firstValueFrom(
+      this.http.get<FeatureCollection<Point, PhysicianFeatureProperties>>(
+        `/assets/data/${entry.physicianFile}`,
+      ),
+    ).then((collection) => {
+      this.loadedStateData.set(key, collection.features);
+    });
+    this.loadStatePromises.set(key, promise);
+    return promise;
+  }
+
+  private allFeatures(): PhysicianFeature[] {
+    return Array.from(this.loadedStateData.values()).flat();
   }
 
   findWithinRadius(
@@ -108,6 +144,6 @@ export class PhysicianLayerService {
     radiusMiles: number,
   ): PhysicianResult[] {
     if (!this.loaded()) return [];
-    return matchPhysiciansWithinRadius(this.features, centroid, radiusMiles);
+    return matchPhysiciansWithinRadius(this.allFeatures(), centroid, radiusMiles);
   }
 }

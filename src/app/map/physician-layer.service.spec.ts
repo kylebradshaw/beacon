@@ -181,6 +181,21 @@ describe('PhysicianLayerService', () => {
     expect(edge).toBeDefined();
     expect(edge!.properties.distanceMiles).toBeCloseTo(5, 1);
   });
+
+  it('loadState is a no-op for states without published artifacts', async () => {
+    await service.loadState('fl');
+    httpTesting.expectNone(/fl-physicians\.geojson$/);
+  });
+
+  it('loadState after bootstrap load() does not re-fetch already-loaded states', async () => {
+    const promise = service.load();
+    flushRequests(httpTesting);
+    await promise;
+
+    await service.loadState('ma');
+    await service.loadState('tn');
+    // No flush — would throw on unexpected request
+  });
 });
 
 describe('haversineMiles', () => {

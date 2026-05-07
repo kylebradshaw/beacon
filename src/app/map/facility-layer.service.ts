@@ -1,10 +1,10 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom, forkJoin } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import type { FeatureCollection, Feature, Point } from 'geojson';
 import circle from '@turf/circle';
-import { LOADED_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
+import { LOADED_STATE_KEYS, STATE_REGISTRY, type StateKey } from '../state-registry';
 
 export type ServiceType = 'adult-daycare' | 'home-health';
 
@@ -59,6 +59,14 @@ export class FacilityLayerService {
   private map: MapboxMap | null = null;
   private facilityData: FeatureCollection<Point, FacilityProperties> | null = null;
 
+  /** Per-state facility cache. Survives style swaps and addToMap resets. */
+  private readonly loadedStateData = new Map<
+    StateKey,
+    FeatureCollection<Point, FacilityProperties>
+  >();
+  /** Per-state in-flight or completed load promises — keyed for idempotency. */
+  private readonly loadStatePromises = new Map<StateKey, Promise<void>>();
+
   readonly selectedFacility = signal<FacilityProperties | null>(null);
   readonly radiusMiles = signal<RadiusMiles | null>(null);
   readonly adcVisible = signal(true);
@@ -71,22 +79,12 @@ export class FacilityLayerService {
 
     this.map = map;
 
-    const collections = LOADED_STATE_KEYS.length
-      ? await firstValueFrom(
-          forkJoin(
-            LOADED_STATE_KEYS.map((key) =>
-              this.http.get<FeatureCollection<Point, FacilityProperties>>(
-                `/assets/data/${STATE_REGISTRY[key].facilityFile}`,
-              ),
-            ),
-          ),
-        )
-      : [];
-    const geojson: FeatureCollection<Point, FacilityProperties> = {
-      type: 'FeatureCollection',
-      features: collections.flatMap((c) => c.features),
-    };
+    // Bootstrap states with published artifacts. Each loadState call is
+    // idempotent, so post-bootstrap loadState(key) for any LOADED state
+    // hits the cache rather than re-fetching.
+    await Promise.all(LOADED_STATE_KEYS.map((key) => this.loadStateInternal(key)));
 
+    const geojson = this.combinedCollection();
     this.facilityData = geojson;
 
     map.addSource(SOURCE_ID, { type: 'geojson', data: geojson });
@@ -254,6 +252,63 @@ export class FacilityLayerService {
 
   resetLoaded(): void {
     this.loaded = false;
+  }
+
+  /**
+   * Per-state lazy load. Idempotent: repeat calls for the same key return
+   * the same promise. States without published artifacts are a no-op so
+   * the picker/detector wiring can call this freely without 404ing on
+   * non-LOADED states. After the fetch resolves, the source is refreshed
+   * via setData and any active radius rendering is rebuilt.
+   */
+  loadState(key: StateKey): Promise<void> {
+    return this.loadStateInternal(key).then(() => {
+      this.refreshSource();
+      this.refreshRadius();
+    });
+  }
+
+  private loadStateInternal(key: StateKey): Promise<void> {
+    const existing = this.loadStatePromises.get(key);
+    if (existing) return existing;
+
+    const entry = STATE_REGISTRY[key];
+    if (!entry?.hasArtifacts) {
+      const noop = Promise.resolve();
+      this.loadStatePromises.set(key, noop);
+      return noop;
+    }
+
+    const promise = firstValueFrom(
+      this.http.get<FeatureCollection<Point, FacilityProperties>>(
+        `/assets/data/${entry.facilityFile}`,
+      ),
+    ).then((collection) => {
+      this.loadedStateData.set(key, collection);
+    });
+    this.loadStatePromises.set(key, promise);
+    return promise;
+  }
+
+  private combinedCollection(): FeatureCollection<Point, FacilityProperties> {
+    return {
+      type: 'FeatureCollection',
+      features: Array.from(this.loadedStateData.values()).flatMap((c) => c.features),
+    };
+  }
+
+  private refreshSource(): void {
+    if (!this.map || !this.loaded) return;
+    const combined = this.combinedCollection();
+    this.facilityData = combined;
+    const source = this.map.getSource(SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
+    if (!source) return;
+    source.setData(combined);
+  }
+
+  private refreshRadius(): void {
+    const radius = this.radiusMiles();
+    if (radius != null) this.updateRadius(radius);
   }
 }
 

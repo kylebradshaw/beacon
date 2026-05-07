@@ -18,6 +18,7 @@ describe('MapComponent', () => {
   };
   let mockPopLayer: {
     addToMap: ReturnType<typeof vi.fn>;
+    loadState: ReturnType<typeof vi.fn>;
     updateChoropleth: ReturnType<typeof vi.fn>;
     selectedTract: ReturnType<typeof signal>;
     selectedTractCentroid: ReturnType<typeof signal>;
@@ -27,6 +28,7 @@ describe('MapComponent', () => {
   };
   let mockFacLayer: {
     addToMap: ReturnType<typeof vi.fn>;
+    loadState: ReturnType<typeof vi.fn>;
     updateRadius: ReturnType<typeof vi.fn>;
     selectedFacility: ReturnType<typeof signal>;
     radiusMiles: ReturnType<typeof signal>;
@@ -35,6 +37,7 @@ describe('MapComponent', () => {
   };
   let mockPhysLayer: {
     load: ReturnType<typeof vi.fn>;
+    loadState: ReturnType<typeof vi.fn>;
     loaded: ReturnType<typeof signal<boolean>>;
     findWithinRadius: ReturnType<typeof vi.fn>;
   };
@@ -58,6 +61,7 @@ describe('MapComponent', () => {
 
     mockPopLayer = {
       addToMap: vi.fn().mockResolvedValue(undefined),
+      loadState: vi.fn().mockResolvedValue(undefined),
       updateChoropleth: vi.fn(),
       selectedTract: signal(null),
       selectedTractCentroid: signal(null),
@@ -68,6 +72,7 @@ describe('MapComponent', () => {
 
     mockFacLayer = {
       addToMap: vi.fn().mockResolvedValue(undefined),
+      loadState: vi.fn().mockResolvedValue(undefined),
       updateRadius: vi.fn(),
       selectedFacility: signal(null),
       radiusMiles: signal(null),
@@ -77,6 +82,7 @@ describe('MapComponent', () => {
 
     mockPhysLayer = {
       load: vi.fn().mockResolvedValue(undefined),
+      loadState: vi.fn().mockResolvedValue(undefined),
       loaded: signal(false),
       findWithinRadius: vi.fn().mockReturnValue([]),
     };

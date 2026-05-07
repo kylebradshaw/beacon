@@ -62,6 +62,19 @@ export class MapComponent implements AfterViewInit, OnDestroy {
       const radius = this.filters.facilityRadius();
       this.facilityLayer.updateRadius(radius);
     });
+
+    // Active-state-driven lazy load. When the viewport center crosses
+    // into a new state (via picker, search-jump, or pan), kick off
+    // loadState on each layer service. loadState is idempotent and
+    // a no-op for states without published artifacts, so this is safe
+    // to fire on every activeState change.
+    effect(() => {
+      const state = this.activeStateDetector.activeState();
+      if (!state) return;
+      void this.populationLayer.loadState(state);
+      void this.facilityLayer.loadState(state);
+      void this.physicianLayer.loadState(state);
+    });
   }
 
   ngAfterViewInit(): void {
