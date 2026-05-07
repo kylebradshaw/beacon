@@ -1,0 +1,60 @@
+name: Ingest smoke (2-state subset)
+
+# Phase 7 — early warning when an upstream source format drifts.
+#
+# Runs the ingest pipeline against MA + TN only on a tighter cadence
+# than the full cron. Catches Census API changes, NPI Registry shape
+# drift, and DPH excel reformat before they break the weekly cron
+# for 50 states.
+#
+# This workflow does NOT publish — it asserts the pipeline produces
+# valid output. Publish is the full cron's job.
+
+on:
+  schedule:
+    # Daily at 04:00 UTC
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Ingest MA + TN
+        run: pnpm ingest --states ma,tn
+
+      - name: Build manifest (validates the run produced expected files)
+        run: pnpm build:manifest
+
+      - name: Validate manifest schema
+        run: pnpm tsx scripts/validate-manifest.ts src/assets/data/manifest.json
+
+      - name: Assert tier is not "unavailable" for MA or TN
+        # If the manifest comes back unavailable for either state, an
+        # upstream source has changed. Fail loud so an engineer notices
+        # before Monday's full cron.
+        run: |
+          node -e "
+            const m = require('./src/assets/data/manifest.json');
+            const bad = ['ma','tn'].filter(k => m.states[k].tier === 'unavailable');
+            if (bad.length > 0) {
+              console.error('Smoke run produced unavailable tier for: ' + bad.join(', '));
+              console.error('Check ingest logs above. An upstream source has likely drifted.');
+              process.exit(1);
+            }
+            console.log('Smoke OK: ma=' + m.states.ma.tier + ', tn=' + m.states.tn.tier);
+          "

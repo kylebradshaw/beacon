@@ -1,0 +1,673 @@
+{
+  "version": 1,
+  "generatedAt": "2026-05-07T09:59:57.172Z",
+  "baseUrl": "/assets/data",
+  "tiles": {
+    "tracts": "/assets/data/../tiles/tracts.pmtiles"
+  },
+  "states": {
+    "al": {
+      "state": "al",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/al-tracts.geojson",
+        "facilities": "/assets/data/al-facilities.geojson",
+        "physicians": "/assets/data/al-physicians.geojson",
+        "dataQuality": "/assets/data/al-data-quality.json"
+      }
+    },
+    "ak": {
+      "state": "ak",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ak-tracts.geojson",
+        "facilities": "/assets/data/ak-facilities.geojson",
+        "physicians": "/assets/data/ak-physicians.geojson",
+        "dataQuality": "/assets/data/ak-data-quality.json"
+      }
+    },
+    "az": {
+      "state": "az",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/az-tracts.geojson",
+        "facilities": "/assets/data/az-facilities.geojson",
+        "physicians": "/assets/data/az-physicians.geojson",
+        "dataQuality": "/assets/data/az-data-quality.json"
+      }
+    },
+    "ar": {
+      "state": "ar",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ar-tracts.geojson",
+        "facilities": "/assets/data/ar-facilities.geojson",
+        "physicians": "/assets/data/ar-physicians.geojson",
+        "dataQuality": "/assets/data/ar-data-quality.json"
+      }
+    },
+    "ca": {
+      "state": "ca",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ca-tracts.geojson",
+        "facilities": "/assets/data/ca-facilities.geojson",
+        "physicians": "/assets/data/ca-physicians.geojson",
+        "dataQuality": "/assets/data/ca-data-quality.json"
+      }
+    },
+    "co": {
+      "state": "co",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/co-tracts.geojson",
+        "facilities": "/assets/data/co-facilities.geojson",
+        "physicians": "/assets/data/co-physicians.geojson",
+        "dataQuality": "/assets/data/co-data-quality.json"
+      }
+    },
+    "ct": {
+      "state": "ct",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ct-tracts.geojson",
+        "facilities": "/assets/data/ct-facilities.geojson",
+        "physicians": "/assets/data/ct-physicians.geojson",
+        "dataQuality": "/assets/data/ct-data-quality.json"
+      }
+    },
+    "de": {
+      "state": "de",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/de-tracts.geojson",
+        "facilities": "/assets/data/de-facilities.geojson",
+        "physicians": "/assets/data/de-physicians.geojson",
+        "dataQuality": "/assets/data/de-data-quality.json"
+      }
+    },
+    "dc": {
+      "state": "dc",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/dc-tracts.geojson",
+        "facilities": "/assets/data/dc-facilities.geojson",
+        "physicians": "/assets/data/dc-physicians.geojson",
+        "dataQuality": "/assets/data/dc-data-quality.json"
+      }
+    },
+    "fl": {
+      "state": "fl",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/fl-tracts.geojson",
+        "facilities": "/assets/data/fl-facilities.geojson",
+        "physicians": "/assets/data/fl-physicians.geojson",
+        "dataQuality": "/assets/data/fl-data-quality.json"
+      }
+    },
+    "ga": {
+      "state": "ga",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ga-tracts.geojson",
+        "facilities": "/assets/data/ga-facilities.geojson",
+        "physicians": "/assets/data/ga-physicians.geojson",
+        "dataQuality": "/assets/data/ga-data-quality.json"
+      }
+    },
+    "hi": {
+      "state": "hi",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/hi-tracts.geojson",
+        "facilities": "/assets/data/hi-facilities.geojson",
+        "physicians": "/assets/data/hi-physicians.geojson",
+        "dataQuality": "/assets/data/hi-data-quality.json"
+      }
+    },
+    "id": {
+      "state": "id",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/id-tracts.geojson",
+        "facilities": "/assets/data/id-facilities.geojson",
+        "physicians": "/assets/data/id-physicians.geojson",
+        "dataQuality": "/assets/data/id-data-quality.json"
+      }
+    },
+    "il": {
+      "state": "il",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/il-tracts.geojson",
+        "facilities": "/assets/data/il-facilities.geojson",
+        "physicians": "/assets/data/il-physicians.geojson",
+        "dataQuality": "/assets/data/il-data-quality.json"
+      }
+    },
+    "in": {
+      "state": "in",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/in-tracts.geojson",
+        "facilities": "/assets/data/in-facilities.geojson",
+        "physicians": "/assets/data/in-physicians.geojson",
+        "dataQuality": "/assets/data/in-data-quality.json"
+      }
+    },
+    "ia": {
+      "state": "ia",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ia-tracts.geojson",
+        "facilities": "/assets/data/ia-facilities.geojson",
+        "physicians": "/assets/data/ia-physicians.geojson",
+        "dataQuality": "/assets/data/ia-data-quality.json"
+      }
+    },
+    "ks": {
+      "state": "ks",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ks-tracts.geojson",
+        "facilities": "/assets/data/ks-facilities.geojson",
+        "physicians": "/assets/data/ks-physicians.geojson",
+        "dataQuality": "/assets/data/ks-data-quality.json"
+      }
+    },
+    "ky": {
+      "state": "ky",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ky-tracts.geojson",
+        "facilities": "/assets/data/ky-facilities.geojson",
+        "physicians": "/assets/data/ky-physicians.geojson",
+        "dataQuality": "/assets/data/ky-data-quality.json"
+      }
+    },
+    "la": {
+      "state": "la",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/la-tracts.geojson",
+        "facilities": "/assets/data/la-facilities.geojson",
+        "physicians": "/assets/data/la-physicians.geojson",
+        "dataQuality": "/assets/data/la-data-quality.json"
+      }
+    },
+    "me": {
+      "state": "me",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/me-tracts.geojson",
+        "facilities": "/assets/data/me-facilities.geojson",
+        "physicians": "/assets/data/me-physicians.geojson",
+        "dataQuality": "/assets/data/me-data-quality.json"
+      }
+    },
+    "md": {
+      "state": "md",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/md-tracts.geojson",
+        "facilities": "/assets/data/md-facilities.geojson",
+        "physicians": "/assets/data/md-physicians.geojson",
+        "dataQuality": "/assets/data/md-data-quality.json"
+      }
+    },
+    "ma": {
+      "state": "ma",
+      "hasArtifacts": true,
+      "tier": "full",
+      "lastRefresh": "2026-05-04T15:05:38.000Z",
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ma-tracts.geojson",
+        "facilities": "/assets/data/ma-facilities.geojson",
+        "physicians": "/assets/data/ma-physicians.geojson",
+        "dataQuality": "/assets/data/ma-data-quality.json"
+      }
+    },
+    "mi": {
+      "state": "mi",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/mi-tracts.geojson",
+        "facilities": "/assets/data/mi-facilities.geojson",
+        "physicians": "/assets/data/mi-physicians.geojson",
+        "dataQuality": "/assets/data/mi-data-quality.json"
+      }
+    },
+    "mn": {
+      "state": "mn",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/mn-tracts.geojson",
+        "facilities": "/assets/data/mn-facilities.geojson",
+        "physicians": "/assets/data/mn-physicians.geojson",
+        "dataQuality": "/assets/data/mn-data-quality.json"
+      }
+    },
+    "ms": {
+      "state": "ms",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ms-tracts.geojson",
+        "facilities": "/assets/data/ms-facilities.geojson",
+        "physicians": "/assets/data/ms-physicians.geojson",
+        "dataQuality": "/assets/data/ms-data-quality.json"
+      }
+    },
+    "mo": {
+      "state": "mo",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/mo-tracts.geojson",
+        "facilities": "/assets/data/mo-facilities.geojson",
+        "physicians": "/assets/data/mo-physicians.geojson",
+        "dataQuality": "/assets/data/mo-data-quality.json"
+      }
+    },
+    "mt": {
+      "state": "mt",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/mt-tracts.geojson",
+        "facilities": "/assets/data/mt-facilities.geojson",
+        "physicians": "/assets/data/mt-physicians.geojson",
+        "dataQuality": "/assets/data/mt-data-quality.json"
+      }
+    },
+    "ne": {
+      "state": "ne",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ne-tracts.geojson",
+        "facilities": "/assets/data/ne-facilities.geojson",
+        "physicians": "/assets/data/ne-physicians.geojson",
+        "dataQuality": "/assets/data/ne-data-quality.json"
+      }
+    },
+    "nv": {
+      "state": "nv",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/nv-tracts.geojson",
+        "facilities": "/assets/data/nv-facilities.geojson",
+        "physicians": "/assets/data/nv-physicians.geojson",
+        "dataQuality": "/assets/data/nv-data-quality.json"
+      }
+    },
+    "nh": {
+      "state": "nh",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/nh-tracts.geojson",
+        "facilities": "/assets/data/nh-facilities.geojson",
+        "physicians": "/assets/data/nh-physicians.geojson",
+        "dataQuality": "/assets/data/nh-data-quality.json"
+      }
+    },
+    "nj": {
+      "state": "nj",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/nj-tracts.geojson",
+        "facilities": "/assets/data/nj-facilities.geojson",
+        "physicians": "/assets/data/nj-physicians.geojson",
+        "dataQuality": "/assets/data/nj-data-quality.json"
+      }
+    },
+    "nm": {
+      "state": "nm",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/nm-tracts.geojson",
+        "facilities": "/assets/data/nm-facilities.geojson",
+        "physicians": "/assets/data/nm-physicians.geojson",
+        "dataQuality": "/assets/data/nm-data-quality.json"
+      }
+    },
+    "ny": {
+      "state": "ny",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ny-tracts.geojson",
+        "facilities": "/assets/data/ny-facilities.geojson",
+        "physicians": "/assets/data/ny-physicians.geojson",
+        "dataQuality": "/assets/data/ny-data-quality.json"
+      }
+    },
+    "nc": {
+      "state": "nc",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/nc-tracts.geojson",
+        "facilities": "/assets/data/nc-facilities.geojson",
+        "physicians": "/assets/data/nc-physicians.geojson",
+        "dataQuality": "/assets/data/nc-data-quality.json"
+      }
+    },
+    "nd": {
+      "state": "nd",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/nd-tracts.geojson",
+        "facilities": "/assets/data/nd-facilities.geojson",
+        "physicians": "/assets/data/nd-physicians.geojson",
+        "dataQuality": "/assets/data/nd-data-quality.json"
+      }
+    },
+    "oh": {
+      "state": "oh",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/oh-tracts.geojson",
+        "facilities": "/assets/data/oh-facilities.geojson",
+        "physicians": "/assets/data/oh-physicians.geojson",
+        "dataQuality": "/assets/data/oh-data-quality.json"
+      }
+    },
+    "ok": {
+      "state": "ok",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ok-tracts.geojson",
+        "facilities": "/assets/data/ok-facilities.geojson",
+        "physicians": "/assets/data/ok-physicians.geojson",
+        "dataQuality": "/assets/data/ok-data-quality.json"
+      }
+    },
+    "or": {
+      "state": "or",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/or-tracts.geojson",
+        "facilities": "/assets/data/or-facilities.geojson",
+        "physicians": "/assets/data/or-physicians.geojson",
+        "dataQuality": "/assets/data/or-data-quality.json"
+      }
+    },
+    "pa": {
+      "state": "pa",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/pa-tracts.geojson",
+        "facilities": "/assets/data/pa-facilities.geojson",
+        "physicians": "/assets/data/pa-physicians.geojson",
+        "dataQuality": "/assets/data/pa-data-quality.json"
+      }
+    },
+    "ri": {
+      "state": "ri",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ri-tracts.geojson",
+        "facilities": "/assets/data/ri-facilities.geojson",
+        "physicians": "/assets/data/ri-physicians.geojson",
+        "dataQuality": "/assets/data/ri-data-quality.json"
+      }
+    },
+    "sc": {
+      "state": "sc",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/sc-tracts.geojson",
+        "facilities": "/assets/data/sc-facilities.geojson",
+        "physicians": "/assets/data/sc-physicians.geojson",
+        "dataQuality": "/assets/data/sc-data-quality.json"
+      }
+    },
+    "sd": {
+      "state": "sd",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/sd-tracts.geojson",
+        "facilities": "/assets/data/sd-facilities.geojson",
+        "physicians": "/assets/data/sd-physicians.geojson",
+        "dataQuality": "/assets/data/sd-data-quality.json"
+      }
+    },
+    "tn": {
+      "state": "tn",
+      "hasArtifacts": true,
+      "tier": "npi-only",
+      "lastRefresh": "2026-05-04T15:05:38.000Z",
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/tn-tracts.geojson",
+        "facilities": "/assets/data/tn-facilities.geojson",
+        "physicians": "/assets/data/tn-physicians.geojson",
+        "dataQuality": "/assets/data/tn-data-quality.json"
+      }
+    },
+    "tx": {
+      "state": "tx",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/tx-tracts.geojson",
+        "facilities": "/assets/data/tx-facilities.geojson",
+        "physicians": "/assets/data/tx-physicians.geojson",
+        "dataQuality": "/assets/data/tx-data-quality.json"
+      }
+    },
+    "ut": {
+      "state": "ut",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/ut-tracts.geojson",
+        "facilities": "/assets/data/ut-facilities.geojson",
+        "physicians": "/assets/data/ut-physicians.geojson",
+        "dataQuality": "/assets/data/ut-data-quality.json"
+      }
+    },
+    "vt": {
+      "state": "vt",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/vt-tracts.geojson",
+        "facilities": "/assets/data/vt-facilities.geojson",
+        "physicians": "/assets/data/vt-physicians.geojson",
+        "dataQuality": "/assets/data/vt-data-quality.json"
+      }
+    },
+    "va": {
+      "state": "va",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/va-tracts.geojson",
+        "facilities": "/assets/data/va-facilities.geojson",
+        "physicians": "/assets/data/va-physicians.geojson",
+        "dataQuality": "/assets/data/va-data-quality.json"
+      }
+    },
+    "wa": {
+      "state": "wa",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/wa-tracts.geojson",
+        "facilities": "/assets/data/wa-facilities.geojson",
+        "physicians": "/assets/data/wa-physicians.geojson",
+        "dataQuality": "/assets/data/wa-data-quality.json"
+      }
+    },
+    "wv": {
+      "state": "wv",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/wv-tracts.geojson",
+        "facilities": "/assets/data/wv-facilities.geojson",
+        "physicians": "/assets/data/wv-physicians.geojson",
+        "dataQuality": "/assets/data/wv-data-quality.json"
+      }
+    },
+    "wi": {
+      "state": "wi",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/wi-tracts.geojson",
+        "facilities": "/assets/data/wi-facilities.geojson",
+        "physicians": "/assets/data/wi-physicians.geojson",
+        "dataQuality": "/assets/data/wi-data-quality.json"
+      }
+    },
+    "wy": {
+      "state": "wy",
+      "hasArtifacts": false,
+      "tier": "unknown",
+      "lastRefresh": null,
+      "warnings": [],
+      "urls": {
+        "tracts": "/assets/data/wy-tracts.geojson",
+        "facilities": "/assets/data/wy-facilities.geojson",
+        "physicians": "/assets/data/wy-physicians.geojson",
+        "dataQuality": "/assets/data/wy-data-quality.json"
+      }
+    }
+  }
+}

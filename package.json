@@ -16,6 +16,7 @@
     "typecheck:scripts": "tsc --noEmit -p tsconfig.scripts.json",
     "ingest": "tsx scripts/ingest.ts",
     "build:tiles": "tsx scripts/build-tiles.ts",
+    "build:manifest": "tsx scripts/build-manifest.ts",
     "access-code": "tsx scripts/access-code.ts"
   },
   "private": true,
