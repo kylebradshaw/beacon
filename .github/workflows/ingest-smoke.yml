@@ -24,6 +24,11 @@ jobs:
       CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # CMS reference CSVs (utilization PUF, home-health providers) live
+          # in Git LFS. Without lfs:true the runner only gets pointer files
+          # and the loader throws `missing column "YEAR"`.
+          lfs: true
 
       - uses: pnpm/action-setup@v4
 

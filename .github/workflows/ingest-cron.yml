@@ -36,6 +36,10 @@ jobs:
       CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # CMS reference CSVs are in Git LFS — without this we get
+          # pointer files and the loader throws on missing CSV headers.
+          lfs: true
 
       - uses: pnpm/action-setup@v4
 
