@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import type { FacilityData } from './types';
+import { getCached, setCached } from './geocode-cache';
 
 const GEOCODE_BASE = 'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress';
 
@@ -100,24 +101,27 @@ export async function geocodeAddress(
   zip: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<{ lat: number; lng: number } | null> {
+  const cached = getCached(address, city, state, zip);
+  if (cached.hit) return cached.value;
+
   const oneLine = `${address}, ${city}, ${state} ${zip}`;
   const url = `${GEOCODE_BASE}?address=${encodeURIComponent(oneLine)}&benchmark=Public_AR_Current&format=json`;
 
+  let result: { lat: number; lng: number } | null = null;
   try {
     const response = await fetchFn(url);
-    if (!response.ok) return null;
-
-    const data = await response.json();
-    const match = data?.result?.addressMatches?.[0];
-    if (!match?.coordinates) return null;
-
-    return {
-      lat: match.coordinates.y,
-      lng: match.coordinates.x,
-    };
+    if (response.ok) {
+      const data = await response.json();
+      const match = data?.result?.addressMatches?.[0];
+      if (match?.coordinates) {
+        result = { lat: match.coordinates.y, lng: match.coordinates.x };
+      }
+    }
   } catch {
-    return null;
+    result = null;
   }
+  setCached(address, city, state, zip, result);
+  return result;
 }
 
 export async function fetchFacilities(

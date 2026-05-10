@@ -31,6 +31,7 @@ import { STATE_REGISTRY, ALL_STATE_KEYS, LOADED_STATE_KEYS } from './state-regis
 import type { StateKey } from './state-registry';
 import { runFacilityAdapter } from './facility-fetcher-adapter';
 import { buildUnavailableDataQuality, type DataQuality } from './data-quality';
+import { enableGeocodeCache, flushGeocodeCache } from './geocode-cache';
 import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 import type { FlatTractProperties, FacilityData, CensusTractData } from './types';
 
@@ -52,6 +53,7 @@ const OUTPUT_DIR = resolve(__dirname, '..', 'src', 'assets', 'data');
 const DPH_EXCEL_PATH = resolve(__dirname, '..', 'data', 'dph-facilities.xlsx');
 const CMS_PUF_PATH = resolve(__dirname, '..', 'data', 'cms-geographic-variation-state-county.csv');
 const CMS_HH_PATH = resolve(__dirname, '..', 'data', 'cms-home-health-providers.csv');
+const GEOCODE_CACHE_PATH = resolve(__dirname, '..', 'data', 'geocode-cache.json');
 const CMS_PHYSICIAN_PUF_PATH = resolve(
   __dirname,
   '..',
@@ -296,6 +298,8 @@ async function main() {
   const states = parseStateArg();
   console.log(`States to ingest: ${states.map((s) => s.toUpperCase()).join(', ')}`);
 
+  enableGeocodeCache(GEOCODE_CACHE_PATH);
+
   const failures: Array<{ state: StateKey; error: unknown }> = [];
 
   for (const stateKey of states) {
@@ -322,6 +326,8 @@ async function main() {
       }
     }
   }
+
+  flushGeocodeCache();
 
   if (failures.length > 0) {
     console.error(

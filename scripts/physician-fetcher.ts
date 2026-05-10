@@ -3,6 +3,7 @@ import { createInterface } from 'readline';
 import type { Feature, FeatureCollection, Point } from 'geojson';
 import { geocodeAddress as censusGeocode } from './facility-fetcher';
 import { parseCsvLine } from './utilization-rate-loader';
+import { getCached, setCached } from './geocode-cache';
 
 // ============================================================================
 // Geriatric taxonomy scope (per PRD §"Provider taxonomy scope")
@@ -359,9 +360,16 @@ export async function geocodeWithFallback(
   zip: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<{ lat: number; lng: number } | null> {
+  const cached = getCached(address, city, state, zip);
+  if (cached.hit) return cached.value;
+
+  // Note: censusGeocode caches its own result. If Census misses we'd get a
+  // cached null on a future direct call — but since Nominatim may then resolve
+  // it, we overwrite with the final answer below so future lookups skip both.
   const census = await censusGeocode(address, city, state, zip, fetchFn);
-  if (census) return census;
-  return geocodeNominatim(address, city, state, zip, fetchFn);
+  const result = census ?? (await geocodeNominatim(address, city, state, zip, fetchFn));
+  setCached(address, city, state, zip, result);
+  return result;
 }
 
 // ============================================================================
