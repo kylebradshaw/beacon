@@ -22,7 +22,7 @@ function makeManifest(overrides: Partial<Manifest> = {}): Manifest {
           dataQuality: 'https://example.blob/v/123/ma-data-quality.json',
         },
       },
-    } as Manifest['states'],
+    } as unknown as Manifest['states'],
     ...overrides,
   };
 }
@@ -82,12 +82,18 @@ describe('ManifestService.load', () => {
   });
 
   it('resolves to null on fetch failure (callers fall back to registry URLs)', async () => {
+    // The service logs a console.warn on fetch failure — that's the
+    // contract we're asserting. Stub it here so the expected warning
+    // doesn't leak into test output.
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const get = vi.fn(() => throwError(() => new Error('boom')));
     const service = new ManifestService(httpStub(get) as never);
 
     const result = await service.load();
     expect(result).toBeNull();
     expect(service.manifest()).toBeNull();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
 

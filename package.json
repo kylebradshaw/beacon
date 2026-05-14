@@ -1,6 +1,6 @@
 {
   "name": "beacon",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -20,7 +20,7 @@
     "access-code": "tsx scripts/access-code.ts"
   },
   "private": true,
-  "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8",
+  "packageManager": "pnpm@11.1.1+sha512.d1fdf5f73c617b64fa1a56a81c3c8dfe0e966e33a6010aa256b517ae77be21d93e05affc0de1a83b0e4f29d569f68b446ae8f068cd7247c0bb3df0fb4d7bdf9a",
   "dependencies": {
     "@angular/cdk": "21.0.0",
     "@angular/common": "^21.2.0",
@@ -62,6 +62,7 @@
     "@tailwindcss/postcss": "^4.1.12",
     "@types/mapbox-gl": "^3.5.0",
     "@types/node": "^25.6.0",
+    "@vitest/coverage-v8": "^4.1.6",
     "dotenv": "^17.4.1",
     "jsdom": "^28.0.0",
     "lightningcss-linux-arm64-gnu": "^1.32.0",

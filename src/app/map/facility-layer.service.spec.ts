@@ -101,6 +101,7 @@ describe('FacilityLayerService', () => {
 
   function flushFacilityRequests() {
     httpTesting.expectOne('/assets/data/ma-facilities.geojson').flush(MOCK_GEOJSON);
+    httpTesting.expectOne('/assets/data/oh-facilities.geojson').flush({ type: 'FeatureCollection', features: [] });
     httpTesting.expectOne('/assets/data/tn-facilities.geojson').flush({ type: 'FeatureCollection', features: [] });
   }
 
@@ -228,6 +229,43 @@ describe('FacilityLayerService', () => {
     service.toggleHhVisibility();
     expect(service.hhVisible()).toBe(false);
     expect(mockMap.setLayoutProperty).toHaveBeenCalledWith(FACILITY_HH_LAYER_ID, 'visibility', 'none');
+  });
+
+  it('resetLoaded clears the loaded flag', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushFacilityRequests();
+    await promise;
+    expect(service.isLoaded()).toBe(true);
+    service.resetLoaded();
+    expect(service.isLoaded()).toBe(false);
+  });
+
+  it('clearSelection wipes the selectedFacility signal', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushFacilityRequests();
+    await promise;
+    service.selectedFacility.set(MOCK_GEOJSON.features[0].properties);
+    service.clearSelection();
+    expect(service.selectedFacility()).toBeNull();
+  });
+
+  it('mouseenter and mouseleave handlers toggle the canvas cursor', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushFacilityRequests();
+    await promise;
+
+    const canvasStyle = { cursor: '' };
+    mockMap.getCanvas.mockReturnValue({ style: canvasStyle });
+
+    const enter = mockMap._handlers[`mouseenter:${FACILITY_ADC_LAYER_ID}`][0];
+    const leave = mockMap._handlers[`mouseleave:${FACILITY_ADC_LAYER_ID}`][0];
+    enter();
+    expect(canvasStyle.cursor).toBe('pointer');
+    leave();
+    expect(canvasStyle.cursor).toBe('');
   });
 
   it('loadState is a no-op for states without published artifacts', async () => {

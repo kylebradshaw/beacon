@@ -215,6 +215,27 @@ describe('MapComponent', () => {
     expect(mockMapCore.destroy).toHaveBeenCalled();
   });
 
+  it('renders the tract detail panel when a tract is selected', () => {
+    fixture.detectChanges();
+    mockPopLayer.selectedTract.set({ geoid: '25001010100', name: 'tract' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-tract-detail')).toBeTruthy();
+  });
+
+  it('renders the facility detail panel when a facility is selected', () => {
+    fixture.detectChanges();
+    mockFacLayer.selectedFacility.set({ name: 'Golden Way' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-facility-detail')).toBeTruthy();
+  });
+
+  it('renders the methodology panel when showMethodology=true', () => {
+    fixture.detectChanges();
+    component.showMethodology.set(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-methodology-panel')).toBeTruthy();
+  });
+
   it('should fire DataQualityService.loadState when active state changes', async () => {
     const mockActiveState = TestBed.inject(ActiveStateDetectorService) as unknown as {
       attach: ReturnType<typeof vi.fn>;

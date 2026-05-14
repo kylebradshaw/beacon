@@ -18,10 +18,11 @@ describe('StateRegistry', () => {
     expect(ALL_STATE_KEYS).toContain('ak');
   });
 
-  it('LOADED_STATE_KEYS lists only states with hasArtifacts=true (currently MA + TN)', () => {
+  it('LOADED_STATE_KEYS lists only states with hasArtifacts=true (currently MA + OH + TN)', () => {
     expect(LOADED_STATE_KEYS).toContain('ma');
+    expect(LOADED_STATE_KEYS).toContain('oh');
     expect(LOADED_STATE_KEYS).toContain('tn');
-    expect(LOADED_STATE_KEYS).toHaveLength(2);
+    expect(LOADED_STATE_KEYS).toHaveLength(3);
     for (const k of LOADED_STATE_KEYS) {
       expect(STATE_REGISTRY[k].hasArtifacts).toBe(true);
     }

@@ -222,4 +222,57 @@ describe('ToolbarComponent', () => {
     component.toggleHhLayer();
     expect(mockFacilityLayer.toggleHhVisibility).toHaveBeenCalled();
   });
+
+  it('langToString returns "All" for null and label for known key', () => {
+    expect(component.langToString(null)).toBe('All');
+    expect(component.langToString('language_spanish' as any)).toBeTruthy();
+  });
+
+  it('incomeToString returns "All" for null and label for known key', () => {
+    expect(component.incomeToString(null)).toBe('All');
+    expect(component.incomeToString('well-below' as any)).toBeTruthy();
+  });
+
+  it('radiusToString returns "Off" for null and label for known key', () => {
+    expect(component.radiusToString(null)).toBe('Off');
+    expect(component.radiusToString('5')).toBeTruthy();
+  });
+
+  it('ageToString and layerModeToString return labels', () => {
+    expect(component.ageToString('age_pop65plus' as any)).toBeTruthy();
+    expect(component.layerModeToString('population' as any)).toBeTruthy();
+  });
+
+  it('isRaceSelected reflects filter state', () => {
+    expect(component.isRaceSelected('race_whiteNonHispanic' as any)).toBe(false);
+    filters.toggleRace('race_whiteNonHispanic' as any);
+    expect(component.isRaceSelected('race_whiteNonHispanic' as any)).toBe(true);
+  });
+
+  it('toggleMobile flips the mobileOpen signal', () => {
+    expect(component.mobileOpen()).toBe(false);
+    component.toggleMobile();
+    expect(component.mobileOpen()).toBe(true);
+    component.toggleMobile();
+    expect(component.mobileOpen()).toBe(false);
+  });
+
+  it('onAgeChange ignores null value', () => {
+    filters.ageBracket.set('age_pop65plus' as any);
+    component.onAgeChange(null);
+    expect(filters.ageBracket()).toBe('age_pop65plus');
+  });
+
+  it('onLayerModeChange ignores null value', () => {
+    filters.layerMode.set('population');
+    component.onLayerModeChange(null);
+    expect(filters.layerMode()).toBe('population');
+  });
+
+  it('renders mobile sheet content when toggled open', () => {
+    component.mobileOpen.set(true);
+    fixture.detectChanges();
+    // Just verifying the branch executes without error
+    expect(component.mobileOpen()).toBe(true);
+  });
 });

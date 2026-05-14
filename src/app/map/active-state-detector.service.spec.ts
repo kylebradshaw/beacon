@@ -1,6 +1,64 @@
-import { detectState } from './active-state-detector.service';
+import { TestBed } from '@angular/core/testing';
+import { ActiveStateDetectorService, detectState } from './active-state-detector.service';
+import { MapCoreService } from './map-core.service';
 
 describe('ActiveStateDetectorService', () => {
+  describe('class wiring', () => {
+    let mapMock: {
+      on: ReturnType<typeof vi.fn>;
+      off: ReturnType<typeof vi.fn>;
+      getCenter: ReturnType<typeof vi.fn>;
+    };
+    let mapCore: { getMap: ReturnType<typeof vi.fn> };
+
+    beforeEach(() => {
+      mapMock = {
+        on: vi.fn(),
+        off: vi.fn(),
+        getCenter: vi.fn().mockReturnValue({ lat: 42.36, lng: -71.06 }),
+      };
+      mapCore = { getMap: vi.fn().mockReturnValue(mapMock) };
+      TestBed.configureTestingModule({
+        providers: [{ provide: MapCoreService, useValue: mapCore }],
+      });
+    });
+
+    it('attach reads center and registers a moveend listener', () => {
+      const service = TestBed.inject(ActiveStateDetectorService);
+      service.attach();
+      expect(mapMock.on).toHaveBeenCalledWith('moveend', expect.any(Function));
+      expect(service.activeState()).toBe('ma');
+    });
+
+    it('attach is a no-op when map is unavailable', () => {
+      mapCore.getMap.mockReturnValue(null);
+      const service = TestBed.inject(ActiveStateDetectorService);
+      service.attach();
+      expect(service.activeState()).toBeNull();
+    });
+
+    it('moveend handler updates active state', () => {
+      const service = TestBed.inject(ActiveStateDetectorService);
+      service.attach();
+      const handler = mapMock.on.mock.calls[0][1];
+      mapMock.getCenter.mockReturnValue({ lat: 36.16, lng: -86.78 });
+      handler();
+      expect(service.activeState()).toBe('tn');
+    });
+
+    it('ngOnDestroy removes the handler when attached', () => {
+      const service = TestBed.inject(ActiveStateDetectorService);
+      service.attach();
+      service.ngOnDestroy();
+      expect(mapMock.off).toHaveBeenCalledWith('moveend', expect.any(Function));
+    });
+
+    it('ngOnDestroy is safe when never attached', () => {
+      const service = TestBed.inject(ActiveStateDetectorService);
+      expect(() => service.ngOnDestroy()).not.toThrow();
+    });
+  });
+
   describe('detectState (pure function)', () => {
     it('should return "ma" for coordinates inside Massachusetts bounds', () => {
       // Boston area

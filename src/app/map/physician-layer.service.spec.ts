@@ -58,8 +58,14 @@ const TN_PHYSICIANS: FeatureCollection<Point, PhysicianFeatureProperties> = {
   ],
 };
 
+const OH_PHYSICIANS: FeatureCollection<Point, PhysicianFeatureProperties> = {
+  type: 'FeatureCollection',
+  features: [],
+};
+
 function flushRequests(httpTesting: HttpTestingController) {
   httpTesting.expectOne('/assets/data/ma-physicians.geojson').flush(MA_PHYSICIANS);
+  httpTesting.expectOne('/assets/data/oh-physicians.geojson').flush(OH_PHYSICIANS);
   httpTesting.expectOne('/assets/data/tn-physicians.geojson').flush(TN_PHYSICIANS);
 }
 
@@ -193,6 +199,7 @@ describe('PhysicianLayerService', () => {
     await promise;
 
     await service.loadState('ma');
+    await service.loadState('oh');
     await service.loadState('tn');
     // No flush — would throw on unexpected request
   });

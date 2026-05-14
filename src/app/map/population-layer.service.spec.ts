@@ -86,6 +86,7 @@ describe('PopulationLayerService', () => {
 
   function flushTractRequests() {
     httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
+    httpTesting.expectOne('/assets/data/oh-tracts.geojson').flush({ type: 'FeatureCollection', features: [] });
     httpTesting.expectOne('/assets/data/tn-tracts.geojson').flush({ type: 'FeatureCollection', features: [] });
   }
 
@@ -411,6 +412,38 @@ describe('PopulationLayerService', () => {
     expect(expr[1]).toEqual(['==', ['get', 'homecareGap'], null]);
     expect(expr[2]).toBe(MISSING_FILL_OPACITY);
     expect(expr[3]).toBe(0.7);
+  });
+
+  it('resetLoaded clears the loaded flag', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushTractRequests();
+    await promise;
+    expect(service.isLoaded()).toBe(true);
+    service.resetLoaded();
+    expect(service.isLoaded()).toBe(false);
+  });
+
+  it('click on a feature with geometry computes a centroid', async () => {
+    const mockMap = createMockMap();
+    const tractFeature = MOCK_GEOJSON.features[0];
+    mockMap.queryRenderedFeatures.mockReturnValue([tractFeature]);
+
+    const promise = service.addToMap(mockMap as any);
+    flushTractRequests();
+    await promise;
+
+    const clickHandler = mockMap._handlers[`click:${FILL_LAYER_ID}`][0];
+    clickHandler({ point: { x: 0, y: 0 } });
+    expect(service.selectedTractCentroid()).not.toBeNull();
+  });
+
+  it('clearSelection wipes the selectedTract and centroid signals', () => {
+    service.selectedTract.set({ geoid: '25001010100' } as any);
+    service.selectedTractCentroid.set({ lat: 42.36, lng: -71.06 });
+    service.clearSelection();
+    expect(service.selectedTract()).toBeNull();
+    expect(service.selectedTractCentroid()).toBeNull();
   });
 
   it('loadState is a no-op for states without published artifacts', async () => {

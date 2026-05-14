@@ -203,4 +203,28 @@ describe('TractDetailComponent', () => {
     link.click();
     expect(emitted).toBe(true);
   });
+
+  it('gapPercent is 0 when homecareEligible is null/zero', () => {
+    component.tract = { ...component.tract, homecareEligible: null } as any;
+    expect(component.gapPercent).toBe(0);
+  });
+
+  it('gapPercent is 0 when homecareGap is null', () => {
+    component.tract = { ...component.tract, homecareGap: null } as any;
+    expect(component.gapPercent).toBe(0);
+  });
+
+  it('gapPercent divides gap by eligible × 100 when both present', () => {
+    component.tract = {
+      ...component.tract,
+      homecareEligible: 200,
+      homecareGap: 50,
+    } as any;
+    expect(component.gapPercent).toBeCloseTo(25, 5);
+  });
+
+  it('formatIncome returns dollar amount under $1k as plain', () => {
+    expect(component.formatIncome(950)).toBe('$950');
+    expect(component.formatIncome(2400)).toBe('$2k');
+  });
 });

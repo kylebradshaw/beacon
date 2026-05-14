@@ -100,4 +100,24 @@ describe('FilterService', () => {
     service.layerMode.set('population');
     expect(service.activeColorProperty()).toBe('language_spanish');
   });
+
+  it('activeColorProperty returns the single selected race key', () => {
+    service.races.set(new Set(['race_blackNonHispanic'] as any));
+    expect(service.activeColorProperty()).toBe('race_blackNonHispanic');
+  });
+
+  it('activeColorProperty combines multiple selected races into a sum expression', () => {
+    service.races.set(new Set(['race_blackNonHispanic', 'race_whiteNonHispanic'] as any));
+    const expr = service.activeColorProperty() as unknown[];
+    expect(expr[0]).toBe('+');
+    expect(expr).toContainEqual(['get', 'race_blackNonHispanic']);
+    expect(expr).toContainEqual(['get', 'race_whiteNonHispanic']);
+  });
+
+  it('toggleRace adds and removes a key', () => {
+    service.toggleRace('race_whiteNonHispanic' as any);
+    expect(service.races().has('race_whiteNonHispanic' as any)).toBe(true);
+    service.toggleRace('race_whiteNonHispanic' as any);
+    expect(service.races().has('race_whiteNonHispanic' as any)).toBe(false);
+  });
 });

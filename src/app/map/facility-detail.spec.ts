@@ -32,6 +32,11 @@ describe('FacilityDetailComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('npiUrl builds a CMS NPI Registry URL for the facility', () => {
+    component.facility = { ...MOCK_FACILITY, npi: '1234567890' } as FacilityProperties;
+    expect(component.npiUrl).toBe('https://npiregistry.cms.hhs.gov/provider-view/1234567890');
+  });
+
   it('should render with overlay card data-slot', () => {
     const el: HTMLElement = fixture.nativeElement;
     const card = el.querySelector('[data-slot="overlay-card"]');

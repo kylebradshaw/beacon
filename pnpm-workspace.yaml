@@ -1,0 +1,17 @@
+allowBuilds:
+  '@parcel/watcher': set this to true or false
+  esbuild: set this to true or false
+  less: set this to true or false
+  lmdb: set this to true or false
+  msgpackr-extract: set this to true or false
+  nx: set this to true or false
+
+# Enforce a 7-day delay (7 days x 24 hours x 60 minutes = 10,080 minutes)
+minimumReleaseAge: 10080
+
+# CRITICAL: Prevent pnpm from falling back to a newer package if no older one is cached
+minimumReleaseAgeStrict: true
+
+# List packages that are workspace members (required structure for pnpm-workspace)
+packages:
+  - '.'

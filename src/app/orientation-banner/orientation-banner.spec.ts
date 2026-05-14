@@ -104,4 +104,26 @@ describe('OrientationBannerComponent', () => {
     fire(true);
     expect(component.visible()).toBe(true);
   });
+
+  it('respects a stored dismissal flag when an orientation change fires', () => {
+    const { fire } = mockMatchMedia(true);
+    fixture = TestBed.createComponent(OrientationBannerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component.visible()).toBe(true);
+
+    localStorage.setItem('beacon-orientation-dismissed', '1');
+    fire(true);
+    expect(component.visible()).toBe(false);
+  });
+
+  it('skips matchMedia setup when API is unavailable', () => {
+    const original = window.matchMedia;
+    (window as unknown as { matchMedia: undefined }).matchMedia = undefined;
+    fixture = TestBed.createComponent(OrientationBannerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component.visible()).toBe(false);
+    window.matchMedia = original;
+  });
 });

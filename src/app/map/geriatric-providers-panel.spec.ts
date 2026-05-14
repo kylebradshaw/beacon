@@ -321,4 +321,10 @@ describe('GeriatricProvidersPanelComponent', () => {
     const empty = fixture.nativeElement.querySelector('.empty');
     expect(empty?.textContent).toContain('found in this state');
   });
+
+  it('yearsInPractice returns null for null graduation year and a positive integer otherwise', () => {
+    expect(component.yearsInPractice(null)).toBeNull();
+    const result = component.yearsInPractice(2000);
+    expect(result).toBeGreaterThan(0);
+  });
 });

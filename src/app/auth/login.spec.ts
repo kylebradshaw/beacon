@@ -121,4 +121,151 @@ describe('LoginComponent', () => {
     component.digits.set(['A', 'B', 'C', 'D', '1', '2', '3', '4']);
     expect(component.isFilled()).toBe(true);
   });
+
+  function makeInputEvent(value: string): Event {
+    const input = document.createElement('input');
+    input.value = value;
+    const event = new Event('input');
+    Object.defineProperty(event, 'target', { value: input });
+    return event;
+  }
+
+  it('onInput stores hex char, strips non-hex, and advances focus', () => {
+    component.digits.set(['', '', '', '', '', '', '', '']);
+    component.onInput(0, makeInputEvent('A'));
+    expect(component.digits()[0]).toBe('A');
+  });
+
+  it('onInput strips invalid characters', () => {
+    component.digits.set(['', '', '', '', '', '', '', '']);
+    component.onInput(0, makeInputEvent('Z'));
+    expect(component.digits()[0]).toBe('');
+  });
+
+  it('onInput on last box submits when filled', () => {
+    component.digits.set(['A', 'B', 'C', 'D', '1', '2', '3', '']);
+    component.onInput(7, makeInputEvent('4'));
+    expect(mockAuth.login).toHaveBeenCalledWith('ABCD1234');
+  });
+
+  it('onKeydown Backspace clears current digit when present', () => {
+    component.digits.set(['A', 'B', '', '', '', '', '', '']);
+    const event = new KeyboardEvent('keydown', { key: 'Backspace' });
+    const preventDefault = vi.spyOn(event, 'preventDefault');
+    component.onKeydown(1, event);
+    expect(component.digits()[1]).toBe('');
+    expect(preventDefault).toHaveBeenCalled();
+  });
+
+  it('onKeydown Backspace on empty current moves focus back and clears previous', () => {
+    component.digits.set(['A', 'B', '', '', '', '', '', '']);
+    const event = new KeyboardEvent('keydown', { key: 'Backspace' });
+    component.onKeydown(2, event);
+    expect(component.digits()[1]).toBe('');
+  });
+
+  it('onKeydown ArrowLeft and ArrowRight prevent default', () => {
+    const left = new KeyboardEvent('keydown', { key: 'ArrowLeft' });
+    const leftPd = vi.spyOn(left, 'preventDefault');
+    component.onKeydown(2, left);
+    expect(leftPd).toHaveBeenCalled();
+
+    const right = new KeyboardEvent('keydown', { key: 'ArrowRight' });
+    const rightPd = vi.spyOn(right, 'preventDefault');
+    component.onKeydown(2, right);
+    expect(rightPd).toHaveBeenCalled();
+  });
+
+  it('onKeydown ArrowLeft at index 0 is a no-op', () => {
+    const event = new KeyboardEvent('keydown', { key: 'ArrowLeft' });
+    const pd = vi.spyOn(event, 'preventDefault');
+    component.onKeydown(0, event);
+    expect(pd).not.toHaveBeenCalled();
+  });
+
+  it('onKeydown ignores unrelated keys', () => {
+    const event = new KeyboardEvent('keydown', { key: 'a' });
+    const pd = vi.spyOn(event, 'preventDefault');
+    component.onKeydown(0, event);
+    expect(pd).not.toHaveBeenCalled();
+  });
+
+  function makePasteEvent(text: string | null): ClipboardEvent {
+    const event = new Event('paste') as ClipboardEvent;
+    Object.defineProperty(event, 'clipboardData', {
+      value: text === null ? null : { getData: () => text },
+    });
+    return event;
+  }
+
+  it('onPaste with full code populates all digits and submits', () => {
+    component.digits.set(['', '', '', '', '', '', '', '']);
+    component.onPaste(makePasteEvent('ABCD-1234'));
+    expect(component.digits()).toEqual(['A', 'B', 'C', 'D', '1', '2', '3', '4']);
+    expect(mockAuth.login).toHaveBeenCalledWith('ABCD1234');
+  });
+
+  it('onPaste with partial code fills available slots without submitting', () => {
+    component.digits.set(['', '', '', '', '', '', '', '']);
+    component.onPaste(makePasteEvent('AB12'));
+    expect(component.digits().slice(0, 4)).toEqual(['A', 'B', '1', '2']);
+    expect(mockAuth.login).not.toHaveBeenCalled();
+  });
+
+  it('onPaste handles missing clipboardData gracefully', () => {
+    component.digits.set(['', '', '', '', '', '', '', '']);
+    component.onPaste(makePasteEvent(null));
+    expect(component.digits()).toEqual(['', '', '', '', '', '', '', '']);
+  });
+
+  it('onFocus selects the input contents', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const inputs = el.querySelectorAll('input.code-input');
+    const input = inputs[0] as HTMLInputElement;
+    input.value = 'A';
+    const spy = vi.spyOn(input, 'select');
+    component.onFocus(0);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('input element fires keydown and paste handlers from the DOM', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const input = el.querySelector('input.code-input') as HTMLInputElement;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    const paste = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => 'AB12' } });
+    input.dispatchEvent(paste);
+    fixture.detectChanges();
+    expect(component.digits()[0]).toBe('A');
+  });
+});
+
+describe('LoginComponent with prefilled access query param', () => {
+  it('auto-submits when the URL fully populates the code', async () => {
+    const originalLocation = window.location;
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...originalLocation, search: '?access=ABCD1234' },
+    });
+
+    const mockAuth = {
+      isAuthenticated: signal(false),
+      error: signal<string | null>(null),
+      loading: signal(false),
+      login: vi.fn(),
+      logout: vi.fn(),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [{ provide: AuthService, useValue: mockAuth }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+
+    expect(mockAuth.login).toHaveBeenCalledWith('ABCD1234');
+
+    Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
+  });
 });

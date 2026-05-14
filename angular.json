@@ -90,7 +90,19 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "setupFiles": ["src/test-setup.ts"]
+            "setupFiles": ["src/test-setup.ts"],
+            "include": ["**/*.spec.ts", "**/*.vitest.ts"],
+            "coverageExclude": [
+              "src/main.ts",
+              "src/environments/**",
+              "src/**/*.d.ts",
+              "src/**/*.spec.ts",
+              "src/**/*.vitest.ts",
+              "src/test-setup.ts",
+              "src/app/ui/**",
+              "src/**/*.html",
+              "scripts/**"
+            ]
           }
         }
       }
