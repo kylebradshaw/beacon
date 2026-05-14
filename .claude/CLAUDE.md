@@ -53,3 +53,13 @@ The client recently acquired Golden Way in Waltham (30 beds, capacity for 60). T
 - NPI Registry API: https://npiregistry.cms.hhs.gov/api-page (free, no key)
 - Zillow ZHVI: https://www.zillow.com/research/data/ (free CSV download)
 - RentCast API: https://www.rentcast.io/api (free tier: 50 calls/month)
+
+## Known accepted risks
+
+### xlsx@0.18.5 — 2 high-severity advisories (GHSA-4r6h-8v6p-xvw6, GHSA-5pgg-2g8v-p4x9)
+Prototype pollution + ReDoS in SheetJS. SheetJS pulled the package from npm in 2023, so the patched 0.20.x versions are only on their CDN — `pnpm audit` cannot resolve a fix from the registry. **Accepted** because:
+- xlsx parses exactly one input: the MA DPH facility list downloaded in CI from mass.gov. Not user-supplied, not network-reachable at runtime.
+- The package is used only in `scripts/facility-fetcher.ts` (ingest pipeline, not the shipped Angular bundle).
+- Migration alternatives (exceljs refactor, @e965/xlsx fork, SheetJS CDN tarball pin) were evaluated; none improved real risk enough to justify the work right now.
+
+Revisit if: xlsx starts parsing any non-DPH input, or if SheetJS publishes a non-CDN fix, or if a new advisory raises severity to critical.

@@ -1,10 +1,10 @@
 allowBuilds:
-  '@parcel/watcher': set this to true or false
-  esbuild: set this to true or false
-  less: set this to true or false
-  lmdb: set this to true or false
-  msgpackr-extract: set this to true or false
-  nx: set this to true or false
+  '@parcel/watcher': true
+  esbuild: true
+  less: true
+  lmdb: true
+  msgpackr-extract: true
+  nx: true
 
 # Enforce a 7-day delay (7 days x 24 hours x 60 minutes = 10,080 minutes)
 minimumReleaseAge: 10080
@@ -15,3 +15,16 @@ minimumReleaseAgeStrict: true
 # List packages that are workspace members (required structure for pnpm-workspace)
 packages:
   - '.'
+
+# Force-resolve transitive deps to patched versions (advisory fixes).
+# All targets are >7 days old so minimumReleaseAge does not block them.
+overrides:
+  axios: '^1.15.2'
+  hono: '^4.12.18'
+  postcss: '^8.5.10'
+  picomatch: '^4.0.4'
+  fast-uri: '^3.1.2'
+  follow-redirects: '^1.15.12'
+  ajv: '^8.18.0'
+  ip-address: '^10.1.1'
+  '@babel/plugin-transform-modules-systemjs': '^7.29.4'
