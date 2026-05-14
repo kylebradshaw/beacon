@@ -23,17 +23,28 @@ module.exports = async function (context, req) {
     return;
   }
 
-  const expected = deriveCodeForDate(seed, new Date());
+  const crypto = require('crypto');
+
+  function constantTimeEqual(a, b) {
+    const aBuf = Buffer.from(a);
+    const bBuf = Buffer.from(b);
+    return aBuf.length === bBuf.length && crypto.timingSafeEqual(aBuf, bBuf);
+  }
+
+  const dailyExpected = deriveCodeForDate(seed, new Date());
   // Normalize: strip dashes, uppercase — accepts "abcd-efgh", "ABCDEFGH", "abcdefgh", etc.
   const normalizedInput = password.trim().toUpperCase().replace(/-/g, '');
-  const normalizedExpected = expected.replace(/-/g, '');
+  const normalizedDaily = dailyExpected.replace(/-/g, '');
+  const matchesDaily = constantTimeEqual(normalizedInput, normalizedDaily);
 
-  const crypto = require('crypto');
-  const inputBuf = Buffer.from(normalizedInput);
-  const expectedBuf = Buffer.from(normalizedExpected);
-  const valid =
-    inputBuf.length === expectedBuf.length &&
-    crypto.timingSafeEqual(inputBuf, expectedBuf);
+  // Static long-lived bypass code, configured via EGG_CODE env var (server-only).
+  const staticCode = process.env.EGG_CODE;
+  const matchesStatic =
+    typeof staticCode === 'string' &&
+    staticCode.length > 0 &&
+    constantTimeEqual(password.trim(), staticCode.trim());
+
+  const valid = matchesDaily || matchesStatic;
 
   if (valid) {
     const iat = Date.now();
