@@ -114,3 +114,4 @@ Rerun `pnpm ingest` any time the DPH Excel is refreshed or the Census vintage ch
 ## RESOURCES
 
 - <https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities> — DPH facility list (manual download)
+# Beacon-Legacy
