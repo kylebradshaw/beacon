@@ -1,0 +1,24 @@
+# Netlify configuration for Beacon.
+# `netlify dev` proxies the Angular dev server (ng serve on 4200) through
+# localhost:8888 and serves the functions in netlify/functions at /api/*.
+
+[build]
+  command = "pnpm build"
+  publish = "dist/beacon/browser"
+
+[dev]
+  command = "pnpm start"
+  targetPort = 4200
+  port = 8888
+  framework = "#custom"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# SPA fallback for production deploys; not forced, so static assets and the
+# /api/* function routes still win. ng serve handles this itself in dev.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
