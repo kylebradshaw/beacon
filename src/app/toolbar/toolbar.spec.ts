@@ -279,7 +279,7 @@ describe('ToolbarComponent', () => {
 
   describe('with ethnicity enabled', () => {
     beforeEach(async () => {
-      await createToolbar({ dataPoints: { ethnicity: true } });
+      await createToolbar({ ...BEACON_CONFIG, dataPoints: { ethnicity: true } });
     });
 
     it('should render race trigger', () => {

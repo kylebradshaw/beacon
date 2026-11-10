@@ -117,7 +117,7 @@ describe('LegendComponent', () => {
 
   describe('with ethnicity enabled', () => {
     beforeEach(async () => {
-      await createLegend({ dataPoints: { ethnicity: true } });
+      await createLegend({ ...BEACON_CONFIG, dataPoints: { ethnicity: true } });
     });
 
     it('should update title for single race selection', () => {
@@ -202,9 +202,9 @@ describe('LegendComponent', () => {
       expect(badge?.classList.contains('tier-full')).toBe(true);
     });
 
-    it('renders npi-only badge with the right variant class for TN', () => {
-      setActive('tn', {
-        state: 'tn',
+    it('renders npi-only badge with the right variant class for OH', () => {
+      setActive('oh', {
+        state: 'oh',
         adapter: 'npiOnly',
         tier: 'npi-only',
         sources: [{ kind: 'npi', ok: true, count: 56 }],

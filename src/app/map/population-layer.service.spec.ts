@@ -87,7 +87,6 @@ describe('PopulationLayerService', () => {
   function flushTractRequests() {
     httpTesting.expectOne('/assets/data/ma-tracts.geojson').flush(MOCK_GEOJSON);
     httpTesting.expectOne('/assets/data/oh-tracts.geojson').flush({ type: 'FeatureCollection', features: [] });
-    httpTesting.expectOne('/assets/data/tn-tracts.geojson').flush({ type: 'FeatureCollection', features: [] });
   }
 
   it('should fetch GeoJSON and add source + layers to map', async () => {

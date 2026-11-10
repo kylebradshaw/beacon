@@ -12,7 +12,7 @@
     },
     {
       "state": "tn",
-      "status": "live",
+      "status": "paused",
       "adapter": "npiOnly",
       "source": "npi-registry",
       "owner": "consultant",

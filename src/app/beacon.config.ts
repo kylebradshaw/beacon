@@ -7,10 +7,17 @@ export interface BeaconConfig {
     /** Race / Ethnicity filter, choropleth, and legend title. */
     readonly ethnicity: boolean;
   };
+  readonly states: {
+    /** State keys treated as unloaded even when their artifacts exist. */
+    readonly disabled: readonly string[];
+  };
 }
 
 export const BEACON_CONFIG: BeaconConfig = {
   dataPoints: {
     ethnicity: false,
+  },
+  states: {
+    disabled: ['tn'],
   },
 };

@@ -1,3 +1,5 @@
+import { BEACON_CONFIG } from '../src/app/beacon.config';
+
 export type FacilityAdapter = 'download' | 'scrape' | 'manual' | 'npiOnly';
 
 export interface AnchorPoint {
@@ -325,13 +327,25 @@ export type StateKey = keyof typeof STATE_REGISTRY;
 
 export const ALL_STATE_KEYS: StateKey[] = Object.keys(STATE_REGISTRY) as StateKey[];
 
+/** Keys with published artifacts that are not listed in `disabled`. */
+export function loadedStateKeys(
+  registry: Record<StateKey, StateEntry>,
+  disabled: readonly string[],
+): StateKey[] {
+  return (Object.keys(registry) as StateKey[]).filter(
+    (k) => registry[k].hasArtifacts && !disabled.includes(k),
+  );
+}
+
 /**
- * States with published ingest artifacts. The default ingest set, the
- * default frontend layer-fetch set, and the default map-fit-bounds set
- * derive from this list. Adding a new state to the registry does not
+ * States with published ingest artifacts that `BEACON_CONFIG.states.disabled`
+ * does not switch off. The default ingest set, the default tile and manifest
+ * sets, the default frontend layer-fetch set, and the default map-fit-bounds
+ * set derive from this list. Adding a new state to the registry does not
  * move it onto this list — flip `hasArtifacts: true` when the adapter
  * has been wired and the artifacts are published.
  */
-export const LOADED_STATE_KEYS: StateKey[] = ALL_STATE_KEYS.filter(
-  (k) => STATE_REGISTRY[k].hasArtifacts,
+export const LOADED_STATE_KEYS: StateKey[] = loadedStateKeys(
+  STATE_REGISTRY,
+  BEACON_CONFIG.states.disabled,
 );

@@ -16,22 +16,24 @@ describe('parseStateArg', () => {
     rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('defaults to every state whose tract GeoJSON exists on disk', () => {
+  it('defaults to loaded states whose tract GeoJSON exists on disk', () => {
     writeFileSync(resolve(tmpDir, STATE_REGISTRY.ma.tractFile), '{}');
+    writeFileSync(resolve(tmpDir, STATE_REGISTRY.oh.tractFile), '{}');
+    writeFileSync(resolve(tmpDir, STATE_REGISTRY.tn.tractFile), '{}');
     writeFileSync(resolve(tmpDir, STATE_REGISTRY.fl.tractFile), '{}');
-    writeFileSync(resolve(tmpDir, STATE_REGISTRY.ny.tractFile), '{}');
-    expect(parseStateArg(['node', 'build-tiles.ts'], tmpDir).sort()).toEqual([
-      'fl',
-      'ma',
-      'ny',
-    ]);
+    expect(parseStateArg(['node', 'build-tiles.ts'], tmpDir).sort()).toEqual(['ma', 'oh']);
+  });
+
+  it('skips a loaded state with no tract GeoJSON on disk', () => {
+    writeFileSync(resolve(tmpDir, STATE_REGISTRY.ma.tractFile), '{}');
+    expect(parseStateArg(['node', 'build-tiles.ts'], tmpDir)).toEqual(['ma']);
   });
 
   it('returns an empty list when no tract files are present', () => {
     expect(parseStateArg(['node', 'build-tiles.ts'], tmpDir)).toEqual([]);
   });
 
-  it('parses --states comma-separated keys', () => {
+  it('parses --states comma-separated keys, including disabled states', () => {
     expect(parseStateArg(['node', 'build-tiles.ts', '--states', 'ma,tn'])).toEqual(['ma', 'tn']);
   });
 
