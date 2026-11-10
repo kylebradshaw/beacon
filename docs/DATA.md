@@ -85,3 +85,13 @@ Here's how to procure each piece. Both CMS files are free public datasets on
    CSVs into data/ so the ingestion smoke test joins real Medicare bene and
   accepting-new-patients fields, then start Phase 3 panel UI. (disable recaps
   in /config)
+
+## ILLINOIS ADULT DAY SERVICE SITES
+
+- Source: Illinois Department on Aging Provider Profile Search, https://webapps.illinois.gov/AGE/ProviderProfileSearch/Search
+- Method: scraped with `pnpm scrape:il` (`scripts/il-idoa-scraper.ts`). The script posts the Advanced Search form for service "Adult Day Service" once per county, splits Cook County by township and Chicago ZIP, then reads each provider detail page for its site addresses.
+- Output: `data/manual-licensure/il.csv`, read by the `manual` ingest adapter.
+- Pulled: 2026-11-09. Rows: 47 sites from 69 unique providers (21 providers list no site and are dropped).
+- Capacity is blank. IDoA does not publish it. A FOIA request to IDoA for the certified provider list with capacity is the route to it (not filed yet). Ingest adds a data-quality warning while capacity is blank.
+- Coverage: IDoA lists providers certified for the Community Care Program (CCP). Private-pay sites outside CCP are probably missing (not verified). About 70 counties, including Sangamon (Springfield), return no adult day providers.
+- Search results list providers that serve a county, not sites located in it. Duplicate organizations (title case and ALL CAPS records) are merged on normalized name, street and ZIP.

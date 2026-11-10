@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<style>
+
+    .header {
+        width: 100%;
+        height: 105px;
+        align-content: center;
+    }
+
+
+    .navbar-brand{
+    text-align: center;
+    }
+
+
+    #navbar {
+        vertical-align:central;
+        height: 75px;
+
+    }
+
+
+
+
+    .pill {
+       
+        padding-left: 10px;
+        font-size: 19px;
+        padding-top: 10px;
+        float: left
+
+    }
+
+    #helpline {
+        text-align: right;
+        font-size: 18px;
+        }
+
+    #contact {
+
+        vertical-align: central;
+        padding-right: 10px;
+        font-size: 18px;
+        float: left;
+    }
+
+    #welcomepill {
+
+        vertical-align: central;
+        font-size: 19px;
+        height: auto;
+        margin-top: 2.5%;
+        
+
+    }
+
+    #trans {
+        width: 44px;
+        float: right;
+        display: block;
+            }
+
+
+    #APSNumber {
+        margin-top: -2px;
+        width: 100%;
+        text-align: center;
+        font-size: 1.8em;
+        color: white;
+        background-color: #337ab7;
+        padding-top: 2px;
+    }
+
+    #sizeButtons {
+        font-size: 100%;
+        width: 65px;
+        float: right;
+        position: fixed;
+        top: 105px;
+        right: 3px;
+        z-index: 1050;
+        text-align: center;
+        align-content: center;
+        
+
+
+    }
+
+
+    .navigation
+    {
+        width: 100%;
+    }
+
+    button {
+        font-size: 1.5em;
+    }
+
+    #sizeButtons .panel-heading{
+
+        font-size: 18px;
+        text-align: center;
+    }
+
+    #sizeButtons button{
+        text-align: center;
+        vertical-align: middle;
+        height: 40px;
+    }
+
+    #app {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 54px;
+        text-align: center;
+        width: 63.5%;
+        z-index: 1031;
+        display: inline-block;
+        color: black;
+        height: 100px;
+        padding-top: 20px;
+        padding-left: 20px;
+
+    }
+    
+    #app a{
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+
+   body {
+      font-size: 100%;
+   }
+
+   #google_translate_element{
+       float: left;
+       display: block;
+         }
+
+   #translation{
+       width: 18.2%;
+       top: 10px;
+       z-index: 1031;
+
+   }
+
+
+   @media screen and (max-width: 1210px){
+       #sizeButtons {
+           top: 205px;
+       }
+
+       #contact {
+           display: none;
+       }
+
+       #translation {
+           margin-right: -4%;
+       }
+
+       #trans {
+          display: none;
+       }
+
+       #app{
+           width: 50%;
+           font-size: 45px;
+        
+       }
+
+
+
+   }
+
+          .version{
+           padding-right: 20px;
+           color: darkgray;
+       }
+
+</style>
+
+ 
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title> - Provider Profile Search</title>
+    <link href="/AGE/ProviderProfileSearch/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <script src="/AGE/ProviderProfileSearch/bundles/jquery?v=GMmrEoC0FLKB3Vc0gJ6SJEiolppjsevPgxSh7gfm9u81"></script>
+<script src="/AGE/ProviderProfileSearch/bundles/jqueryui?v=L-lV81WKHM3Vnmb7JOBqECNJ18t7Moyow05O19sQFrQ1"></script>
+<script src="/AGE/ProviderProfileSearch/bundles/jqueryval?v=8uGjwOdDnO9oBlhe7ngwi0oYJNqGCMh9PlwRVeVorck1"></script>
+<script src="/AGE/ProviderProfileSearch/bundles/bootstrap?v=kWdUWwLj6ik2sv9Iuhha-0T-fUTXEPUCeNGlOMnys9c1"></script>
+<script src="/AGE/ProviderProfileSearch/Search/~bundles/dataTables"></script>
+
+    
+    <!-- Le HTML5 shim, for IE6-8 support of HTML5 elements -->
+    <!--[if lt IE 9]>
+    <script src="//services.ito.state.il.us/ajax/html5shiv/3.6.2/html5shiv.js"></script>
+    <![endif]-->
+
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/bootstrap.css?2022-08-16" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/bootstrap.min.css?2022-08-16" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/Site-bootstrap.css?2022-08-16" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/bootstrap-combobox.css?2022-08-16" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/Site2.css?2022-08-16" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/dataTables.bootstrap.css" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/dataTables.responsive.css" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/bootstrap-wizard-override.css" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/map.cs.css?2022-08-16" />
+
+
+
+    <script src="/AGE/ProviderProfileSearch/Scripts/jquery.dataTables.js"></script>
+    <script src="/AGE/ProviderProfileSearch/Scripts/dataTables.bootstrap.js"></script>
+
+    <link href="/AGE/ProviderProfileSearch/Content/themes/base/css?v=" rel="stylesheet"/>
+
+
+</head>
+
+<body>
+    <header>
+
+
+        <nav class="navbar navbar-inverse navbar-fixed-top">
+            <div class="container">
+                
+
+
+                <div class="row header">
+                    <div class="col-lg-12">
+                        <div class="idaoLogo">
+                            <a href='/AGE/ProviderProfileSearch/'>
+                                <img height="90" src="/AGE/ProviderProfileSearch/Content/Images/IDoAImage.png" alt="Illinois Department on Aging" class="pull-left" />
+                                <div id="app">Provider Profile</div>
+                                <div id="translation" class="pull-right">
+                                    <div id="google_translate_element"></div>
+                                    <img src="/AGE/ProviderProfileSearch/Content/Images/translation.png" alt="Translation" id="trans" class="pull-right" />
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    
+                    
+                    
+                </div>
+
+
+                <nav id="navbar" class="collapse navbar-collapse bs-navbar-collapse">
+                    <div class="row">
+                        <div class="col-lg-5">
+                            <ul class="nav nav-pills">
+
+
+                                <li class="pill" id="welcomepill">Welcome!</li>
+                                <li class="pill"><a href="/AGE/ProviderProfileSearch/">IL Map</a></li>
+                                <li class="pill"><a href="/AGE/ProviderProfileSearch/Search">Advanced Search</a></li>
+
+
+
+
+                                
+
+                            </ul>
+
+                        </div>
+
+                        <div class="col-lg-7">
+                            <div class="col-md-6">
+
+                                <div id="contact" style="height: 100%; vertical-align: central;" class="pull-right">Still Need Help? Contact Us =></div>
+
+                            </div>
+                            <div class="col-md-6">
+
+                                <div id="helpline">
+
+                                    Senior Helpline: 1-800-252-8966 <br />
+                                    TTY: 1-800-206-1327 <br />
+                                    aging.ilsenior@illinois.gov <br />
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </nav>
+
+
+            </div>
+
+            
+
+        </nav>
+        <div id="APSNumber">Adult Protective Services: 1-866-800-1409 or 1-888-206-1327(TTY)</div>
+    </header>
+    <br />
+    <div id="content" class="container" role="main">
+      <div class="panel panel-default" id="sizeButtons">
+            <div class="panel-heading">Text Size</div>
+            <button id="smallerText" type="button" class="form-control btn btn-primary" style="width: 50px; font-size: 14px;">A</button> 
+            <button id="mediumText" type="button" class="form-control btn btn-primary" style="width: 50px; font-size: 20px;">A</button>
+            <button id="largerText" type="button" class="form-control btn btn-primary" style="width: 50px; font-size: 26px;">A</button>
+        </div>
+        
+        
+        
+
+<style>
+
+    .serviceprovider {
+        display: none;
+    }
+
+    .Services {
+    }
+
+    .service {
+        display: block;
+    }
+
+    .AAAs {
+        padding-left: 10px;
+    }
+
+    .APSs {
+    }
+
+    .pname {
+        padding-bottom: 2px;
+        display: block;
+        border-bottom: 1px solid #337ab7;
+    }
+
+        .pname:hover {
+            font-weight: bold;
+        }
+
+    .CCUs {
+        padding-left: 10px;
+    }
+
+    .AAAs-Two-Details {
+        padding-left: 10px;
+    }
+
+        .AAAs-Two-Details p {
+            font-size: larger;
+        }
+
+    .CCUs-Two-Details {
+        display: none;
+    }
+
+
+
+
+    .APSs-Two-Details {
+        /*display: none;*/
+        padding-left: 10px;
+    }
+
+
+    .HDMservice {
+        position: relative;
+        width: 100%;
+        display: block;
+        width: 150px;
+    }
+
+
+
+        .HDMservice img {
+            border-radius: 5px;
+            width: 150px;
+        }
+
+
+
+        .HDMservice p {
+            width: 150px;
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            text-align: center;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+
+
+            .HDMservice p span {
+                color: white;
+                background: rgb(0, 0, 0);
+                background: rgba(0, 0, 0, 0.7);
+                width: 150px;
+            }
+
+        .HDMservice img {
+            border-radius: 5px;
+            width: 150px;
+            height: 150px;
+        }
+
+
+
+        .HDMservice p {
+            width: 150px;
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            text-align: center;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+
+
+            .HDMservice p span {
+                color: white;
+                background: rgb(0, 0, 0);
+                background: rgba(0, 0, 0, 0.7);
+                width: 100%;
+            }
+
+    .CCU-Services {
+        position: relative;
+        width: 100%;
+        display: block;
+    }
+
+        .CCU-Services img {
+            border-radius: 5px;
+            width: 250px;
+            display: inline;
+        }
+
+        .CCU-Services p {
+            width: 150px;
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            text-align: center;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+
+
+            .CCU-Services p span {
+                color: white;
+                background: rgb(0, 0, 0);
+                background: rgba(0, 0, 0, 0.7);
+                width: 150px;
+            }
+
+    .title {
+        font-size: 2.1em;
+        text-align: center;
+        padding-bottom: 10px;
+    }
+
+    .ccutitle {
+        font-size: 2.1em;
+        padding-bottom: 10px;
+        padding-left: 25%;
+    }
+
+    .APSService img {
+        width: 175px;
+        margin-top: -40px;
+    }
+
+    #AAA-Title img {
+        width: 150px;
+        border-radius: 5px;
+    }
+
+    .blurb {
+        width: 400px;
+        font-size: 1.8em;
+    }
+
+    .ccuBlurb {
+        width: 700px;
+        font-size: 1.8em;
+    }
+
+    table {
+        width: 100%;
+    }
+
+
+    .address a {
+        color: white;
+        text-decoration: underline;
+    }
+
+    .address {
+        width: 500px;
+        padding-left: 20px;
+        font-size: 1.8em;
+    }
+
+    .ccuaddress {
+        width: 300px;
+        padding-left: 20px;
+        font-size: 1.8em;
+    }
+
+        .ccuaddress a {
+            color: white;
+            text-decoration: underline;
+        }
+
+    .provider {
+        width: 500px;
+        padding-left: 20px;
+        font-size: 1.8em;
+    }
+
+        .provider a {
+            color: #337ab7;
+        }
+
+
+    .panel-primary {
+        border: 2px solid;
+        border-color: #337ab7;
+        border-radius: 5px;
+    }
+
+    .CCU img {
+        width: 150px;
+        border-radius: 5px;
+    }
+
+    .serviceImage img {
+        display: block;
+        width: 90%;
+        height: 150px;
+        margin-left: 10px;
+    }
+
+
+
+    .photoRow {
+        height: 155px;
+        padding-bottom: 50px;
+        width: 100%;
+        display: block;
+        align-content: center;
+        margin: auto;
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+
+
+
+    .serviceImage {
+        overflow: hidden;
+        margin: auto;
+        position: relative;
+        text-align: center;
+        font-weight: bold;
+        display: block;
+        color: gray;
+        align-content: center;
+    }
+
+
+    .serviceDesc {
+        font-size: 1.5em;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+
+    .servicetitle {
+        align-content: center;
+        font-size: 1.5em;
+        text-align: center;
+        padding-bottom: 10px;
+    }
+
+    #CCUServiceTitle {
+        width: 100%;
+        font-weight: bold;
+        text-align: center;
+    }
+
+
+    .hdmblurb {
+        width: 600px;
+        font-size: 1.8em;
+    }
+
+
+    body {
+        font-size: 100%;
+    }
+
+
+    .AAAServiceButton {
+        width: 24%;
+        height: 60px;
+        font-size: 1.55em;
+        color: black;
+        background-color: white;
+        border-radius: 5px;
+        border: 2px solid #337ab7;
+        display: inline-block;
+        margin-bottom: 2px;
+        vertical-align: middle;
+        text-decoration: underline;
+        font-weight: bold;
+    }
+
+        .AAAServiceButton:hover {
+            background-color: #337ab7;
+            color: white;
+            cursor: pointer;
+        }
+
+        .AAAServiceButton p {
+        }
+
+    .AAA-Services {
+        align-content: center;
+        text-align: center;
+    }
+
+    .AAAServiceBlurb {
+        display: none;
+    }
+
+
+    .selectedAAA {
+        background-color: #337ab7;
+        color: white;
+        border: 3px solid black;
+    }
+
+    .AAAServiceProvider {
+        display: none;
+    }
+
+    .FamilyCaregiverTitle {
+        font-size: 1.5em;
+        padding-top: 10px;
+    }
+
+    .fcTitle {
+        font-weight: bold;
+    }
+</style>
+
+
+    <h5>Showing Results For <strong>Sangamon County</strong></h5>
+
+
+<div id="simpleform">
+    <div class="container-fluid">
+        <div class="options">
+
+        </div>
+        <div class="results">
+
+            <input data-val="true" data-val-number="The field CountyId must be a number." data-val-required="The CountyId field is required." id="CountyId" name="CountyId" type="hidden" value="84" />
+
+
+                            <div class="CCU">
+                    <div class="panel panel-primary">
+                        <div id="CCU-Title" class="panel-heading" style="cursor:pointer;">
+
+                            <table>
+                                <tr>
+                                    <td colspan="3" class="title">Care Coordination Unit</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="ccuBlurb">
+                                        Individuals, families and friends interested in learning more about home and community-based services and supports for those ages 60 and over are
+                                        encouraged to contact the Care Coordination Unit (CCU) in your area (listed to the right) through the Community Care Program (CCP).  Once a referral is made a Care Coordinator
+                                        will make a home visit and assist the participant in determining eligibility for CCP and in developing a person-centered plan of care.
+                                        CCP core services include homecare aides, adult day services, emergency  home response services and automated medication dispensers.
+                                        In addition to CCP services, the CCU can link older adults to community-based services offered by the local Area Agency on Aging.
+
+                                    </td>
+                                    <td class="ccuaddress">
+                                            <div><a href='/AGE/ProviderProfileSearch/Search/CCUDetails?ChainId=428' title="Click to view information for this CCU"><span class="notranslate">Senior Services of Central Illinois, Inc. - Elder Services Coordination</span></a></div>
+                                            <div><span class="notranslate">100 East Sheridan </span></div>
+                                            <div><span class="notranslate">Peterburg, IL </span></div>
+                                                <div>Phone: 2176323208</div>
+                                                <div>Fax: 2176324191</div>
+                                            <div><a href='/AGE/ProviderProfileSearch/Search/CCUDetails?ChainId=428' title="Click to view information for this CCU"><span class="notranslate">Senior Services of Central Illinois, Inc.</span></a></div>
+                                            <div><span class="notranslate">701 West Mason Street </span></div>
+                                            <div><span class="notranslate">Springfield, IL </span></div>
+                                                <div>Phone: 2175284035</div>
+                                                <div>Fax: 2175284537</div>
+
+
+                                    </td>
+                                </tr>
+
+                            </table>
+                        </div>
+
+
+
+
+
+
+                        <div class="AA-Services">
+                            
+                            <table>
+                                <tr>
+                                    <td colspan="3" style="text-align: center;">
+                                        <strong style="font-size: 2em;">Adult Day Service</strong>
+                                    </td>
+                                </tr>
+                                <tr>
+
+                                    <td>
+                                        <div class="ADSservice serviceImage" id="ADS" style="cursor:pointer;"><img src="/AGE/ProviderProfileSearch/Content/Images/ADSNew.jpg" alt="Adult Day Service" id="AdultDayService" /></div>
+                                    </td>
+                                    <td class="blurb">
+                                        Adult Day Service is designed especially for older adults who want to remain in the community but who cannot be home alone during the day due to a physical, social and/or mental impairment.
+                                        Adult day service also provides respite for family caregivers, especially those who are employed outside the home, and socialization for isolated older adults. Services offered in adult day service centers include health, medication supervision, personal care and recreational/therapeutic activities.
+                                        Nutritious lunches and snacks are served, and special diets are provided.
+                                        <br />
+                                        To see if you are eligible for this service, please contact the CCU listed above.
+                                    </td>
+                                    <td class="provider">
+                                        
+                                        <div>
+                                                <span>There are no search results that match the entered criteria.</span>
+
+
+
+
+
+
+                                        </div>
+
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <br />
+
+
+                        </div>
+                                                
+
+                    </div>
+                </div>
+            
+
+
+
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+
+    $(document).ready(function () {
+
+
+        $(document).on('click', '.AAAServiceButton', function () {
+
+
+            var serviceId = $(this).attr('id');
+            var countyId = $('#CountyId').val();
+            $.post("/AGE/ProviderProfileSearch/Provider/TrackAAAServiceClicks", { county: countyId, service: serviceId })
+            $(".AAAServiceButton").removeClass('selectedAAA');
+            $(this).addClass('selectedAAA');
+            var id = $(this).attr('id');
+            $(".AAAserviceprovider").hide();
+            var row = "serviceprovider-" + id;
+            $('.AAAServiceBlurb').slideDown();
+            $("#" + row).show();
+
+
+
+            var scrollingElement = (document.scrollingElement || document.body);
+            scrollingElement.scrollTop = scrollingElement.scrollHeight + 500;
+
+
+
+
+
+
+        });
+
+
+
+        //$(document).on('click', '.serviceImage', function() {
+        //    var id = $(this).attr('id')
+        //    var providers = "serviceprovider-" + id
+        //    if(!$('#' + providers).is(':visible')) {
+        //        $('#' + providers).slideDown();
+        //    }else{
+        //        $('#' + providers).slideUp();
+        //    }
+
+
+        //});
+
+
+        $(document).on('click', '.serviceImage', function () {
+
+            var id = $(this).attr('id')
+            var countyId = $('#CountyId').val();
+            $.post("/AGE/ProviderProfileSearch/Provider/TrackCCUServiceClicks", { county: countyId, service: id })
+            var providers = "serviceprovider-" + id
+            $(".serviceprovider").slideUp();
+            $(".serviceImage").children('img').removeClass('Selected').addClass('notSelected');
+            $(".serviceImage").children('p').removeClass("largeText").addClass("regularText");
+            if (!$('#' + providers).is(':visible')) {
+                $('#' + providers).slideDown();
+                $(this).children('img').removeClass('notSelected').addClass('Selected');
+                $(this).children('p').removeClass("regularText").addClass("largeText");
+            } else {
+                $('#' + providers).slideUp();
+                $(this).children('img').removeClass('Selected').addClass('notSelected');
+                $(this).children('p').removeClass("largeText").addClass("regularText");
+
+            }
+
+
+
+
+        });
+
+
+        $(document).on('click', '.HDMservice', function () {
+            var id = $(this).attr('id')
+            var providers = "serviceprovider-HomeDeliveredMeals"
+            if (!$('#serviceprovider-HomeDeliveredMeals').is(':visible')) {
+                $('#serviceprovider-HomeDeliveredMeals').slideDown();
+                $(this).children('span').removeClass('expand').addClass('unexpand')
+            } else {
+                $('#serviceprovider-HomeDeliveredMeals').slideUp();
+                $(this).children('span').removeClass('unexpand').addClass('expand')
+            }
+
+
+        });
+
+
+
+    });
+
+
+
+</script>
+    </div>
+
+
+
+    <footer>
+        <div style="width: 100%; text-align: center; font-size: 1.5em;">If you are a service provider, CCU, AAA, or IDOA Admin, click <a href="/AGE/ProviderProfileSearch/Account">here</a> to log in.</div>
+        <div class="version pull-right">v 2.0 </div>
+        <div class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12 userInfoFooter">
+                <label></label>
+
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+       
+    </footer>
+
+    <div id="dateTimeOnPrintedPage">Printed on 11/9/2026 7:26:28 PM.</div>
+
+    
+
+
+
+
+<script src="/AGE/ProviderProfileSearch/Scripts/SearchOmbudsmanConsumerChoice.js"></script>
+    <script type="text/javascript">
+         function googleTranslateElementInit() {
+             new google.translate.TranslateElement({ pageLanguage: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+         }
+    </script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script>
+
+        $(document).ready(function () {
+            $('#largerText').click(function () {
+                $('body').css("font-size", "150%");
+                $('#sizeButtons').css("font-size", "100%");
+            });
+
+            $('#mediumText').click(function () {
+                $('body').css("font-size", "125%");
+                $('#sizeButtons').css("font-size", "100%");
+            });
+
+            $('#smallerText').click(function () {
+                $('body').css("font-size", "100%");
+                $('#sizeButtons').css("font-size", "100%");
+            });
+        });
+    </script>
+</body>
+</html>
+
+

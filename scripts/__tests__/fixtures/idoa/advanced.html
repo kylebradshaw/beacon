@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<style>
+
+    .header {
+        width: 100%;
+        height: 105px;
+        align-content: center;
+    }
+
+
+    .navbar-brand{
+    text-align: center;
+    }
+
+
+    #navbar {
+        vertical-align:central;
+        height: 75px;
+
+    }
+
+
+
+
+    .pill {
+       
+        padding-left: 10px;
+        font-size: 19px;
+        padding-top: 10px;
+        float: left
+
+    }
+
+    #helpline {
+        text-align: right;
+        font-size: 18px;
+        }
+
+    #contact {
+
+        vertical-align: central;
+        padding-right: 10px;
+        font-size: 18px;
+        float: left;
+    }
+
+    #welcomepill {
+
+        vertical-align: central;
+        font-size: 19px;
+        height: auto;
+        margin-top: 2.5%;
+        
+
+    }
+
+    #trans {
+        width: 44px;
+        float: right;
+        display: block;
+            }
+
+
+    #APSNumber {
+        margin-top: -2px;
+        width: 100%;
+        text-align: center;
+        font-size: 1.8em;
+        color: white;
+        background-color: #337ab7;
+        padding-top: 2px;
+    }
+
+    #sizeButtons {
+        font-size: 100%;
+        width: 65px;
+        float: right;
+        position: fixed;
+        top: 105px;
+        right: 3px;
+        z-index: 1050;
+        text-align: center;
+        align-content: center;
+        
+
+
+    }
+
+
+    .navigation
+    {
+        width: 100%;
+    }
+
+    button {
+        font-size: 1.5em;
+    }
+
+    #sizeButtons .panel-heading{
+
+        font-size: 18px;
+        text-align: center;
+    }
+
+    #sizeButtons button{
+        text-align: center;
+        vertical-align: middle;
+        height: 40px;
+    }
+
+    #app {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 54px;
+        text-align: center;
+        width: 63.5%;
+        z-index: 1031;
+        display: inline-block;
+        color: black;
+        height: 100px;
+        padding-top: 20px;
+        padding-left: 20px;
+
+    }
+    
+    #app a{
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+
+   body {
+      font-size: 100%;
+   }
+
+   #google_translate_element{
+       float: left;
+       display: block;
+         }
+
+   #translation{
+       width: 18.2%;
+       top: 10px;
+       z-index: 1031;
+
+   }
+
+
+   @media screen and (max-width: 1210px){
+       #sizeButtons {
+           top: 205px;
+       }
+
+       #contact {
+           display: none;
+       }
+
+       #translation {
+           margin-right: -4%;
+       }
+
+       #trans {
+          display: none;
+       }
+
+       #app{
+           width: 50%;
+           font-size: 45px;
+        
+       }
+
+
+
+   }
+
+          .version{
+           padding-right: 20px;
+           color: darkgray;
+       }
+
+</style>
+
+ 
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title> - Provider Profile Search</title>
+    <link href="/AGE/ProviderProfileSearch/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <script src="/AGE/ProviderProfileSearch/bundles/jquery?v=GMmrEoC0FLKB3Vc0gJ6SJEiolppjsevPgxSh7gfm9u81"></script>
+<script src="/AGE/ProviderProfileSearch/bundles/jqueryui?v=L-lV81WKHM3Vnmb7JOBqECNJ18t7Moyow05O19sQFrQ1"></script>
+<script src="/AGE/ProviderProfileSearch/bundles/jqueryval?v=8uGjwOdDnO9oBlhe7ngwi0oYJNqGCMh9PlwRVeVorck1"></script>
+<script src="/AGE/ProviderProfileSearch/bundles/bootstrap?v=kWdUWwLj6ik2sv9Iuhha-0T-fUTXEPUCeNGlOMnys9c1"></script>
+<script src="/AGE/ProviderProfileSearch/~bundles/dataTables"></script>
+
+    
+ 
+<script src="/AGE/ProviderProfileSearch/Scripts/jquery-2.1.4.min.js"></script>
+<script src="/AGE/ProviderProfileSearch/Scripts/jquery-ui-1.11.2.min.js"></script> 
+<script src="/AGE/ProviderProfileSearch/Scripts/jquery.validate.unobtrusive.js"></script>
+<script src="/AGE/ProviderProfileSearch/Scripts/SearchOmbudsmanConsumerChoice.js"></script>
+<link href="/AGE/ProviderProfileSearch/Content/PagedList.css" rel="stylesheet" />
+
+    <!-- Le HTML5 shim, for IE6-8 support of HTML5 elements -->
+    <!--[if lt IE 9]>
+    <script src="//services.ito.state.il.us/ajax/html5shiv/3.6.2/html5shiv.js"></script>
+    <![endif]-->
+
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/bootstrap.css?2022-08-16" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/bootstrap.min.css?2022-08-16" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/Site-bootstrap.css?2022-08-16" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/bootstrap-combobox.css?2022-08-16" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/Site2.css?2022-08-16" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/dataTables.bootstrap.css" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/dataTables.responsive.css" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/bootstrap-wizard-override.css" />
+    <link rel="stylesheet" type="text/css" href="/AGE/ProviderProfileSearch/Content/map.cs.css?2022-08-16" />
+
+
+
+    <script src="/AGE/ProviderProfileSearch/Scripts/jquery.dataTables.js"></script>
+    <script src="/AGE/ProviderProfileSearch/Scripts/dataTables.bootstrap.js"></script>
+
+    <link href="/AGE/ProviderProfileSearch/Content/themes/base/css?v=" rel="stylesheet"/>
+
+
+</head>
+
+<body>
+    <header>
+
+
+        <nav class="navbar navbar-inverse navbar-fixed-top">
+            <div class="container">
+                
+
+
+                <div class="row header">
+                    <div class="col-lg-12">
+                        <div class="idaoLogo">
+                            <a href='/AGE/ProviderProfileSearch/'>
+                                <img height="90" src="/AGE/ProviderProfileSearch/Content/Images/IDoAImage.png" alt="Illinois Department on Aging" class="pull-left" />
+                                <div id="app">Provider Profile</div>
+                                <div id="translation" class="pull-right">
+                                    <div id="google_translate_element"></div>
+                                    <img src="/AGE/ProviderProfileSearch/Content/Images/translation.png" alt="Translation" id="trans" class="pull-right" />
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    
+                    
+                    
+                </div>
+
+
+                <nav id="navbar" class="collapse navbar-collapse bs-navbar-collapse">
+                    <div class="row">
+                        <div class="col-lg-5">
+                            <ul class="nav nav-pills">
+
+
+                                <li class="pill" id="welcomepill">Welcome!</li>
+                                <li class="pill"><a href="/AGE/ProviderProfileSearch/">IL Map</a></li>
+                                <li class="pill"><a href="/AGE/ProviderProfileSearch/Search">Advanced Search</a></li>
+
+
+
+
+                                
+
+                            </ul>
+
+                        </div>
+
+                        <div class="col-lg-7">
+                            <div class="col-md-6">
+
+                                <div id="contact" style="height: 100%; vertical-align: central;" class="pull-right">Still Need Help? Contact Us =></div>
+
+                            </div>
+                            <div class="col-md-6">
+
+                                <div id="helpline">
+
+                                    Senior Helpline: 1-800-252-8966 <br />
+                                    TTY: 1-800-206-1327 <br />
+                                    aging.ilsenior@illinois.gov <br />
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </nav>
+
+
+            </div>
+
+            
+
+        </nav>
+        <div id="APSNumber">Adult Protective Services: 1-866-800-1409 or 1-888-206-1327(TTY)</div>
+    </header>
+    <br />
+    <div id="content" class="container" role="main">
+      <div class="panel panel-default" id="sizeButtons">
+            <div class="panel-heading">Text Size</div>
+            <button id="smallerText" type="button" class="form-control btn btn-primary" style="width: 50px; font-size: 14px;">A</button> 
+            <button id="mediumText" type="button" class="form-control btn btn-primary" style="width: 50px; font-size: 20px;">A</button>
+            <button id="largerText" type="button" class="form-control btn btn-primary" style="width: 50px; font-size: 26px;">A</button>
+        </div>
+        
+        
+        
+<style>
+    .ui-progressbar {
+        position: relative;
+        width: 100%;
+    }
+
+    .progress-label {
+        position: absolute;
+        left: 50%;
+        top: 4px;
+        font-weight: bold;
+        text-shadow: 1px 1px 0 #fff;
+    }
+        
+    #zipselectioncontainer {
+        display: none;
+        font-size: 1.5em;
+    }
+
+    #townselectioncontainer {
+        display: none;
+        font-size: 1.5em;
+
+    }
+
+    #ChicagoQuestion {
+        display: none;
+        font-size: 1.5em;
+
+    }
+
+
+    .services, .optionbox {
+
+        display: none;
+    }
+
+
+    #btnSubmit{
+        display: none;
+    }
+
+
+    #selectCounty{
+        padding-top: 45px;
+    }
+
+
+    body {
+        font-size: 100%;
+    }
+
+        .panel-heading, .panel-title {
+        font-size: 1.5em;
+    }
+
+
+        .optionbox {
+            font-size: 1.5em;
+
+        }
+
+        .titlebox {
+            font-size: 1.5em;
+        }
+
+
+        body {
+            font-size: 100%;
+        }
+     
+
+                .btn {
+            font-size: 1.5em;
+        }
+
+        .btn, .btn-lg, .btn-primary{
+            width: auto;
+        }
+    
+
+    
+
+
+
+    
+</style>
+
+
+
+<form action="/AGE/ProviderProfileSearch/Search/FacilitySearchResults" method="post"><div class="container-fluid">
+        <div class="panel-heading">
+            <h2 class="panel-title">
+                <span class="titletextbegin">
+                   
+                    
+                </span>
+            </h2>
+        </div>
+        <DIV CLASS="">
+            <DIV CLASS="" style="margin-bottom: 30px; width: 580px" id="dContent"> 
+               <div class="container">
+                   <div class="col-lg-6">
+                       <div class="panel panel-primary">
+                           <div class="panel-heading">
+                                Select Service Type and Location
+                           </div>
+                           <div class="panel-body">
+                               <div class="form-horizontal well">
+                                   <fieldset>
+                                       <input id="keyword" name="keyword" type="hidden" value="test" />
+                                      
+                                       <div class="form-group">
+                                           <div style="font-size: 2em;">Service Type:</div>
+                                           <div class="col-md-5">
+                                           
+                                               <select class="form-control" data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="SelectedService_Id" name="SelectedService.Id" style="width: 350px;"><option selected="selected" value="0">All</option>
+<option value="100">Adult Protective Service (APS)</option>
+<option value="101">Area Agency on Aging (AAA)</option>
+<option value="102">Care Coordination Unit (CCU)</option>
+<option value="1">In-Home Service</option>
+<option value="2">Adult Day Service</option>
+<option value="3">Emergency Home Response Service</option>
+<option value="4">Automated Medication Dispenser Service</option>
+<option value="5">Home Delivered Meals</option>
+</select>
+                                           </div>
+                                       </div>
+                                       <div class="form-group">
+                                           <div style="font-size: 2em;">County:</div>
+                                           <div class="col-xs-6">
+                                               
+                                               <select class="form-control" data-val="true" data-val-number="The field CountyTypeId must be a number." data-val-required="The CountyTypeId field is required." id="SelectedCounty_CountyTypeId" name="SelectedCounty.CountyTypeId" style="width:350px;"><option value="">-select-</option>
+<option value="1">Adams</option>
+<option value="2">Alexander</option>
+<option value="3">Bond</option>
+<option value="4">Boone</option>
+<option value="5">Brown</option>
+<option value="6">Bureau</option>
+<option value="7">Calhoun</option>
+<option value="8">Carroll</option>
+<option value="9">Cass</option>
+<option value="10">Champaign</option>
+<option value="11">Christian</option>
+<option value="12">Clark</option>
+<option value="13">Clay</option>
+<option value="14">Clinton</option>
+<option value="15">Coles</option>
+<option value="16">Cook</option>
+<option value="17">Crawford</option>
+<option value="18">Cumberland</option>
+<option value="19">DeKalb</option>
+<option value="20">DeWitt</option>
+<option value="21">Douglas</option>
+<option value="22">DuPage</option>
+<option value="23">Edgar</option>
+<option value="24">Edwards</option>
+<option value="25">Effingham</option>
+<option value="26">Fayette</option>
+<option value="27">Ford</option>
+<option value="28">Franklin</option>
+<option value="29">Fulton</option>
+<option value="30">Gallatin</option>
+<option value="31">Greene</option>
+<option value="32">Grundy</option>
+<option value="33">Hamilton</option>
+<option value="34">Hancock</option>
+<option value="35">Hardin</option>
+<option value="36">Henderson</option>
+<option value="37">Henry</option>
+<option value="38">Iroquois</option>
+<option value="39">Jackson</option>
+<option value="40">Jasper</option>
+<option value="41">Jefferson</option>
+<option value="42">Jersey</option>
+<option value="43">Jo Daviess</option>
+<option value="44">Johnson</option>
+<option value="45">Kane</option>
+<option value="46">Kankakee</option>
+<option value="47">Kendall</option>
+<option value="48">Knox</option>
+<option value="49">Lake</option>
+<option value="50">LaSalle</option>
+<option value="51">Lawrence</option>
+<option value="52">Lee</option>
+<option value="53">Livingston</option>
+<option value="54">Logan</option>
+<option value="55">McDonough</option>
+<option value="56">McHenry</option>
+<option value="57">McLean</option>
+<option value="58">Macon</option>
+<option value="59">Macoupin</option>
+<option value="60">Madison</option>
+<option value="61">Marion</option>
+<option value="62">Marshall</option>
+<option value="63">Mason</option>
+<option value="64">Massac</option>
+<option value="65">Menard</option>
+<option value="66">Mercer</option>
+<option value="67">Monroe</option>
+<option value="68">Montgomery</option>
+<option value="69">Morgan</option>
+<option value="70">Moultrie</option>
+<option value="71">Ogle</option>
+<option value="72">Peoria</option>
+<option value="73">Perry</option>
+<option value="74">Piatt</option>
+<option value="75">Pike</option>
+<option value="76">Pope</option>
+<option value="77">Pulaski</option>
+<option value="78">Putnam</option>
+<option value="79">Randolph</option>
+<option value="80">Richland</option>
+<option value="81">Rock Island</option>
+<option value="82">St. Clair</option>
+<option value="83">Saline</option>
+<option value="84">Sangamon</option>
+<option value="85">Schuyler</option>
+<option value="86">Scott</option>
+<option value="87">Shelby</option>
+<option value="88">Stark</option>
+<option value="89">Stephenson</option>
+<option value="90">Tazewell</option>
+<option value="91">Union</option>
+<option value="92">Vermilion</option>
+<option value="93">Wabash</option>
+<option value="94">Warren</option>
+<option value="95">Washington</option>
+<option value="96">Wayne</option>
+<option value="97">White</option>
+<option value="98">Whiteside</option>
+<option value="99">Will</option>
+<option value="100">Williamson</option>
+<option value="101">Winnebago</option>
+<option value="102">Woodford</option>
+<option value="103">Out of State</option>
+</select>                                              
+                                                </div>
+                                           <div id="selectCounty" style="color: red; font-size: 1.5em;">You must select a county to search.</div>
+                                       </div>
+                                        <div id="ChicagoQuestion">
+                                            <div style="text-decoration: underline; font-weight: bold;">Search Cook County:</div>
+                                            <p>Are you in the city of Chicago?</p>
+                                            <div class="row">
+                                                <fieldset id="YesNo">
+                                                    <input class="btn btn-lg btn-primary" id="yesbutton" name="IsChicago" style="width: 50px;" type="radio" value="true" /> Yes
+                                                    <input class="btn btn-lg" id="nobutton" name="IsChicago" style="width: 50px;" type="radio" value="false" /> No
+
+                                                </fieldset>
+                                            </div>
+                                            
+                                        </div>
+                                               <div id="zipselectioncontainer">
+                                                    <br />
+                                                    <div style="text-decoration: underline;">City of Chicago: Select a Zip Code:</div>
+                                                    <p><select class="form-control" data-val="true" data-val-number="The field IllinoisZipCodeId must be a number." data-val-required="The IllinoisZipCodeId field is required." id="SelectedZipCode_IllinoisZipCodeId" name="SelectedZipCode.IllinoisZipCodeId"><option value="">-select-</option>
+<option value="230">60290</option>
+<option value="287">60601</option>
+<option value="288">60602</option>
+<option value="289">60603</option>
+<option value="290">60604</option>
+<option value="291">60605</option>
+<option value="292">60606</option>
+<option value="293">60607</option>
+<option value="294">60608</option>
+<option value="295">60609</option>
+<option value="296">60610</option>
+<option value="297">60611</option>
+<option value="298">60612</option>
+<option value="299">60613</option>
+<option value="300">60614</option>
+<option value="301">60615</option>
+<option value="302">60616</option>
+<option value="303">60617</option>
+<option value="304">60618</option>
+<option value="305">60619</option>
+<option value="306">60620</option>
+<option value="307">60621</option>
+<option value="308">60622</option>
+<option value="309">60623</option>
+<option value="310">60624</option>
+<option value="311">60625</option>
+<option value="312">60626</option>
+<option value="313">60628</option>
+<option value="314">60629</option>
+<option value="315">60630</option>
+<option value="316">60631</option>
+<option value="317">60632</option>
+<option value="318">60633</option>
+<option value="319">60634</option>
+<option value="320">60636</option>
+<option value="321">60637</option>
+<option value="322">60638</option>
+<option value="323">60639</option>
+<option value="324">60640</option>
+<option value="325">60641</option>
+<option value="326">60642</option>
+<option value="327">60643</option>
+<option value="328">60644</option>
+<option value="329">60645</option>
+<option value="330">60646</option>
+<option value="331">60647</option>
+<option value="332">60649</option>
+<option value="333">60651</option>
+<option value="334">60652</option>
+<option value="335">60653</option>
+<option value="336">60654</option>
+<option value="337">60655</option>
+<option value="338">60656</option>
+<option value="339">60657</option>
+<option value="340">60659</option>
+<option value="341">60660</option>
+<option value="342">60661</option>
+<option value="343">60663</option>
+<option value="344">60664</option>
+<option value="345">60666</option>
+<option value="346">60668</option>
+<option value="347">60669</option>
+<option value="348">60670</option>
+<option value="349">60673</option>
+<option value="350">60674</option>
+<option value="351">60675</option>
+<option value="352">60677</option>
+<option value="353">60678</option>
+<option value="354">60679</option>
+<option value="355">60680</option>
+<option value="356">60681</option>
+<option value="357">60682</option>
+<option value="358">60684</option>
+<option value="359">60685</option>
+<option value="360">60686</option>
+<option value="361">60687</option>
+<option value="362">60688</option>
+<option value="363">60689</option>
+<option value="364">60690</option>
+<option value="365">60691</option>
+<option value="366">60693</option>
+<option value="367">60694</option>
+<option value="368">60695</option>
+<option value="369">60696</option>
+<option value="370">60697</option>
+<option value="371">60699</option>
+<option value="372">60701</option>
+<option value="1590">60635</option>
+</select></p>
+
+                                                </div>
+                                                <div id="townselectioncontainer">
+                                                    <br />
+                                                    <div style="text-decoration: underline;">Non-City of Chicago: Select a Township:</div><a style="font-size: 1em;" class="btn btn-lg bg-primary" id="searchtown" href='https://prairie-research.maps.arcgis.com/apps/webappviewer/index.html?id=16239dfab62f49e48e692bb93b495fd9' target="_blank">Don't know your township? Click here!</a> <br/>
+                                                    <p><select class="form-control" data-val="true" data-val-number="The field TownshipId must be a number." data-val-required="The TownshipId field is required." id="SelectedTownship_TownshipId" name="SelectedTownship.TownshipId"><option value="">-select-</option>
+<option value="204">Barrington</option>
+<option value="205">Berwyn</option>
+<option value="206">Bloom</option>
+<option value="207">Bremen</option>
+<option value="208">Calumet</option>
+<option value="209">Cicero</option>
+<option value="210">Elk Grove</option>
+<option value="1456">Evanston</option>
+<option value="211">Hanover</option>
+<option value="212">Lemont</option>
+<option value="213">Leyden</option>
+<option value="214">Lyons</option>
+<option value="215">Maine</option>
+<option value="216">New Trier</option>
+<option value="217">Niles</option>
+<option value="218">Northfield</option>
+<option value="219">Norwood Park</option>
+<option value="220">Oak Park</option>
+<option value="221">Orland</option>
+<option value="222">Palatine</option>
+<option value="223">Palos</option>
+<option value="224">Proviso</option>
+<option value="225">Rich</option>
+<option value="226">River Forest</option>
+<option value="227">Riverside</option>
+<option value="228">Schaumburg</option>
+<option value="229">Stickney</option>
+<option value="230">Thornton</option>
+<option value="231">Wheeling</option>
+<option value="232">Worth</option>
+</select> </p>
+
+                                                </div>
+
+                                       <div class="col-xs-9">
+                                           <br />
+
+                                       </div>
+                                   </fieldset>
+                               </div>
+                               <button type="submit" id="btnSubmit" class="btn btn-lg btn-primary pull-right">Search</button>
+                           </div>
+                           
+                       </div>
+                       
+                   </div>
+                   <div class="col-lg-4">
+                       <div class="panel panel-primary" id="searchoptions">
+                           <div class="panel-heading">
+                               Advanced Search Options
+                           </div>
+                           <div class="panel-body">
+                               <div id="allservices">
+
+
+                                   <div class="panel panel-default allHour">
+                                       <div class="panel-heading titlebox" style="cursor:pointer" id="allhour">Click Here for Hours of Operation Options</div>
+                                       <div class="panel-body optionbox" id="allhouroptions">
+
+                                               <div>
+                                                  
+                                                   <input data-val="true" data-val-required="The isSelected field is required." id="allService_SearchOptions_0__isSelected" name="allService.SearchOptions[0].isSelected" type="checkbox" value="true" /><input name="allService.SearchOptions[0].isSelected" type="hidden" value="false" /> Open Saturday
+                                                   <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="allService_SearchOptions_0__Id" name="allService.SearchOptions[0].Id" type="hidden" value="1000" />
+                                                   <input id="allService_SearchOptions_0__isSelected" name="allService.SearchOptions[0].isSelected" type="hidden" value="False" />
+                                                   <input id="allService_SearchOptions_0__Description" name="allService.SearchOptions[0].Description" type="hidden" value="Open Saturday" /> <br />
+                                               </div>
+                                               <div>
+                                                  
+                                                   <input data-val="true" data-val-required="The isSelected field is required." id="allService_SearchOptions_1__isSelected" name="allService.SearchOptions[1].isSelected" type="checkbox" value="true" /><input name="allService.SearchOptions[1].isSelected" type="hidden" value="false" /> Open Sunday
+                                                   <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="allService_SearchOptions_1__Id" name="allService.SearchOptions[1].Id" type="hidden" value="1001" />
+                                                   <input id="allService_SearchOptions_1__isSelected" name="allService.SearchOptions[1].isSelected" type="hidden" value="False" />
+                                                   <input id="allService_SearchOptions_1__Description" name="allService.SearchOptions[1].Description" type="hidden" value="Open Sunday" /> <br />
+                                               </div>
+                                           <br />
+                                           <div style="font-weight: bold;">Weekday Hours</div>
+                                           <br />
+
+                                           <div>
+                                               <table>
+                                                   <tr>
+                                                       <td>Open Before or At:</td>
+                                                       <td><select class="form-control" data-val="true" data-val-number="The field HourId must be a number." data-val-required="The HourId field is required." id="OpeningHours_HourId" name="OpeningHours.HourId" style="width:65px;"><option value="">-</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9">9</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+</select> </td>
+                                                       <td><select class="form-control" data-val="true" data-val-number="The field MinuteId must be a number." data-val-required="The MinuteId field is required." id="OpeningHours_MinuteId" name="OpeningHours.MinuteId" style="width:65px;"><option value="">-</option>
+<option value="1">0</option>
+<option value="2">15</option>
+<option value="3">30</option>
+<option value="4">45</option>
+</select> </td>
+                                                       <td><select class="form-control" data-val="true" data-val-number="The field AMPMId must be a number." data-val-required="The AMPMId field is required." id="OpeningHours_AMPMId" name="OpeningHours.AMPMId" style="width:75px;"><option value="">-</option>
+<option value="1">AM</option>
+<option value="2">PM</option>
+</select> </td>
+                                                   </tr>
+                                                   <tr>
+                                                       <td>Close After or At:</td>
+                                                       <td><select class="form-control" data-val="true" data-val-number="The field HourId must be a number." data-val-required="The HourId field is required." id="ClosingHours_HourId" name="ClosingHours.HourId" style="width:65px;"><option value="">-</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9">9</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+</select> </td>
+                                                       <td><select class="form-control" data-val="true" data-val-number="The field MinuteId must be a number." data-val-required="The MinuteId field is required." id="ClosingHours_MinuteId" name="ClosingHours.MinuteId" style="width:65px;"><option value="">-</option>
+<option value="1">0</option>
+<option value="2">15</option>
+<option value="3">30</option>
+<option value="4">45</option>
+</select> </td>
+                                                       <td><select class="form-control" data-val="true" data-val-number="The field AMPMId must be a number." data-val-required="The AMPMId field is required." id="ClosingHours_AMPMId" name="ClosingHours.AMPMId" style="width:75px;"><option value="">-</option>
+<option value="1">AM</option>
+<option value="2">PM</option>
+</select> </td>
+                                                   </tr>
+                                               </table>
+                                           </div>
+
+
+                                       </div>
+                                   </div>
+                                   <div class="panel panel-default allLang">
+                                       <div class="panel-heading titlebox" style="cursor:pointer" id="alllang">Click Here for Language Options</div>
+                                       <div class="panel-body optionbox" id="alllangoptions">
+
+
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_0__Id" name="ServiceList[0].LanguageOptions[0].Id" type="hidden" value="1" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_0__isSelected" name="ServiceList[0].LanguageOptions[0].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[0].isSelected" type="hidden" value="false" /> American Sign Language
+                                                            <input id="ServiceList_0__LanguageOptions_0__isSelected" name="ServiceList[0].LanguageOptions[0].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_0__Language" name="ServiceList[0].LanguageOptions[0].Language" type="hidden" value="American Sign Language" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_1__Id" name="ServiceList[0].LanguageOptions[1].Id" type="hidden" value="2" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_1__isSelected" name="ServiceList[0].LanguageOptions[1].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[1].isSelected" type="hidden" value="false" /> English
+                                                            <input id="ServiceList_0__LanguageOptions_1__isSelected" name="ServiceList[0].LanguageOptions[1].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_1__Language" name="ServiceList[0].LanguageOptions[1].Language" type="hidden" value="English" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_2__Id" name="ServiceList[0].LanguageOptions[2].Id" type="hidden" value="3" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_2__isSelected" name="ServiceList[0].LanguageOptions[2].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[2].isSelected" type="hidden" value="false" /> Arabic
+                                                            <input id="ServiceList_0__LanguageOptions_2__isSelected" name="ServiceList[0].LanguageOptions[2].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_2__Language" name="ServiceList[0].LanguageOptions[2].Language" type="hidden" value="Arabic" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_3__Id" name="ServiceList[0].LanguageOptions[3].Id" type="hidden" value="4" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_3__isSelected" name="ServiceList[0].LanguageOptions[3].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[3].isSelected" type="hidden" value="false" /> Assyrian
+                                                            <input id="ServiceList_0__LanguageOptions_3__isSelected" name="ServiceList[0].LanguageOptions[3].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_3__Language" name="ServiceList[0].LanguageOptions[3].Language" type="hidden" value="Assyrian" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_4__Id" name="ServiceList[0].LanguageOptions[4].Id" type="hidden" value="5" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_4__isSelected" name="ServiceList[0].LanguageOptions[4].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[4].isSelected" type="hidden" value="false" /> Cantonese
+                                                            <input id="ServiceList_0__LanguageOptions_4__isSelected" name="ServiceList[0].LanguageOptions[4].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_4__Language" name="ServiceList[0].LanguageOptions[4].Language" type="hidden" value="Cantonese" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_5__Id" name="ServiceList[0].LanguageOptions[5].Id" type="hidden" value="6" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_5__isSelected" name="ServiceList[0].LanguageOptions[5].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[5].isSelected" type="hidden" value="false" /> Ethnic Chinese
+                                                            <input id="ServiceList_0__LanguageOptions_5__isSelected" name="ServiceList[0].LanguageOptions[5].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_5__Language" name="ServiceList[0].LanguageOptions[5].Language" type="hidden" value="Ethnic Chinese" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_6__Id" name="ServiceList[0].LanguageOptions[6].Id" type="hidden" value="7" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_6__isSelected" name="ServiceList[0].LanguageOptions[6].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[6].isSelected" type="hidden" value="false" /> Farsi
+                                                            <input id="ServiceList_0__LanguageOptions_6__isSelected" name="ServiceList[0].LanguageOptions[6].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_6__Language" name="ServiceList[0].LanguageOptions[6].Language" type="hidden" value="Farsi" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_7__Id" name="ServiceList[0].LanguageOptions[7].Id" type="hidden" value="8" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_7__isSelected" name="ServiceList[0].LanguageOptions[7].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[7].isSelected" type="hidden" value="false" /> French
+                                                            <input id="ServiceList_0__LanguageOptions_7__isSelected" name="ServiceList[0].LanguageOptions[7].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_7__Language" name="ServiceList[0].LanguageOptions[7].Language" type="hidden" value="French" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_8__Id" name="ServiceList[0].LanguageOptions[8].Id" type="hidden" value="9" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_8__isSelected" name="ServiceList[0].LanguageOptions[8].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[8].isSelected" type="hidden" value="false" /> German
+                                                            <input id="ServiceList_0__LanguageOptions_8__isSelected" name="ServiceList[0].LanguageOptions[8].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_8__Language" name="ServiceList[0].LanguageOptions[8].Language" type="hidden" value="German" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_9__Id" name="ServiceList[0].LanguageOptions[9].Id" type="hidden" value="10" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_9__isSelected" name="ServiceList[0].LanguageOptions[9].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[9].isSelected" type="hidden" value="false" /> Greek
+                                                            <input id="ServiceList_0__LanguageOptions_9__isSelected" name="ServiceList[0].LanguageOptions[9].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_9__Language" name="ServiceList[0].LanguageOptions[9].Language" type="hidden" value="Greek" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_10__Id" name="ServiceList[0].LanguageOptions[10].Id" type="hidden" value="11" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_10__isSelected" name="ServiceList[0].LanguageOptions[10].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[10].isSelected" type="hidden" value="false" /> Gujarati
+                                                            <input id="ServiceList_0__LanguageOptions_10__isSelected" name="ServiceList[0].LanguageOptions[10].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_10__Language" name="ServiceList[0].LanguageOptions[10].Language" type="hidden" value="Gujarati" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_11__Id" name="ServiceList[0].LanguageOptions[11].Id" type="hidden" value="12" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_11__isSelected" name="ServiceList[0].LanguageOptions[11].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[11].isSelected" type="hidden" value="false" /> Haitian Creola
+                                                            <input id="ServiceList_0__LanguageOptions_11__isSelected" name="ServiceList[0].LanguageOptions[11].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_11__Language" name="ServiceList[0].LanguageOptions[11].Language" type="hidden" value="Haitian Creola" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_12__Id" name="ServiceList[0].LanguageOptions[12].Id" type="hidden" value="13" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_12__isSelected" name="ServiceList[0].LanguageOptions[12].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[12].isSelected" type="hidden" value="false" /> Hindi
+                                                            <input id="ServiceList_0__LanguageOptions_12__isSelected" name="ServiceList[0].LanguageOptions[12].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_12__Language" name="ServiceList[0].LanguageOptions[12].Language" type="hidden" value="Hindi" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_13__Id" name="ServiceList[0].LanguageOptions[13].Id" type="hidden" value="14" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_13__isSelected" name="ServiceList[0].LanguageOptions[13].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[13].isSelected" type="hidden" value="false" /> Italian
+                                                            <input id="ServiceList_0__LanguageOptions_13__isSelected" name="ServiceList[0].LanguageOptions[13].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_13__Language" name="ServiceList[0].LanguageOptions[13].Language" type="hidden" value="Italian" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_14__Id" name="ServiceList[0].LanguageOptions[14].Id" type="hidden" value="15" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_14__isSelected" name="ServiceList[0].LanguageOptions[14].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[14].isSelected" type="hidden" value="false" /> Japanese
+                                                            <input id="ServiceList_0__LanguageOptions_14__isSelected" name="ServiceList[0].LanguageOptions[14].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_14__Language" name="ServiceList[0].LanguageOptions[14].Language" type="hidden" value="Japanese" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_15__Id" name="ServiceList[0].LanguageOptions[15].Id" type="hidden" value="16" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_15__isSelected" name="ServiceList[0].LanguageOptions[15].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[15].isSelected" type="hidden" value="false" /> Khmer
+                                                            <input id="ServiceList_0__LanguageOptions_15__isSelected" name="ServiceList[0].LanguageOptions[15].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_15__Language" name="ServiceList[0].LanguageOptions[15].Language" type="hidden" value="Khmer" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_16__Id" name="ServiceList[0].LanguageOptions[16].Id" type="hidden" value="17" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_16__isSelected" name="ServiceList[0].LanguageOptions[16].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[16].isSelected" type="hidden" value="false" /> Korean
+                                                            <input id="ServiceList_0__LanguageOptions_16__isSelected" name="ServiceList[0].LanguageOptions[16].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_16__Language" name="ServiceList[0].LanguageOptions[16].Language" type="hidden" value="Korean" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_17__Id" name="ServiceList[0].LanguageOptions[17].Id" type="hidden" value="18" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_17__isSelected" name="ServiceList[0].LanguageOptions[17].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[17].isSelected" type="hidden" value="false" /> Laotian
+                                                            <input id="ServiceList_0__LanguageOptions_17__isSelected" name="ServiceList[0].LanguageOptions[17].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_17__Language" name="ServiceList[0].LanguageOptions[17].Language" type="hidden" value="Laotian" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_18__Id" name="ServiceList[0].LanguageOptions[18].Id" type="hidden" value="19" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_18__isSelected" name="ServiceList[0].LanguageOptions[18].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[18].isSelected" type="hidden" value="false" /> Lithuanian
+                                                            <input id="ServiceList_0__LanguageOptions_18__isSelected" name="ServiceList[0].LanguageOptions[18].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_18__Language" name="ServiceList[0].LanguageOptions[18].Language" type="hidden" value="Lithuanian" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_19__Id" name="ServiceList[0].LanguageOptions[19].Id" type="hidden" value="20" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_19__isSelected" name="ServiceList[0].LanguageOptions[19].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[19].isSelected" type="hidden" value="false" /> Mandarin
+                                                            <input id="ServiceList_0__LanguageOptions_19__isSelected" name="ServiceList[0].LanguageOptions[19].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_19__Language" name="ServiceList[0].LanguageOptions[19].Language" type="hidden" value="Mandarin" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_20__Id" name="ServiceList[0].LanguageOptions[20].Id" type="hidden" value="21" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_20__isSelected" name="ServiceList[0].LanguageOptions[20].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[20].isSelected" type="hidden" value="false" /> Polish
+                                                            <input id="ServiceList_0__LanguageOptions_20__isSelected" name="ServiceList[0].LanguageOptions[20].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_20__Language" name="ServiceList[0].LanguageOptions[20].Language" type="hidden" value="Polish" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_21__Id" name="ServiceList[0].LanguageOptions[21].Id" type="hidden" value="22" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_21__isSelected" name="ServiceList[0].LanguageOptions[21].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[21].isSelected" type="hidden" value="false" /> Rumanian
+                                                            <input id="ServiceList_0__LanguageOptions_21__isSelected" name="ServiceList[0].LanguageOptions[21].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_21__Language" name="ServiceList[0].LanguageOptions[21].Language" type="hidden" value="Rumanian" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_22__Id" name="ServiceList[0].LanguageOptions[22].Id" type="hidden" value="23" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_22__isSelected" name="ServiceList[0].LanguageOptions[22].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[22].isSelected" type="hidden" value="false" /> Russian
+                                                            <input id="ServiceList_0__LanguageOptions_22__isSelected" name="ServiceList[0].LanguageOptions[22].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_22__Language" name="ServiceList[0].LanguageOptions[22].Language" type="hidden" value="Russian" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_23__Id" name="ServiceList[0].LanguageOptions[23].Id" type="hidden" value="24" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_23__isSelected" name="ServiceList[0].LanguageOptions[23].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[23].isSelected" type="hidden" value="false" /> Spanish
+                                                            <input id="ServiceList_0__LanguageOptions_23__isSelected" name="ServiceList[0].LanguageOptions[23].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_23__Language" name="ServiceList[0].LanguageOptions[23].Language" type="hidden" value="Spanish" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_24__Id" name="ServiceList[0].LanguageOptions[24].Id" type="hidden" value="25" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_24__isSelected" name="ServiceList[0].LanguageOptions[24].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[24].isSelected" type="hidden" value="false" /> Swedish
+                                                            <input id="ServiceList_0__LanguageOptions_24__isSelected" name="ServiceList[0].LanguageOptions[24].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_24__Language" name="ServiceList[0].LanguageOptions[24].Language" type="hidden" value="Swedish" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_25__Id" name="ServiceList[0].LanguageOptions[25].Id" type="hidden" value="26" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_25__isSelected" name="ServiceList[0].LanguageOptions[25].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[25].isSelected" type="hidden" value="false" /> Tagalog
+                                                            <input id="ServiceList_0__LanguageOptions_25__isSelected" name="ServiceList[0].LanguageOptions[25].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_25__Language" name="ServiceList[0].LanguageOptions[25].Language" type="hidden" value="Tagalog" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_26__Id" name="ServiceList[0].LanguageOptions[26].Id" type="hidden" value="27" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_26__isSelected" name="ServiceList[0].LanguageOptions[26].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[26].isSelected" type="hidden" value="false" /> Ukranian
+                                                            <input id="ServiceList_0__LanguageOptions_26__isSelected" name="ServiceList[0].LanguageOptions[26].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_26__Language" name="ServiceList[0].LanguageOptions[26].Language" type="hidden" value="Ukranian" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_27__Id" name="ServiceList[0].LanguageOptions[27].Id" type="hidden" value="28" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_27__isSelected" name="ServiceList[0].LanguageOptions[27].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[27].isSelected" type="hidden" value="false" /> Urdu
+                                                            <input id="ServiceList_0__LanguageOptions_27__isSelected" name="ServiceList[0].LanguageOptions[27].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_27__Language" name="ServiceList[0].LanguageOptions[27].Language" type="hidden" value="Urdu" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_28__Id" name="ServiceList[0].LanguageOptions[28].Id" type="hidden" value="29" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_28__isSelected" name="ServiceList[0].LanguageOptions[28].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[28].isSelected" type="hidden" value="false" /> Vietnamese
+                                                            <input id="ServiceList_0__LanguageOptions_28__isSelected" name="ServiceList[0].LanguageOptions[28].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_28__Language" name="ServiceList[0].LanguageOptions[28].Language" type="hidden" value="Vietnamese" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_29__Id" name="ServiceList[0].LanguageOptions[29].Id" type="hidden" value="30" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_29__isSelected" name="ServiceList[0].LanguageOptions[29].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[29].isSelected" type="hidden" value="false" /> Yiddish
+                                                            <input id="ServiceList_0__LanguageOptions_29__isSelected" name="ServiceList[0].LanguageOptions[29].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_29__Language" name="ServiceList[0].LanguageOptions[29].Language" type="hidden" value="Yiddish" /> <br />
+                                                        </div>
+                                                        <div>
+                                                            <input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__LanguageOptions_30__Id" name="ServiceList[0].LanguageOptions[30].Id" type="hidden" value="31" />
+                                                            <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_0__LanguageOptions_30__isSelected" name="ServiceList[0].LanguageOptions[30].isSelected" type="checkbox" value="true" /><input name="ServiceList[0].LanguageOptions[30].isSelected" type="hidden" value="false" /> Yugoslavian
+                                                            <input id="ServiceList_0__LanguageOptions_30__isSelected" name="ServiceList[0].LanguageOptions[30].isSelected" type="hidden" value="False" />
+                                                            <input id="ServiceList_0__LanguageOptions_30__Language" name="ServiceList[0].LanguageOptions[30].Language" type="hidden" value="Yugoslavian" /> <br />
+                                                        </div>
+
+
+                                       </div>
+                                    </div>
+
+
+
+
+                                       </div>
+                                       <div id="all-services">
+
+
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_0__Id" name="ServiceList[0].Id" type="hidden" value="0" /><input id="ServiceList_0__Description" name="ServiceList[0].Description" type="hidden" value="All" />                                               <div id="0-Services" class="services">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                      
+
+
+
+
+                                               </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_1__Id" name="ServiceList[1].Id" type="hidden" value="100" /><input id="ServiceList_1__Description" name="ServiceList[1].Description" type="hidden" value="Adult Protective Service (APS)" />                                               <div id="100-Services" class="services">
+
+
+
+
+
+                                                    <p style="font-size: 1.5em;">There are no search options for this service.</p>
+
+
+
+
+
+
+
+
+
+                                                                                                      
+
+
+
+
+                                               </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_2__Id" name="ServiceList[2].Id" type="hidden" value="101" /><input id="ServiceList_2__Description" name="ServiceList[2].Description" type="hidden" value="Area Agency on Aging (AAA)" />                                               <div id="101-Services" class="services">
+
+
+
+
+
+                                                    <p style="font-size: 1.5em;">There are no search options for this service.</p>
+
+
+
+
+
+
+
+
+
+                                                                                                      
+
+
+
+
+                                               </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_3__Id" name="ServiceList[3].Id" type="hidden" value="102" /><input id="ServiceList_3__Description" name="ServiceList[3].Description" type="hidden" value="Care Coordination Unit (CCU)" />                                               <div id="102-Services" class="services">
+
+
+
+
+
+                                                    <p style="font-size: 1.5em;">There are no search options for this service.</p>
+
+
+
+
+
+
+
+
+
+                                                                                                      
+
+
+
+
+                                               </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__Id" name="ServiceList[4].Id" type="hidden" value="1" /><input id="ServiceList_4__Description" name="ServiceList[4].Description" type="hidden" value="In-Home Service" />                                               <div id="1-Services" class="services">
+
+
+
+
+
+
+
+
+
+                                                       <div class="panel panel-default">
+                                                           <div class="panel-heading titlebox" style="cursor:pointer" id="language">Click Here for Language Options</div>
+                                                           <div class="panel-body optionbox" id="languageoptions">
+
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_0__Id" name="ServiceList[4].SearchOptions[0].Id" type="hidden" value="156" /><input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_1__Id" name="ServiceList[4].SearchOptions[1].Id" type="hidden" value="164" /><input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_2__Id" name="ServiceList[4].SearchOptions[2].Id" type="hidden" value="165" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_2__isSelected" name="ServiceList[4].SearchOptions[2].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[2].isSelected" type="hidden" value="false" /> American Sign Language
+                                                                        <input id="ServiceList_4__SearchOptions_2__isSelected" name="ServiceList[4].SearchOptions[2].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_2__Description" name="ServiceList[4].SearchOptions[2].Description" type="hidden" value="American Sign Language" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_3__Id" name="ServiceList[4].SearchOptions[3].Id" type="hidden" value="167" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_3__isSelected" name="ServiceList[4].SearchOptions[3].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[3].isSelected" type="hidden" value="false" /> Arabic
+                                                                        <input id="ServiceList_4__SearchOptions_3__isSelected" name="ServiceList[4].SearchOptions[3].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_3__Description" name="ServiceList[4].SearchOptions[3].Description" type="hidden" value="Arabic" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_4__Id" name="ServiceList[4].SearchOptions[4].Id" type="hidden" value="168" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_4__isSelected" name="ServiceList[4].SearchOptions[4].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[4].isSelected" type="hidden" value="false" /> Assyrian
+                                                                        <input id="ServiceList_4__SearchOptions_4__isSelected" name="ServiceList[4].SearchOptions[4].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_4__Description" name="ServiceList[4].SearchOptions[4].Description" type="hidden" value="Assyrian" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_5__Id" name="ServiceList[4].SearchOptions[5].Id" type="hidden" value="169" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_5__isSelected" name="ServiceList[4].SearchOptions[5].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[5].isSelected" type="hidden" value="false" /> Cantonese
+                                                                        <input id="ServiceList_4__SearchOptions_5__isSelected" name="ServiceList[4].SearchOptions[5].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_5__Description" name="ServiceList[4].SearchOptions[5].Description" type="hidden" value="Cantonese" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_6__Id" name="ServiceList[4].SearchOptions[6].Id" type="hidden" value="170" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_6__isSelected" name="ServiceList[4].SearchOptions[6].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[6].isSelected" type="hidden" value="false" /> Ethnic Chinese
+                                                                        <input id="ServiceList_4__SearchOptions_6__isSelected" name="ServiceList[4].SearchOptions[6].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_6__Description" name="ServiceList[4].SearchOptions[6].Description" type="hidden" value="Ethnic Chinese" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_7__Id" name="ServiceList[4].SearchOptions[7].Id" type="hidden" value="171" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_7__isSelected" name="ServiceList[4].SearchOptions[7].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[7].isSelected" type="hidden" value="false" /> Farsi
+                                                                        <input id="ServiceList_4__SearchOptions_7__isSelected" name="ServiceList[4].SearchOptions[7].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_7__Description" name="ServiceList[4].SearchOptions[7].Description" type="hidden" value="Farsi" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_8__Id" name="ServiceList[4].SearchOptions[8].Id" type="hidden" value="172" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_8__isSelected" name="ServiceList[4].SearchOptions[8].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[8].isSelected" type="hidden" value="false" /> French
+                                                                        <input id="ServiceList_4__SearchOptions_8__isSelected" name="ServiceList[4].SearchOptions[8].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_8__Description" name="ServiceList[4].SearchOptions[8].Description" type="hidden" value="French" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_9__Id" name="ServiceList[4].SearchOptions[9].Id" type="hidden" value="173" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_9__isSelected" name="ServiceList[4].SearchOptions[9].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[9].isSelected" type="hidden" value="false" /> German
+                                                                        <input id="ServiceList_4__SearchOptions_9__isSelected" name="ServiceList[4].SearchOptions[9].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_9__Description" name="ServiceList[4].SearchOptions[9].Description" type="hidden" value="German" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_10__Id" name="ServiceList[4].SearchOptions[10].Id" type="hidden" value="174" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_10__isSelected" name="ServiceList[4].SearchOptions[10].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[10].isSelected" type="hidden" value="false" /> Greek
+                                                                        <input id="ServiceList_4__SearchOptions_10__isSelected" name="ServiceList[4].SearchOptions[10].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_10__Description" name="ServiceList[4].SearchOptions[10].Description" type="hidden" value="Greek" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_11__Id" name="ServiceList[4].SearchOptions[11].Id" type="hidden" value="175" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_11__isSelected" name="ServiceList[4].SearchOptions[11].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[11].isSelected" type="hidden" value="false" /> Gujarati
+                                                                        <input id="ServiceList_4__SearchOptions_11__isSelected" name="ServiceList[4].SearchOptions[11].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_11__Description" name="ServiceList[4].SearchOptions[11].Description" type="hidden" value="Gujarati" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_12__Id" name="ServiceList[4].SearchOptions[12].Id" type="hidden" value="176" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_12__isSelected" name="ServiceList[4].SearchOptions[12].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[12].isSelected" type="hidden" value="false" /> Haitian Creola
+                                                                        <input id="ServiceList_4__SearchOptions_12__isSelected" name="ServiceList[4].SearchOptions[12].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_12__Description" name="ServiceList[4].SearchOptions[12].Description" type="hidden" value="Haitian Creola" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_13__Id" name="ServiceList[4].SearchOptions[13].Id" type="hidden" value="177" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_13__isSelected" name="ServiceList[4].SearchOptions[13].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[13].isSelected" type="hidden" value="false" /> Hindi
+                                                                        <input id="ServiceList_4__SearchOptions_13__isSelected" name="ServiceList[4].SearchOptions[13].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_13__Description" name="ServiceList[4].SearchOptions[13].Description" type="hidden" value="Hindi" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_14__Id" name="ServiceList[4].SearchOptions[14].Id" type="hidden" value="178" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_14__isSelected" name="ServiceList[4].SearchOptions[14].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[14].isSelected" type="hidden" value="false" /> Italian
+                                                                        <input id="ServiceList_4__SearchOptions_14__isSelected" name="ServiceList[4].SearchOptions[14].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_14__Description" name="ServiceList[4].SearchOptions[14].Description" type="hidden" value="Italian" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_15__Id" name="ServiceList[4].SearchOptions[15].Id" type="hidden" value="179" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_15__isSelected" name="ServiceList[4].SearchOptions[15].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[15].isSelected" type="hidden" value="false" /> Japanese
+                                                                        <input id="ServiceList_4__SearchOptions_15__isSelected" name="ServiceList[4].SearchOptions[15].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_15__Description" name="ServiceList[4].SearchOptions[15].Description" type="hidden" value="Japanese" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_16__Id" name="ServiceList[4].SearchOptions[16].Id" type="hidden" value="180" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_16__isSelected" name="ServiceList[4].SearchOptions[16].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[16].isSelected" type="hidden" value="false" /> Khmer
+                                                                        <input id="ServiceList_4__SearchOptions_16__isSelected" name="ServiceList[4].SearchOptions[16].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_16__Description" name="ServiceList[4].SearchOptions[16].Description" type="hidden" value="Khmer" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_17__Id" name="ServiceList[4].SearchOptions[17].Id" type="hidden" value="181" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_17__isSelected" name="ServiceList[4].SearchOptions[17].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[17].isSelected" type="hidden" value="false" /> Korean
+                                                                        <input id="ServiceList_4__SearchOptions_17__isSelected" name="ServiceList[4].SearchOptions[17].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_17__Description" name="ServiceList[4].SearchOptions[17].Description" type="hidden" value="Korean" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_18__Id" name="ServiceList[4].SearchOptions[18].Id" type="hidden" value="182" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_18__isSelected" name="ServiceList[4].SearchOptions[18].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[18].isSelected" type="hidden" value="false" /> Laotian
+                                                                        <input id="ServiceList_4__SearchOptions_18__isSelected" name="ServiceList[4].SearchOptions[18].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_18__Description" name="ServiceList[4].SearchOptions[18].Description" type="hidden" value="Laotian" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_19__Id" name="ServiceList[4].SearchOptions[19].Id" type="hidden" value="183" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_19__isSelected" name="ServiceList[4].SearchOptions[19].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[19].isSelected" type="hidden" value="false" /> Lithuanian
+                                                                        <input id="ServiceList_4__SearchOptions_19__isSelected" name="ServiceList[4].SearchOptions[19].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_19__Description" name="ServiceList[4].SearchOptions[19].Description" type="hidden" value="Lithuanian" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_20__Id" name="ServiceList[4].SearchOptions[20].Id" type="hidden" value="184" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_20__isSelected" name="ServiceList[4].SearchOptions[20].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[20].isSelected" type="hidden" value="false" /> Mandarin
+                                                                        <input id="ServiceList_4__SearchOptions_20__isSelected" name="ServiceList[4].SearchOptions[20].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_20__Description" name="ServiceList[4].SearchOptions[20].Description" type="hidden" value="Mandarin" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_21__Id" name="ServiceList[4].SearchOptions[21].Id" type="hidden" value="185" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_21__isSelected" name="ServiceList[4].SearchOptions[21].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[21].isSelected" type="hidden" value="false" /> Polish
+                                                                        <input id="ServiceList_4__SearchOptions_21__isSelected" name="ServiceList[4].SearchOptions[21].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_21__Description" name="ServiceList[4].SearchOptions[21].Description" type="hidden" value="Polish" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_22__Id" name="ServiceList[4].SearchOptions[22].Id" type="hidden" value="186" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_22__isSelected" name="ServiceList[4].SearchOptions[22].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[22].isSelected" type="hidden" value="false" /> Rumanian
+                                                                        <input id="ServiceList_4__SearchOptions_22__isSelected" name="ServiceList[4].SearchOptions[22].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_22__Description" name="ServiceList[4].SearchOptions[22].Description" type="hidden" value="Rumanian" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_23__Id" name="ServiceList[4].SearchOptions[23].Id" type="hidden" value="187" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_23__isSelected" name="ServiceList[4].SearchOptions[23].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[23].isSelected" type="hidden" value="false" /> Russian
+                                                                        <input id="ServiceList_4__SearchOptions_23__isSelected" name="ServiceList[4].SearchOptions[23].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_23__Description" name="ServiceList[4].SearchOptions[23].Description" type="hidden" value="Russian" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_24__Id" name="ServiceList[4].SearchOptions[24].Id" type="hidden" value="188" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_24__isSelected" name="ServiceList[4].SearchOptions[24].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[24].isSelected" type="hidden" value="false" /> Spanish
+                                                                        <input id="ServiceList_4__SearchOptions_24__isSelected" name="ServiceList[4].SearchOptions[24].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_24__Description" name="ServiceList[4].SearchOptions[24].Description" type="hidden" value="Spanish" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_25__Id" name="ServiceList[4].SearchOptions[25].Id" type="hidden" value="189" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_25__isSelected" name="ServiceList[4].SearchOptions[25].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[25].isSelected" type="hidden" value="false" /> Swedish
+                                                                        <input id="ServiceList_4__SearchOptions_25__isSelected" name="ServiceList[4].SearchOptions[25].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_25__Description" name="ServiceList[4].SearchOptions[25].Description" type="hidden" value="Swedish" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_26__Id" name="ServiceList[4].SearchOptions[26].Id" type="hidden" value="190" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_26__isSelected" name="ServiceList[4].SearchOptions[26].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[26].isSelected" type="hidden" value="false" /> Tagalog
+                                                                        <input id="ServiceList_4__SearchOptions_26__isSelected" name="ServiceList[4].SearchOptions[26].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_26__Description" name="ServiceList[4].SearchOptions[26].Description" type="hidden" value="Tagalog" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_27__Id" name="ServiceList[4].SearchOptions[27].Id" type="hidden" value="191" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_27__isSelected" name="ServiceList[4].SearchOptions[27].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[27].isSelected" type="hidden" value="false" /> Ukrainian
+                                                                        <input id="ServiceList_4__SearchOptions_27__isSelected" name="ServiceList[4].SearchOptions[27].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_27__Description" name="ServiceList[4].SearchOptions[27].Description" type="hidden" value="Ukrainian" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_28__Id" name="ServiceList[4].SearchOptions[28].Id" type="hidden" value="192" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_28__isSelected" name="ServiceList[4].SearchOptions[28].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[28].isSelected" type="hidden" value="false" /> Urdu
+                                                                        <input id="ServiceList_4__SearchOptions_28__isSelected" name="ServiceList[4].SearchOptions[28].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_28__Description" name="ServiceList[4].SearchOptions[28].Description" type="hidden" value="Urdu" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_29__Id" name="ServiceList[4].SearchOptions[29].Id" type="hidden" value="193" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_29__isSelected" name="ServiceList[4].SearchOptions[29].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[29].isSelected" type="hidden" value="false" /> Vietnamese
+                                                                        <input id="ServiceList_4__SearchOptions_29__isSelected" name="ServiceList[4].SearchOptions[29].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_29__Description" name="ServiceList[4].SearchOptions[29].Description" type="hidden" value="Vietnamese" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_30__Id" name="ServiceList[4].SearchOptions[30].Id" type="hidden" value="194" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_30__isSelected" name="ServiceList[4].SearchOptions[30].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[30].isSelected" type="hidden" value="false" /> Yiddish
+                                                                        <input id="ServiceList_4__SearchOptions_30__isSelected" name="ServiceList[4].SearchOptions[30].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_30__Description" name="ServiceList[4].SearchOptions[30].Description" type="hidden" value="Yiddish" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_31__Id" name="ServiceList[4].SearchOptions[31].Id" type="hidden" value="195" />                                                                    <div>
+                                                                        
+                                                                        <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_31__isSelected" name="ServiceList[4].SearchOptions[31].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[31].isSelected" type="hidden" value="false" /> Yugoslavian
+                                                                        <input id="ServiceList_4__SearchOptions_31__isSelected" name="ServiceList[4].SearchOptions[31].isSelected" type="hidden" value="False" />
+                                                                        <input id="ServiceList_4__SearchOptions_31__Description" name="ServiceList[4].SearchOptions[31].Description" type="hidden" value="Yugoslavian" /> <br />
+                                                                    </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_32__Id" name="ServiceList[4].SearchOptions[32].Id" type="hidden" value="208" /><input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_33__Id" name="ServiceList[4].SearchOptions[33].Id" type="hidden" value="209" /><input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_34__Id" name="ServiceList[4].SearchOptions[34].Id" type="hidden" value="210" /><input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_35__Id" name="ServiceList[4].SearchOptions[35].Id" type="hidden" value="211" /><input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_36__Id" name="ServiceList[4].SearchOptions[36].Id" type="hidden" value="212" /><input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_4__SearchOptions_37__Id" name="ServiceList[4].SearchOptions[37].Id" type="hidden" value="0" />
+
+                                                           </div>
+                                                       </div>
+                                                                   <div class="panel panel-default">
+                                                                       <div class="panel-heading titlebox" style="cursor:pointer" id="escort">Click Here for Escort / Transportation Options</div>
+                                                                       <div class="panel-body optionbox" id="escortoptions">
+
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_32__isSelected" name="ServiceList[4].SearchOptions[32].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[32].isSelected" type="hidden" value="false" />Directly by homecare aide&#39;s personal vehicle<input id="ServiceList_4__SearchOptions_32__isSelected" name="ServiceList[4].SearchOptions[32].isSelected" type="hidden" value="False" /><input id="ServiceList_4__SearchOptions_32__Description" name="ServiceList[4].SearchOptions[32].Description" type="hidden" value="Directly by homecare aide&#39;s personal vehicle" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_33__isSelected" name="ServiceList[4].SearchOptions[33].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[33].isSelected" type="hidden" value="false" />Directly by homecare aide in participant&#39;s vehicle<input id="ServiceList_4__SearchOptions_33__isSelected" name="ServiceList[4].SearchOptions[33].isSelected" type="hidden" value="False" /><input id="ServiceList_4__SearchOptions_33__Description" name="ServiceList[4].SearchOptions[33].Description" type="hidden" value="Directly by homecare aide in participant&#39;s vehicle" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_34__isSelected" name="ServiceList[4].SearchOptions[34].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[34].isSelected" type="hidden" value="false" />Directly by provider agency<input id="ServiceList_4__SearchOptions_34__isSelected" name="ServiceList[4].SearchOptions[34].isSelected" type="hidden" value="False" /><input id="ServiceList_4__SearchOptions_34__Description" name="ServiceList[4].SearchOptions[34].Description" type="hidden" value="Directly by provider agency" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_35__isSelected" name="ServiceList[4].SearchOptions[35].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[35].isSelected" type="hidden" value="false" />By provider agency through a contract<input id="ServiceList_4__SearchOptions_35__isSelected" name="ServiceList[4].SearchOptions[35].isSelected" type="hidden" value="False" /><input id="ServiceList_4__SearchOptions_35__Description" name="ServiceList[4].SearchOptions[35].Description" type="hidden" value="By provider agency through a contract" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_36__isSelected" name="ServiceList[4].SearchOptions[36].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[36].isSelected" type="hidden" value="false" />By public transportation<input id="ServiceList_4__SearchOptions_36__isSelected" name="ServiceList[4].SearchOptions[36].isSelected" type="hidden" value="False" /><input id="ServiceList_4__SearchOptions_36__Description" name="ServiceList[4].SearchOptions[36].Description" type="hidden" value="By public transportation" /> <br />
+
+
+                                                                       </div>
+                                                                   </div>
+                                                               <div>
+
+                                                              
+                                                                   <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_1__isSelected" name="ServiceList[4].SearchOptions[1].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[1].isSelected" type="hidden" value="false" /> Employ Family caregivers
+                                                                   <input id="ServiceList_4__SearchOptions_1__isSelected" name="ServiceList[4].SearchOptions[1].isSelected" type="hidden" value="False" />
+                                                                   <input id="ServiceList_4__SearchOptions_1__Description" name="ServiceList[4].SearchOptions[1].Description" type="hidden" value="Employ Family caregivers" /> <br />
+                                                               </div>
+                                                               <div>
+
+                                                              
+                                                                   <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_4__SearchOptions_37__isSelected" name="ServiceList[4].SearchOptions[37].isSelected" type="checkbox" value="true" /><input name="ServiceList[4].SearchOptions[37].isSelected" type="hidden" value="false" /> Meal Preparation of Ethnic Foods
+                                                                   <input id="ServiceList_4__SearchOptions_37__isSelected" name="ServiceList[4].SearchOptions[37].isSelected" type="hidden" value="False" />
+                                                                   <input id="ServiceList_4__SearchOptions_37__Description" name="ServiceList[4].SearchOptions[37].Description" type="hidden" value="Meal Preparation of Ethnic Foods" /> <br />
+                                                               </div>
+
+
+
+
+
+                                                                                                      
+
+
+
+
+                                               </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_5__Id" name="ServiceList[5].Id" type="hidden" value="2" /><input id="ServiceList_5__Description" name="ServiceList[5].Description" type="hidden" value="Adult Day Service" />                                               <div id="2-Services" class="services">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                       <div class="panel panel-default">
+                                                           <div class="panel-heading titlebox" style="cursor:pointer" id="language2">Click Here for Language Options</div>
+                                                           <div class="panel-body optionbox" id="language2options">
+
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_0__isSelected" name="ServiceList[5].SearchOptions[0].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[0].isSelected" type="hidden" value="false" />American Sign Language<input id="ServiceList_5__SearchOptions_0__isSelected" name="ServiceList[5].SearchOptions[0].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_0__Description" name="ServiceList[5].SearchOptions[0].Description" type="hidden" value="American Sign Language" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_1__isSelected" name="ServiceList[5].SearchOptions[1].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[1].isSelected" type="hidden" value="false" />Arabic <input id="ServiceList_5__SearchOptions_1__isSelected" name="ServiceList[5].SearchOptions[1].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_1__Description" name="ServiceList[5].SearchOptions[1].Description" type="hidden" value="Arabic " /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_2__isSelected" name="ServiceList[5].SearchOptions[2].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[2].isSelected" type="hidden" value="false" />Assyrian<input id="ServiceList_5__SearchOptions_2__isSelected" name="ServiceList[5].SearchOptions[2].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_2__Description" name="ServiceList[5].SearchOptions[2].Description" type="hidden" value="Assyrian" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_3__isSelected" name="ServiceList[5].SearchOptions[3].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[3].isSelected" type="hidden" value="false" />Cantonese<input id="ServiceList_5__SearchOptions_3__isSelected" name="ServiceList[5].SearchOptions[3].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_3__Description" name="ServiceList[5].SearchOptions[3].Description" type="hidden" value="Cantonese" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_4__isSelected" name="ServiceList[5].SearchOptions[4].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[4].isSelected" type="hidden" value="false" />Ethnic Chinese<input id="ServiceList_5__SearchOptions_4__isSelected" name="ServiceList[5].SearchOptions[4].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_4__Description" name="ServiceList[5].SearchOptions[4].Description" type="hidden" value="Ethnic Chinese" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_5__isSelected" name="ServiceList[5].SearchOptions[5].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[5].isSelected" type="hidden" value="false" />Farsi<input id="ServiceList_5__SearchOptions_5__isSelected" name="ServiceList[5].SearchOptions[5].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_5__Description" name="ServiceList[5].SearchOptions[5].Description" type="hidden" value="Farsi" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_6__isSelected" name="ServiceList[5].SearchOptions[6].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[6].isSelected" type="hidden" value="false" />French<input id="ServiceList_5__SearchOptions_6__isSelected" name="ServiceList[5].SearchOptions[6].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_6__Description" name="ServiceList[5].SearchOptions[6].Description" type="hidden" value="French" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_7__isSelected" name="ServiceList[5].SearchOptions[7].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[7].isSelected" type="hidden" value="false" />German<input id="ServiceList_5__SearchOptions_7__isSelected" name="ServiceList[5].SearchOptions[7].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_7__Description" name="ServiceList[5].SearchOptions[7].Description" type="hidden" value="German" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_8__isSelected" name="ServiceList[5].SearchOptions[8].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[8].isSelected" type="hidden" value="false" />Greek<input id="ServiceList_5__SearchOptions_8__isSelected" name="ServiceList[5].SearchOptions[8].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_8__Description" name="ServiceList[5].SearchOptions[8].Description" type="hidden" value="Greek" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_9__isSelected" name="ServiceList[5].SearchOptions[9].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[9].isSelected" type="hidden" value="false" />Gujarati<input id="ServiceList_5__SearchOptions_9__isSelected" name="ServiceList[5].SearchOptions[9].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_9__Description" name="ServiceList[5].SearchOptions[9].Description" type="hidden" value="Gujarati" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_10__isSelected" name="ServiceList[5].SearchOptions[10].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[10].isSelected" type="hidden" value="false" />Haitian Creola<input id="ServiceList_5__SearchOptions_10__isSelected" name="ServiceList[5].SearchOptions[10].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_10__Description" name="ServiceList[5].SearchOptions[10].Description" type="hidden" value="Haitian Creola" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_11__isSelected" name="ServiceList[5].SearchOptions[11].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[11].isSelected" type="hidden" value="false" />Hindi<input id="ServiceList_5__SearchOptions_11__isSelected" name="ServiceList[5].SearchOptions[11].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_11__Description" name="ServiceList[5].SearchOptions[11].Description" type="hidden" value="Hindi" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_12__isSelected" name="ServiceList[5].SearchOptions[12].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[12].isSelected" type="hidden" value="false" />Italian<input id="ServiceList_5__SearchOptions_12__isSelected" name="ServiceList[5].SearchOptions[12].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_12__Description" name="ServiceList[5].SearchOptions[12].Description" type="hidden" value="Italian" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_13__isSelected" name="ServiceList[5].SearchOptions[13].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[13].isSelected" type="hidden" value="false" />Japanese<input id="ServiceList_5__SearchOptions_13__isSelected" name="ServiceList[5].SearchOptions[13].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_13__Description" name="ServiceList[5].SearchOptions[13].Description" type="hidden" value="Japanese" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_14__isSelected" name="ServiceList[5].SearchOptions[14].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[14].isSelected" type="hidden" value="false" />Khmer<input id="ServiceList_5__SearchOptions_14__isSelected" name="ServiceList[5].SearchOptions[14].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_14__Description" name="ServiceList[5].SearchOptions[14].Description" type="hidden" value="Khmer" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_15__isSelected" name="ServiceList[5].SearchOptions[15].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[15].isSelected" type="hidden" value="false" />Korean<input id="ServiceList_5__SearchOptions_15__isSelected" name="ServiceList[5].SearchOptions[15].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_15__Description" name="ServiceList[5].SearchOptions[15].Description" type="hidden" value="Korean" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_16__isSelected" name="ServiceList[5].SearchOptions[16].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[16].isSelected" type="hidden" value="false" />Laotian<input id="ServiceList_5__SearchOptions_16__isSelected" name="ServiceList[5].SearchOptions[16].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_16__Description" name="ServiceList[5].SearchOptions[16].Description" type="hidden" value="Laotian" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_17__isSelected" name="ServiceList[5].SearchOptions[17].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[17].isSelected" type="hidden" value="false" />Lithuanian<input id="ServiceList_5__SearchOptions_17__isSelected" name="ServiceList[5].SearchOptions[17].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_17__Description" name="ServiceList[5].SearchOptions[17].Description" type="hidden" value="Lithuanian" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_18__isSelected" name="ServiceList[5].SearchOptions[18].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[18].isSelected" type="hidden" value="false" />Mandarin<input id="ServiceList_5__SearchOptions_18__isSelected" name="ServiceList[5].SearchOptions[18].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_18__Description" name="ServiceList[5].SearchOptions[18].Description" type="hidden" value="Mandarin" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_19__isSelected" name="ServiceList[5].SearchOptions[19].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[19].isSelected" type="hidden" value="false" />Polish<input id="ServiceList_5__SearchOptions_19__isSelected" name="ServiceList[5].SearchOptions[19].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_19__Description" name="ServiceList[5].SearchOptions[19].Description" type="hidden" value="Polish" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_20__isSelected" name="ServiceList[5].SearchOptions[20].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[20].isSelected" type="hidden" value="false" />Rumanian<input id="ServiceList_5__SearchOptions_20__isSelected" name="ServiceList[5].SearchOptions[20].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_20__Description" name="ServiceList[5].SearchOptions[20].Description" type="hidden" value="Rumanian" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_21__isSelected" name="ServiceList[5].SearchOptions[21].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[21].isSelected" type="hidden" value="false" />Russian<input id="ServiceList_5__SearchOptions_21__isSelected" name="ServiceList[5].SearchOptions[21].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_21__Description" name="ServiceList[5].SearchOptions[21].Description" type="hidden" value="Russian" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_22__isSelected" name="ServiceList[5].SearchOptions[22].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[22].isSelected" type="hidden" value="false" />Spanish<input id="ServiceList_5__SearchOptions_22__isSelected" name="ServiceList[5].SearchOptions[22].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_22__Description" name="ServiceList[5].SearchOptions[22].Description" type="hidden" value="Spanish" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_23__isSelected" name="ServiceList[5].SearchOptions[23].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[23].isSelected" type="hidden" value="false" />Swedish<input id="ServiceList_5__SearchOptions_23__isSelected" name="ServiceList[5].SearchOptions[23].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_23__Description" name="ServiceList[5].SearchOptions[23].Description" type="hidden" value="Swedish" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_24__isSelected" name="ServiceList[5].SearchOptions[24].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[24].isSelected" type="hidden" value="false" />Tagalog<input id="ServiceList_5__SearchOptions_24__isSelected" name="ServiceList[5].SearchOptions[24].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_24__Description" name="ServiceList[5].SearchOptions[24].Description" type="hidden" value="Tagalog" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_25__isSelected" name="ServiceList[5].SearchOptions[25].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[25].isSelected" type="hidden" value="false" />Ukranian<input id="ServiceList_5__SearchOptions_25__isSelected" name="ServiceList[5].SearchOptions[25].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_25__Description" name="ServiceList[5].SearchOptions[25].Description" type="hidden" value="Ukranian" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_26__isSelected" name="ServiceList[5].SearchOptions[26].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[26].isSelected" type="hidden" value="false" />Urdu<input id="ServiceList_5__SearchOptions_26__isSelected" name="ServiceList[5].SearchOptions[26].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_26__Description" name="ServiceList[5].SearchOptions[26].Description" type="hidden" value="Urdu" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_27__isSelected" name="ServiceList[5].SearchOptions[27].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[27].isSelected" type="hidden" value="false" />Vietnamese<input id="ServiceList_5__SearchOptions_27__isSelected" name="ServiceList[5].SearchOptions[27].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_27__Description" name="ServiceList[5].SearchOptions[27].Description" type="hidden" value="Vietnamese" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_28__isSelected" name="ServiceList[5].SearchOptions[28].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[28].isSelected" type="hidden" value="false" />Yiddish<input id="ServiceList_5__SearchOptions_28__isSelected" name="ServiceList[5].SearchOptions[28].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_28__Description" name="ServiceList[5].SearchOptions[28].Description" type="hidden" value="Yiddish" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_29__isSelected" name="ServiceList[5].SearchOptions[29].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[29].isSelected" type="hidden" value="false" />Yugoslavian<input id="ServiceList_5__SearchOptions_29__isSelected" name="ServiceList[5].SearchOptions[29].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_29__Description" name="ServiceList[5].SearchOptions[29].Description" type="hidden" value="Yugoslavian" /> <br />
+
+
+                                                           </div>
+                                                       </div>
+                                                                   <div class="panel panel-default">
+                                                                       <div class="panel-heading titlebox" style="cursor:pointer" id="amenities">Click Here for Facility Amenities Options</div>
+                                                                       <div class="panel-body optionbox" id="amenitiesoptions">
+
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_30__isSelected" name="ServiceList[5].SearchOptions[30].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[30].isSelected" type="hidden" value="false" />On-Site Laundry<input id="ServiceList_5__SearchOptions_30__isSelected" name="ServiceList[5].SearchOptions[30].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_30__Description" name="ServiceList[5].SearchOptions[30].Description" type="hidden" value="On-Site Laundry" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_31__isSelected" name="ServiceList[5].SearchOptions[31].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[31].isSelected" type="hidden" value="false" />Shower Availability<input id="ServiceList_5__SearchOptions_31__isSelected" name="ServiceList[5].SearchOptions[31].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_31__Description" name="ServiceList[5].SearchOptions[31].Description" type="hidden" value="Shower Availability" /> <br />
+
+
+                                                                       </div>
+                                                                   </div>
+                                                                   <div class="panel panel-default">
+                                                                       <div class="panel-heading titlebox" style="cursor:pointer" id="meal">Click Here for Meal Services Options</div>
+                                                                       <div class="panel-body optionbox" id="mealoptions">
+
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_42__isSelected" name="ServiceList[5].SearchOptions[42].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[42].isSelected" type="hidden" value="false" />Agency<input id="ServiceList_5__SearchOptions_42__isSelected" name="ServiceList[5].SearchOptions[42].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_42__Description" name="ServiceList[5].SearchOptions[42].Description" type="hidden" value="Agency" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_43__isSelected" name="ServiceList[5].SearchOptions[43].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[43].isSelected" type="hidden" value="false" />Subcontract<input id="ServiceList_5__SearchOptions_43__isSelected" name="ServiceList[5].SearchOptions[43].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_43__Description" name="ServiceList[5].SearchOptions[43].Description" type="hidden" value="Subcontract" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_44__isSelected" name="ServiceList[5].SearchOptions[44].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[44].isSelected" type="hidden" value="false" />Special Diet Available:<input id="ServiceList_5__SearchOptions_44__isSelected" name="ServiceList[5].SearchOptions[44].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_44__Description" name="ServiceList[5].SearchOptions[44].Description" type="hidden" value="Special Diet Available:" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_45__isSelected" name="ServiceList[5].SearchOptions[45].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[45].isSelected" type="hidden" value="false" />Ethnic foods provided (types):<input id="ServiceList_5__SearchOptions_45__isSelected" name="ServiceList[5].SearchOptions[45].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_45__Description" name="ServiceList[5].SearchOptions[45].Description" type="hidden" value="Ethnic foods provided (types):" /> <br />
+
+
+                                                                       </div>
+                                                                   </div>
+                                                                   <div class="panel panel-default">
+                                                                       <div class="panel-heading titlebox" style="cursor:pointer" id="participants">Click Here for Participants Served Options</div>
+                                                                       <div class="panel-body optionbox" id="participantsoptions">
+
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_46__isSelected" name="ServiceList[5].SearchOptions[46].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[46].isSelected" type="hidden" value="false" />Alzheimer&#39;s Disease / Cognitive/Mental Health Disabilities<input id="ServiceList_5__SearchOptions_46__isSelected" name="ServiceList[5].SearchOptions[46].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_46__Description" name="ServiceList[5].SearchOptions[46].Description" type="hidden" value="Alzheimer&#39;s Disease / Cognitive/Mental Health Disabilities" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_47__isSelected" name="ServiceList[5].SearchOptions[47].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[47].isSelected" type="hidden" value="false" />Assistance with Transferring<input id="ServiceList_5__SearchOptions_47__isSelected" name="ServiceList[5].SearchOptions[47].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_47__Description" name="ServiceList[5].SearchOptions[47].Description" type="hidden" value="Assistance with Transferring" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_48__isSelected" name="ServiceList[5].SearchOptions[48].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[48].isSelected" type="hidden" value="false" />Physical Disabilities<input id="ServiceList_5__SearchOptions_48__isSelected" name="ServiceList[5].SearchOptions[48].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_48__Description" name="ServiceList[5].SearchOptions[48].Description" type="hidden" value="Physical Disabilities" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_49__isSelected" name="ServiceList[5].SearchOptions[49].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[49].isSelected" type="hidden" value="false" />Rehabilitation<input id="ServiceList_5__SearchOptions_49__isSelected" name="ServiceList[5].SearchOptions[49].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_49__Description" name="ServiceList[5].SearchOptions[49].Description" type="hidden" value="Rehabilitation" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_50__isSelected" name="ServiceList[5].SearchOptions[50].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[50].isSelected" type="hidden" value="false" />Urinary Incontinent<input id="ServiceList_5__SearchOptions_50__isSelected" name="ServiceList[5].SearchOptions[50].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_50__Description" name="ServiceList[5].SearchOptions[50].Description" type="hidden" value="Urinary Incontinent" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_51__isSelected" name="ServiceList[5].SearchOptions[51].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[51].isSelected" type="hidden" value="false" />Veterans<input id="ServiceList_5__SearchOptions_51__isSelected" name="ServiceList[5].SearchOptions[51].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_51__Description" name="ServiceList[5].SearchOptions[51].Description" type="hidden" value="Veterans" /> <br />
+
+
+                                                                       </div>
+                                                                   </div>
+                                                                   <div class="panel panel-default">
+                                                                       <div class="panel-heading titlebox" style="cursor:pointer" id="additional">Click Here for Additional Services Options</div>
+                                                                       <div class="panel-body optionbox" id="additionaloptions">
+
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_52__isSelected" name="ServiceList[5].SearchOptions[52].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[52].isSelected" type="hidden" value="false" />Art Therapy<input id="ServiceList_5__SearchOptions_52__isSelected" name="ServiceList[5].SearchOptions[52].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_52__Description" name="ServiceList[5].SearchOptions[52].Description" type="hidden" value="Art Therapy" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_53__isSelected" name="ServiceList[5].SearchOptions[53].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[53].isSelected" type="hidden" value="false" />Escort to medical and social services<input id="ServiceList_5__SearchOptions_53__isSelected" name="ServiceList[5].SearchOptions[53].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_53__Description" name="ServiceList[5].SearchOptions[53].Description" type="hidden" value="Escort to medical and social services" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_54__isSelected" name="ServiceList[5].SearchOptions[54].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[54].isSelected" type="hidden" value="false" />Occupational Therapy<input id="ServiceList_5__SearchOptions_54__isSelected" name="ServiceList[5].SearchOptions[54].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_54__Description" name="ServiceList[5].SearchOptions[54].Description" type="hidden" value="Occupational Therapy" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_55__isSelected" name="ServiceList[5].SearchOptions[55].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[55].isSelected" type="hidden" value="false" />Physical Therapy<input id="ServiceList_5__SearchOptions_55__isSelected" name="ServiceList[5].SearchOptions[55].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_55__Description" name="ServiceList[5].SearchOptions[55].Description" type="hidden" value="Physical Therapy" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_56__isSelected" name="ServiceList[5].SearchOptions[56].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[56].isSelected" type="hidden" value="false" />Rehabilitation Therapy<input id="ServiceList_5__SearchOptions_56__isSelected" name="ServiceList[5].SearchOptions[56].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_56__Description" name="ServiceList[5].SearchOptions[56].Description" type="hidden" value="Rehabilitation Therapy" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_57__isSelected" name="ServiceList[5].SearchOptions[57].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[57].isSelected" type="hidden" value="false" />Restorative Care<input id="ServiceList_5__SearchOptions_57__isSelected" name="ServiceList[5].SearchOptions[57].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_57__Description" name="ServiceList[5].SearchOptions[57].Description" type="hidden" value="Restorative Care" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_58__isSelected" name="ServiceList[5].SearchOptions[58].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[58].isSelected" type="hidden" value="false" />Shopping Assistance<input id="ServiceList_5__SearchOptions_58__isSelected" name="ServiceList[5].SearchOptions[58].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_58__Description" name="ServiceList[5].SearchOptions[58].Description" type="hidden" value="Shopping Assistance" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_59__isSelected" name="ServiceList[5].SearchOptions[59].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[59].isSelected" type="hidden" value="false" />Skilled Nursing<input id="ServiceList_5__SearchOptions_59__isSelected" name="ServiceList[5].SearchOptions[59].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_59__Description" name="ServiceList[5].SearchOptions[59].Description" type="hidden" value="Skilled Nursing" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_60__isSelected" name="ServiceList[5].SearchOptions[60].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[60].isSelected" type="hidden" value="false" />Speech Therapy<input id="ServiceList_5__SearchOptions_60__isSelected" name="ServiceList[5].SearchOptions[60].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_60__Description" name="ServiceList[5].SearchOptions[60].Description" type="hidden" value="Speech Therapy" /> <br />
+<input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_5__SearchOptions_61__isSelected" name="ServiceList[5].SearchOptions[61].isSelected" type="checkbox" value="true" /><input name="ServiceList[5].SearchOptions[61].isSelected" type="hidden" value="false" />Medication Administration<input id="ServiceList_5__SearchOptions_61__isSelected" name="ServiceList[5].SearchOptions[61].isSelected" type="hidden" value="False" /><input id="ServiceList_5__SearchOptions_61__Description" name="ServiceList[5].SearchOptions[61].Description" type="hidden" value="Medication Administration" /> <br />
+
+
+                                                                       </div>
+                                                                   </div>
+                                                                                                      
+
+
+
+
+                                               </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_6__Id" name="ServiceList[6].Id" type="hidden" value="3" /><input id="ServiceList_6__Description" name="ServiceList[6].Description" type="hidden" value="Emergency Home Response Service" />                                               <div id="3-Services" class="services">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                              <div style="font-size: 1.5em;">
+
+                                                             
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_6__SearchOptions_0__isSelected" name="ServiceList[6].SearchOptions[0].isSelected" type="checkbox" value="true" /><input name="ServiceList[6].SearchOptions[0].isSelected" type="hidden" value="false" /> Motion Detection
+                                                               <input id="ServiceList_6__SearchOptions_0__isSelected" name="ServiceList[6].SearchOptions[0].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_6__SearchOptions_0__Description" name="ServiceList[6].SearchOptions[0].Description" type="hidden" value="Motion Detection" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                             
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_6__SearchOptions_1__isSelected" name="ServiceList[6].SearchOptions[1].isSelected" type="checkbox" value="true" /><input name="ServiceList[6].SearchOptions[1].isSelected" type="hidden" value="false" /> Cell Phone Compatability
+                                                               <input id="ServiceList_6__SearchOptions_1__isSelected" name="ServiceList[6].SearchOptions[1].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_6__SearchOptions_1__Description" name="ServiceList[6].SearchOptions[1].Description" type="hidden" value="Cell Phone Compatability" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                             
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_6__SearchOptions_2__isSelected" name="ServiceList[6].SearchOptions[2].isSelected" type="checkbox" value="true" /><input name="ServiceList[6].SearchOptions[2].isSelected" type="hidden" value="false" /> Security Systems
+                                                               <input id="ServiceList_6__SearchOptions_2__isSelected" name="ServiceList[6].SearchOptions[2].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_6__SearchOptions_2__Description" name="ServiceList[6].SearchOptions[2].Description" type="hidden" value="Security Systems" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                             
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_6__SearchOptions_3__isSelected" name="ServiceList[6].SearchOptions[3].isSelected" type="checkbox" value="true" /><input name="ServiceList[6].SearchOptions[3].isSelected" type="hidden" value="false" /> Blood Pressure Monitoring
+                                                               <input id="ServiceList_6__SearchOptions_3__isSelected" name="ServiceList[6].SearchOptions[3].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_6__SearchOptions_3__Description" name="ServiceList[6].SearchOptions[3].Description" type="hidden" value="Blood Pressure Monitoring" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                             
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_6__SearchOptions_4__isSelected" name="ServiceList[6].SearchOptions[4].isSelected" type="checkbox" value="true" /><input name="ServiceList[6].SearchOptions[4].isSelected" type="hidden" value="false" /> Fire Detection
+                                                               <input id="ServiceList_6__SearchOptions_4__isSelected" name="ServiceList[6].SearchOptions[4].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_6__SearchOptions_4__Description" name="ServiceList[6].SearchOptions[4].Description" type="hidden" value="Fire Detection" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                             
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_6__SearchOptions_5__isSelected" name="ServiceList[6].SearchOptions[5].isSelected" type="checkbox" value="true" /><input name="ServiceList[6].SearchOptions[5].isSelected" type="hidden" value="false" /> Fall Detection
+                                                               <input id="ServiceList_6__SearchOptions_5__isSelected" name="ServiceList[6].SearchOptions[5].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_6__SearchOptions_5__Description" name="ServiceList[6].SearchOptions[5].Description" type="hidden" value="Fall Detection" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                             
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_6__SearchOptions_6__isSelected" name="ServiceList[6].SearchOptions[6].isSelected" type="checkbox" value="true" /><input name="ServiceList[6].SearchOptions[6].isSelected" type="hidden" value="false" /> Room Temperature Detection
+                                                               <input id="ServiceList_6__SearchOptions_6__isSelected" name="ServiceList[6].SearchOptions[6].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_6__SearchOptions_6__Description" name="ServiceList[6].SearchOptions[6].Description" type="hidden" value="Room Temperature Detection" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                             
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_6__SearchOptions_7__isSelected" name="ServiceList[6].SearchOptions[7].isSelected" type="checkbox" value="true" /><input name="ServiceList[6].SearchOptions[7].isSelected" type="hidden" value="false" /> Carbon Monoxide Detection
+                                                               <input id="ServiceList_6__SearchOptions_7__isSelected" name="ServiceList[6].SearchOptions[7].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_6__SearchOptions_7__Description" name="ServiceList[6].SearchOptions[7].Description" type="hidden" value="Carbon Monoxide Detection" /> <br />
+                                                           </div>
+                                                   
+
+
+
+
+                                               </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_7__Id" name="ServiceList[7].Id" type="hidden" value="4" /><input id="ServiceList_7__Description" name="ServiceList[7].Description" type="hidden" value="Automated Medication Dispenser Service" />                                               <div id="4-Services" class="services">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                                 <div style="font-size: 1.5em;">
+
+                                                              
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_7__SearchOptions_0__isSelected" name="ServiceList[7].SearchOptions[0].isSelected" type="checkbox" value="true" /><input name="ServiceList[7].SearchOptions[0].isSelected" type="hidden" value="false" /> Medication Dispensers
+                                                               <input id="ServiceList_7__SearchOptions_0__isSelected" name="ServiceList[7].SearchOptions[0].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_7__SearchOptions_0__Description" name="ServiceList[7].SearchOptions[0].Description" type="hidden" value="Medication Dispensers" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                              
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_7__SearchOptions_1__isSelected" name="ServiceList[7].SearchOptions[1].isSelected" type="checkbox" value="true" /><input name="ServiceList[7].SearchOptions[1].isSelected" type="hidden" value="false" /> Motion Detection
+                                                               <input id="ServiceList_7__SearchOptions_1__isSelected" name="ServiceList[7].SearchOptions[1].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_7__SearchOptions_1__Description" name="ServiceList[7].SearchOptions[1].Description" type="hidden" value="Motion Detection" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                              
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_7__SearchOptions_2__isSelected" name="ServiceList[7].SearchOptions[2].isSelected" type="checkbox" value="true" /><input name="ServiceList[7].SearchOptions[2].isSelected" type="hidden" value="false" /> Cell Phone Compatibility
+                                                               <input id="ServiceList_7__SearchOptions_2__isSelected" name="ServiceList[7].SearchOptions[2].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_7__SearchOptions_2__Description" name="ServiceList[7].SearchOptions[2].Description" type="hidden" value="Cell Phone Compatibility" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                              
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_7__SearchOptions_3__isSelected" name="ServiceList[7].SearchOptions[3].isSelected" type="checkbox" value="true" /><input name="ServiceList[7].SearchOptions[3].isSelected" type="hidden" value="false" /> Medication Reminders
+                                                               <input id="ServiceList_7__SearchOptions_3__isSelected" name="ServiceList[7].SearchOptions[3].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_7__SearchOptions_3__Description" name="ServiceList[7].SearchOptions[3].Description" type="hidden" value="Medication Reminders" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                              
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_7__SearchOptions_4__isSelected" name="ServiceList[7].SearchOptions[4].isSelected" type="checkbox" value="true" /><input name="ServiceList[7].SearchOptions[4].isSelected" type="hidden" value="false" /> Security Systems
+                                                               <input id="ServiceList_7__SearchOptions_4__isSelected" name="ServiceList[7].SearchOptions[4].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_7__SearchOptions_4__Description" name="ServiceList[7].SearchOptions[4].Description" type="hidden" value="Security Systems" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                              
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_7__SearchOptions_5__isSelected" name="ServiceList[7].SearchOptions[5].isSelected" type="checkbox" value="true" /><input name="ServiceList[7].SearchOptions[5].isSelected" type="hidden" value="false" /> Blood Pressure Monitoring
+                                                               <input id="ServiceList_7__SearchOptions_5__isSelected" name="ServiceList[7].SearchOptions[5].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_7__SearchOptions_5__Description" name="ServiceList[7].SearchOptions[5].Description" type="hidden" value="Blood Pressure Monitoring" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                              
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_7__SearchOptions_6__isSelected" name="ServiceList[7].SearchOptions[6].isSelected" type="checkbox" value="true" /><input name="ServiceList[7].SearchOptions[6].isSelected" type="hidden" value="false" /> Fire Detection
+                                                               <input id="ServiceList_7__SearchOptions_6__isSelected" name="ServiceList[7].SearchOptions[6].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_7__SearchOptions_6__Description" name="ServiceList[7].SearchOptions[6].Description" type="hidden" value="Fire Detection" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                              
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_7__SearchOptions_7__isSelected" name="ServiceList[7].SearchOptions[7].isSelected" type="checkbox" value="true" /><input name="ServiceList[7].SearchOptions[7].isSelected" type="hidden" value="false" /> Fall Detection
+                                                               <input id="ServiceList_7__SearchOptions_7__isSelected" name="ServiceList[7].SearchOptions[7].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_7__SearchOptions_7__Description" name="ServiceList[7].SearchOptions[7].Description" type="hidden" value="Fall Detection" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                              
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_7__SearchOptions_8__isSelected" name="ServiceList[7].SearchOptions[8].isSelected" type="checkbox" value="true" /><input name="ServiceList[7].SearchOptions[8].isSelected" type="hidden" value="false" /> Carbon Monoxide Detection
+                                                               <input id="ServiceList_7__SearchOptions_8__isSelected" name="ServiceList[7].SearchOptions[8].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_7__SearchOptions_8__Description" name="ServiceList[7].SearchOptions[8].Description" type="hidden" value="Carbon Monoxide Detection" /> <br />
+                                                           </div>
+                                                           <div style="font-size: 1.5em;">
+
+                                                              
+                                                               <input data-val="true" data-val-required="The isSelected field is required." id="ServiceList_7__SearchOptions_9__isSelected" name="ServiceList[7].SearchOptions[9].isSelected" type="checkbox" value="true" /><input name="ServiceList[7].SearchOptions[9].isSelected" type="hidden" value="false" /> Room Temperature Detection
+                                                               <input id="ServiceList_7__SearchOptions_9__isSelected" name="ServiceList[7].SearchOptions[9].isSelected" type="hidden" value="False" />
+                                                               <input id="ServiceList_7__SearchOptions_9__Description" name="ServiceList[7].SearchOptions[9].Description" type="hidden" value="Room Temperature Detection" /> <br />
+                                                           </div>
+
+
+
+
+
+                                               </div>
+<input data-val="true" data-val-number="The field Id must be a number." data-val-required="The Id field is required." id="ServiceList_8__Id" name="ServiceList[8].Id" type="hidden" value="5" /><input id="ServiceList_8__Description" name="ServiceList[8].Description" type="hidden" value="Home Delivered Meals" />                                               <div id="5-Services" class="services">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                      
+
+                                                       <p style="font-size: 1.5em;">There are no search options for this service.</p>
+
+
+
+                                               </div>
+                                       </div>
+                                   </div>
+                               </div>
+
+                   </div>
+          <br />
+
+                   </div>
+                <div class="image-block col-sm-6" STYLE="margin-top: 5px; margin-left: 29em; position: absolute">
+                    <button type="submit" id="btnSubmit" class="btn btn-lg btn-primary">Search</button>
+                    &nbsp;&nbsp;
+                    
+
+
+                </div>
+            </DIV>
+            <br/>
+            <br />
+            <div id="FormContainer"  style="display:none;">
+            </div> 
+
+        </DIV>
+        <br />
+        </div>
+</form>        
+ 
+
+<script>
+
+    $(document).ready(function () {
+    
+
+        var startCountyId = $('#SelectedCounty_CountyTypeId').val();
+
+        if (startCountyId != "") {
+            $('#btnSubmit').show();
+            $('#selectCounty').hide();
+        }
+
+
+
+        if (startCountyId == 16) {
+            $('#ChicagoQuestion').show();
+            if (document.getElementById('yesbutton').checked) {
+                $('#zipselectioncontainer').show();
+            }
+            else if(document.getElementById('nobutton').checked){
+                $('#townselectioncontainer').show();
+            }
+        }
+
+
+        var ServiceId = $('#SelectedService_Id').val();
+
+        if (ServiceId != 0) {
+
+            $('#all-services').children('div').addClass("services");
+
+            var string = ServiceId + "-Services";
+
+            $('.services').show();
+
+
+
+            $('#' + string).removeClass("services");
+
+            $('.services').hide();
+
+            if (ServiceId != 0) {
+                $(".allLang").hide();
+            }
+            else {
+                $(".allLang").show();
+            }
+
+
+            if (ServiceId == 3 || ServiceId == 4 || ServiceId == 5 || ServiceId == 100 || ServiceId == 101 || ServiceId == 102) {
+                $(".allHour").hide();
+            }
+            else {
+                $(".allHour").show();
+            }
+        }
+
+
+
+
+        $('#yesbutton').click(function () {
+            if ($('#townselectioncontainer').is(':visible')) {
+                $('#townselectioncontainer').slideUp();
+            }
+            if (!$('#zipselectioncontainer').is(':visible')) {
+                $('#zipselectioncontainer').slideDown();
+            }
+        });
+
+
+        $('#nobutton').click(function () {
+            $('#townselectioncontainer').slideDown();
+            if ($('#zipselectioncontainer').is(':visible')) {
+                $('#zipselectioncontainer').slideUp();
+            }
+
+        });
+
+
+        $('.titlebox').click(function () {
+            var id = $(this).attr('id');
+            var box = id + "options";
+            if ($(("#" + box)).is(':visible')) {
+                $(("#" + box)).slideUp();
+            }else{
+                $(("#" + box)).slideDown();
+            }
+
+        });
+
+
+
+        $('#SelectedCounty_CountyTypeId').change(function () {
+
+            if ($(this).val() == "") {
+                $('#btnSubmit').hide();
+                $('#selectCounty').show();
+            } else
+            {
+                $('#btnSubmit').show();
+                $('#selectCounty').hide();
+            }
+            if ($(this).val() == "16") {
+                //$('#container-map').slideUp();
+                $('#ChicagoQuestion').slideDown();
+            } else {
+                if ($('#ChicagoQuestion').is(':visible')) {
+                    $('#ChicagoQuestion').slideUp();
+                }
+                if ($('#zipselectioncontainer').is(':visible')) {
+                    $('#zipselectioncontainer').slideUp();
+                }
+                if ($('#townselectioncontainer').is(':visible')) {
+                    $('#townselectioncontainer').slideUp();
+                }
+            }
+        });
+
+
+        $('#SelectedService_Id').change(function () {
+
+
+  
+            var servId = $(this).val();
+
+
+
+
+            $('#all-services').children('div').addClass("services");
+
+            var string = servId + "-Services";
+
+            $('.services').show();
+
+
+
+            $('#' + string).removeClass("services");
+
+            $('.services').hide();
+
+            if (servId != 0) {
+                $(".allLang").hide();
+            }
+            else {
+                $(".allLang").show();
+            }
+
+
+            if (servId == 3 || servId == 4 || servId == 5 || servId == 100 || servId == 101 || servId == 102) {
+                $(".allHour").hide();
+            }
+            else {
+                $(".allHour").show();
+            }
+
+
+        });
+
+
+    });
+
+
+
+</script>
+    </div>
+
+
+
+    <footer>
+        <div style="width: 100%; text-align: center; font-size: 1.5em;">If you are a service provider, CCU, AAA, or IDOA Admin, click <a href="/AGE/ProviderProfileSearch/Account">here</a> to log in.</div>
+        <div class="version pull-right">v 2.0 </div>
+        <div class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12 userInfoFooter">
+                <label></label>
+
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+       
+    </footer>
+
+    <div id="dateTimeOnPrintedPage">Printed on 11/9/2026 7:25:26 PM.</div>
+
+    
+
+
+
+
+<script src="/AGE/ProviderProfileSearch/Scripts/SearchOmbudsmanConsumerChoice.js"></script>
+    <script type="text/javascript">
+         function googleTranslateElementInit() {
+             new google.translate.TranslateElement({ pageLanguage: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+         }
+    </script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script>
+
+        $(document).ready(function () {
+            $('#largerText').click(function () {
+                $('body').css("font-size", "150%");
+                $('#sizeButtons').css("font-size", "100%");
+            });
+
+            $('#mediumText').click(function () {
+                $('body').css("font-size", "125%");
+                $('#sizeButtons').css("font-size", "100%");
+            });
+
+            $('#smallerText').click(function () {
+                $('body').css("font-size", "100%");
+                $('#sizeButtons').css("font-size", "100%");
+            });
+        });
+    </script>
+</body>
+</html>
+
+
