@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test';
  * Exercises the full demo:
  * 1. App loads → password gate bypassed → app opens on map
  * 2. Layer mode switches to Homecare Gap
- * 3. Click a tract → Homecare section visible with figures + EstimateBadge
+ * 3. Click a tract → Homecare section visible with figures (or "?" when unknown)
  * 4. "View methodology →" opens the panel → panel closes via Escape
  *
  * This test is the demo-day gate: if it goes red, demo flow is broken.
@@ -93,7 +93,7 @@ test.describe('Demo flow', () => {
       const rows = page.locator('.homecare-row');
       await expect(rows).toHaveCount(3);
 
-      // Each row has either a number or "?" and an estimate badge
+      // Each row shows a number (a percentage on the Gap row) or the "?" unknown marker
       for (let i = 0; i < 3; i++) {
         const row = rows.nth(i);
         const value = row.locator('.homecare-value');
@@ -101,9 +101,9 @@ test.describe('Demo flow', () => {
         expect(text).toBeTruthy();
         expect(text!.trim().length).toBeGreaterThan(0);
 
-        const hasBadge = (await row.locator('.estimate-badge').count()) > 0;
+        const hasFigure = /^-?[\d,.]+%?$/.test(text!.trim());
         const hasUnknown = (await row.locator('.homecare-unknown').count()) > 0;
-        expect(hasBadge || hasUnknown).toBe(true);
+        expect(hasFigure || hasUnknown).toBe(true);
       }
 
       // Methodology link exists
