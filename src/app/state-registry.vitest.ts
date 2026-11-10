@@ -11,17 +11,17 @@ import {
 
 describe('loadedStateKeys (frontend mirror)', () => {
   it('excludes disabled keys even when their artifacts are published', () => {
-    expect(loadedStateKeys(STATE_REGISTRY, ['tn'])).toEqual(['ma', 'oh']);
+    expect(loadedStateKeys(STATE_REGISTRY, ['tn'])).toEqual(['il', 'ma', 'oh']);
   });
 
   it('includes TN when the disabled list is empty', () => {
-    expect(loadedStateKeys(STATE_REGISTRY, [])).toEqual(['ma', 'oh', 'tn']);
+    expect(loadedStateKeys(STATE_REGISTRY, [])).toEqual(['il', 'ma', 'oh', 'tn']);
   });
 
   it('keeps states with hasArtifacts=false excluded', () => {
     const keys = loadedStateKeys(STATE_REGISTRY, []);
     expect(keys).not.toContain('fl');
-    expect(keys).not.toContain('il');
+    expect(keys).not.toContain('ny');
     for (const k of keys) {
       expect(STATE_REGISTRY[k].hasArtifacts).toBe(true);
     }
@@ -44,6 +44,7 @@ describe('isStateLoaded', () => {
   it('is true for loaded states', () => {
     expect(isStateLoaded('ma')).toBe(true);
     expect(isStateLoaded('oh')).toBe(true);
+    expect(isStateLoaded('il')).toBe(true);
   });
 
   it('is false for a disabled state and for a state without artifacts', () => {

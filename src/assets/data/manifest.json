@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-10T01:40:12.009Z",
+  "generatedAt": "2026-11-10T02:17:31.816Z",
   "baseUrl": "/assets/data",
   "tiles": {
     "tracts": "/assets/data/../tiles/tracts.pmtiles"
@@ -177,10 +177,13 @@
     },
     "il": {
       "state": "il",
-      "hasArtifacts": false,
-      "tier": "unknown",
-      "lastRefresh": null,
-      "warnings": [],
+      "hasArtifacts": true,
+      "tier": "full",
+      "lastRefresh": "2026-11-10T02:15:13.384Z",
+      "warnings": [
+        "dph: 1 of 47 manual CSV rows could not be geocoded and were skipped",
+        "dph: 46 of 46 licensed facilities have no published capacity; feasibility math treats them as 0"
+      ],
       "urls": {
         "tracts": "/assets/data/il-tracts.geojson",
         "facilities": "/assets/data/il-facilities.geojson",

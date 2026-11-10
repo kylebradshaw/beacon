@@ -121,6 +121,8 @@ export const STATE_REGISTRY = {
   il: entry({
     key: 'il', fips: '17', name: 'Illinois',
     bounds: { north: 42.51, south: 36.97, east: -87.50, west: -91.51 },
+    adapter: 'manual',
+    hasArtifacts: true,
     anchors: [A('Springfield', 39.7817, -89.6501, 7)],
   }),
   in: entry({

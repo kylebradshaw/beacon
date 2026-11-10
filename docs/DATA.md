@@ -88,7 +88,7 @@ Here's how to procure each piece. Both CMS files are free public datasets on
 
 ## ILLINOIS ADULT DAY SERVICE SITES
 
-- Source: Illinois Department on Aging Provider Profile Search, https://webapps.illinois.gov/AGE/ProviderProfileSearch/Search
+- Source: Illinois Department on Aging Provider Profile Search, <https://webapps.illinois.gov/AGE/ProviderProfileSearch/Search>
 - Method: scraped with `pnpm scrape:il` (`scripts/il-idoa-scraper.ts`). The script posts the Advanced Search form for service "Adult Day Service" once per county, splits Cook County by township and Chicago ZIP, then reads each provider detail page for its site addresses.
 - Output: `data/manual-licensure/il.csv`, read by the `manual` ingest adapter.
 - Pulled: 2026-11-09. Rows: 47 sites from 69 unique providers (21 providers list no site and are dropped).

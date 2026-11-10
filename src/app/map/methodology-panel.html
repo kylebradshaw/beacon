@@ -52,6 +52,9 @@
         <h3>Per-State Provenance</h3>
         <ul class="source-list">
           <li><strong>Massachusetts:</strong> Disability from ACS B18101 (tract); utilization from CMS Geographic Variation PUF (county).</li>
+          @if (illinoisLoaded) {
+            <li><strong>Illinois:</strong> Same federal sources: ACS B18101 (tract); CMS Geographic Variation PUF (county). Adult day sites from the Illinois Department on Aging provider search (Community Care Program providers); capacity is not published.</li>
+          }
           @if (tennesseeLoaded) {
             <li><strong>Tennessee:</strong> Same federal sources — ACS B18101 (tract); CMS Geographic Variation PUF (county). No state-specific TennCare CHOICES data in this iteration.</li>
           }

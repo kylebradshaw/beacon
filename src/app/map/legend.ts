@@ -13,8 +13,8 @@ import { DataQualityService } from './data-quality.service';
 import { STATE_REGISTRY, type StateKey } from '../state-registry';
 import {
   badgeVariant,
+  dataQualityExplanation,
   formatRelativeRefresh,
-  tierExplanation,
   tierLabel,
 } from './data-quality.helpers';
 
@@ -150,7 +150,7 @@ export class LegendComponent {
     return {
       tierVariant: badgeVariant(dq.tier),
       label: tierLabel(dq.tier),
-      explanation: tierExplanation(dq.tier),
+      explanation: dataQualityExplanation(dq),
       refresh: formatRelativeRefresh(dq.lastRefresh),
       warningCount: dq.warnings.length,
       warningsJoined: dq.warnings.join(' · '),

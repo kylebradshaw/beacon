@@ -20,11 +20,12 @@ describe('StateRegistry', () => {
     expect(ALL_STATE_KEYS).toContain('ak');
   });
 
-  it('LOADED_STATE_KEYS lists states with hasArtifacts=true that are not disabled (currently MA + OH)', () => {
+  it('LOADED_STATE_KEYS lists states with hasArtifacts=true that are not disabled (currently IL + MA + OH)', () => {
+    expect(LOADED_STATE_KEYS).toContain('il');
     expect(LOADED_STATE_KEYS).toContain('ma');
     expect(LOADED_STATE_KEYS).toContain('oh');
     expect(LOADED_STATE_KEYS).not.toContain('tn');
-    expect(LOADED_STATE_KEYS).toHaveLength(2);
+    expect(LOADED_STATE_KEYS).toHaveLength(3);
     for (const k of LOADED_STATE_KEYS) {
       expect(STATE_REGISTRY[k].hasArtifacts).toBe(true);
     }
@@ -121,17 +122,17 @@ describe('StateRegistry', () => {
 
 describe('loadedStateKeys', () => {
   it('excludes disabled keys even when their artifacts are published', () => {
-    expect(loadedStateKeys(STATE_REGISTRY, ['tn'])).toEqual(['ma', 'oh']);
+    expect(loadedStateKeys(STATE_REGISTRY, ['tn'])).toEqual(['il', 'ma', 'oh']);
   });
 
   it('includes TN when the disabled list is empty', () => {
-    expect(loadedStateKeys(STATE_REGISTRY, [])).toEqual(['ma', 'oh', 'tn']);
+    expect(loadedStateKeys(STATE_REGISTRY, [])).toEqual(['il', 'ma', 'oh', 'tn']);
   });
 
   it('keeps states with hasArtifacts=false excluded', () => {
     const keys = loadedStateKeys(STATE_REGISTRY, []);
     expect(keys).not.toContain('fl');
-    expect(keys).not.toContain('il');
+    expect(keys).not.toContain('ny');
     for (const k of keys) {
       expect(STATE_REGISTRY[k].hasArtifacts).toBe(true);
     }

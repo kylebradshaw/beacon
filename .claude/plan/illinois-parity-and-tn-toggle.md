@@ -2,6 +2,29 @@
 
 > Requested 2026-11-09. Goal: Illinois carries the same data set as Massachusetts (tier `full`), and Tennessee is turned off by a config switch that can turn it back on without re-ingesting. Builds on `src/app/beacon.config.ts`, added on branch `worktree-ethnicity-toggle` for the ethnicity toggle.
 
+## Execution status (2026-11-09)
+
+Phases 1 to 5 are done on branch `worktree-ethnicity-toggle`. Phase 0 was skipped because Phase 5 took IL straight to `full`. The decisions used the recommendations above: scrape IDoA, capacity blank with a warning, $125.92 per day (6 hours plus 2 rides), 1:7 staffing, and TN files kept in the bundle.
+
+- Illinois is `full`: 46 IDoA sites, 116 NPI records (99 after dedupe), 496 CMS home health agencies, 603 geriatric physicians and 3,265 tracts. `il-data-quality.json` carries 2 warnings: 1 site did not geocode and no site has capacity.
+- Tennessee is off: `states.disabled` is `['tn']`, the manifest shows `hasArtifacts: false`, `tracts.pmtiles` holds IL, MA and OH only (8,053 tracts), and a browser run made no `tn-*` request.
+- The legend no longer calls capacity trustworthy for a `full` state whose list has no capacity (`dataQualityExplanation` in `src/app/map/data-quality.helpers.ts`).
+- Tests: 506 Angular, 222 script and 28 API tests pass, and all three typechecks pass.
+
+NPI cross-check (same ZIP or same normalized name):
+
+- 64 of 99 NPI adult day records match no IDoA site. NPI covers many providers outside the Community Care Program list.
+- 13 of 46 IDoA sites have no NPI record.
+- No source has an adult day record in the Springfield area (ZIP 627xx). The Sangamon gap is not specific to IDoA.
+
+Open items:
+
+- "Active Day of Moline, 4011 Avenue of the Cities Suite 102" did not geocode. The Census geocoder probably fails on the suite number. Strip suite text before geocoding, or add the coordinates to `data/geocode-cache.json`.
+- Re-enabling TN is covered by unit tests (`loadedStateKeys` with an empty list) but was not run end to end.
+- The feasibility calculator does not exist yet, so the IL constants have no UI consumer. `resolveStateConstants('il')` returns the curated values without the defaults warning.
+- Capacity needs the FOIA request to IDoA, which has not been filed.
+- The e2e selectors in `e2e/toolbar-regressions.spec.ts` for the Age, Language and Radius selects fail on `main` too, because the Mode select now comes first.
+
 ## Where things stand
 
 - Illinois is registered but has no data. `scripts/state-registry.ts:123-127` and its mirror in `src/app/state-registry.ts` list IL as `npiOnly` with `hasArtifacts: false`, and `data/state-rollout-priority.json:78-84` has it `queued`.
@@ -121,11 +144,11 @@ These change the IL numbers, so settle them before Phases 3 and 4.
 
 ### Phase 1: acceptance criteria
 
-- [ ] `BEACON_CONFIG.states.disabled` is `['tn']`, and a test pins it.
-- [ ] TN is missing from the state picker, the default fit bounds and every layer load. No request goes out for `tn-*` files.
-- [ ] After `pnpm build:manifest`, TN shows `hasArtifacts: false`. After `pnpm build:tiles`, `tracts.pmtiles` has no TN tracts.
+- [x] `BEACON_CONFIG.states.disabled` is `['tn']`, and a test pins it.
+- [x] TN is missing from the state picker, the default fit bounds and every layer load. No request goes out for `tn-*` files.
+- [x] After `pnpm build:manifest`, TN shows `hasArtifacts: false`. After `pnpm build:tiles`, `tracts.pmtiles` has no TN tracts.
 - [ ] Clearing the list and rebuilding the manifest and tiles brings TN back with no other edits.
-- [ ] `pnpm test:all`, `pnpm typecheck` and `pnpm typecheck:scripts` pass.
+- [x] `pnpm test:all`, `pnpm typecheck` and `pnpm typecheck:scripts` pass.
 
 ---
 
@@ -140,9 +163,9 @@ These change the IL numbers, so settle them before Phases 3 and 4.
 
 ### Phase 2: acceptance criteria
 
-- [ ] An ingest of any `manual` state without its CSV exits non-zero and prints the expected path.
-- [ ] Facility search and map links use the facility's state. A test covers an IL facility.
-- [ ] The manual CSV parser handles quoted fields with commas. Tests cover it.
+- [x] An ingest of any `manual` state without its CSV exits non-zero and prints the expected path.
+- [x] Facility search and map links use the facility's state. A test covers an IL facility.
+- [x] The manual CSV parser handles quoted fields with commas. Tests cover it.
 
 ---
 
@@ -167,10 +190,10 @@ These change the IL numbers, so settle them before Phases 3 and 4.
 
 ### Phase 3: acceptance criteria
 
-- [ ] `pnpm scrape:il` finishes and prints its summary. The parser tests pass without network access.
+- [x] `pnpm scrape:il` finishes and prints its summary. The parser tests pass without network access.
 - [ ] `il.csv` parses with no skipped rows. Every row geocodes inside the IL bounds in the registry.
-- [ ] The NPI cross-check is written up, including the Sangamon result.
-- [ ] `docs/DATA.md` records the provenance.
+- [x] The NPI cross-check is written up, including the Sangamon result.
+- [x] `docs/DATA.md` records the provenance.
 
 ---
 
@@ -188,7 +211,7 @@ These change the IL numbers, so settle them before Phases 3 and 4.
 ### Phase 4: acceptance criteria
 
 - [ ] The feasibility calculator shows IL values with no "using MA defaults" warning.
-- [ ] Both mirrors match, and the mirror test passes.
+- [x] Both mirrors match, and the mirror test passes.
 
 ---
 
@@ -204,9 +227,9 @@ These change the IL numbers, so settle them before Phases 3 and 4.
 
 ### Phase 5: acceptance criteria
 
-- [ ] `il-data-quality.json` shows tier `full`, with `dph` and `npi` both ok.
-- [ ] Choosing Illinois in the state picker shows facility pins, the 65+ choropleth, language and income filters, homecare modes, physicians, and a "Full" data-quality badge.
-- [ ] Parity check against MA:
+- [x] `il-data-quality.json` shows tier `full`, with `dph` and `npi` both ok.
+- [x] Choosing Illinois in the state picker shows facility pins, the 65+ choropleth, language and income filters, homecare modes, physicians, and a "Full" data-quality badge.
+- [x] Parity check against MA:
 
   | Data point | MA | IL target |
   | --- | --- | --- |
@@ -220,7 +243,7 @@ These change the IL numbers, so settle them before Phases 3 and 4.
   | Curated constants | MassHealth, 105 CMR 158 | CCP rate, 89 Ill. Adm. Code 240 |
   | Tier | `full` | `full` |
 
-- [ ] `pnpm test:all` and both typechecks pass.
+- [x] `pnpm test:all` and both typechecks pass.
 
 ---
 

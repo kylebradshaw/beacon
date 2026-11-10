@@ -61,6 +61,7 @@ const OH_PHYSICIANS: FeatureCollection<Point, PhysicianFeatureProperties> = {
 function flushRequests(httpTesting: HttpTestingController) {
   httpTesting.expectOne('/assets/data/ma-physicians.geojson').flush(MA_PHYSICIANS);
   httpTesting.expectOne('/assets/data/oh-physicians.geojson').flush(OH_PHYSICIANS);
+  httpTesting.expectOne('/assets/data/il-physicians.geojson').flush({ type: 'FeatureCollection', features: [] });
 }
 
 describe('PhysicianLayerService', () => {

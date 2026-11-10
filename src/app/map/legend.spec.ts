@@ -240,6 +240,15 @@ describe('LegendComponent', () => {
       );
     });
 
+    it('qualifies the full-tier explanation when the state list has no capacity', () => {
+      setActive('ma', maManifest({
+        warnings: ['dph: 46 of 46 licensed facilities have no published capacity; feasibility math treats them as 0'],
+      }));
+      const text = (fixture.nativeElement as HTMLElement).querySelector('.dq-explanation')?.textContent ?? '';
+      expect(text).toContain('does not publish capacity');
+      expect(text).not.toContain('trustworthy');
+    });
+
     it('does not render warnings when warnings is empty', () => {
       setActive('ma', maManifest({ warnings: [] }));
       const el: HTMLElement = fixture.nativeElement;

@@ -76,11 +76,11 @@
     },
     {
       "state": "il",
-      "status": "queued",
-      "adapter": "npiOnly",
-      "source": "npi-registry",
+      "status": "live",
+      "adapter": "manual",
+      "source": "https://webapps.illinois.gov/AGE/ProviderProfileSearch/Search",
       "owner": "unassigned",
-      "notes": "Aging Disability Resource Network publishes a list but in PDF form — manual adapter eventually."
+      "notes": "IDoA Provider Profile Search scraped to data/manual-licensure/il.csv with pnpm scrape:il. No capacity published; FOIA to IDoA not filed yet."
     },
     {
       "state": "oh",

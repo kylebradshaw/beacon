@@ -74,6 +74,20 @@ describe('MethodologyPanelComponent', () => {
     expect(content).toContain('Massachusetts');
   });
 
+  it('should render the Illinois provenance bullet while IL is loaded', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(component.illinoisLoaded).toBe(true);
+    expect(el.textContent).toContain('Illinois:');
+    expect(el.textContent).toContain('Illinois Department on Aging');
+  });
+
+  it('should omit the Illinois provenance bullet when IL is not loaded', () => {
+    const ilFixture = TestBed.createComponent(MethodologyPanelComponent);
+    (ilFixture.componentInstance as { illinoisLoaded: boolean }).illinoisLoaded = false;
+    ilFixture.detectChanges();
+    expect((ilFixture.nativeElement as HTMLElement).textContent).not.toContain('Illinois:');
+  });
+
   it('should omit the Tennessee provenance bullet while TN is disabled', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(component.tennesseeLoaded).toBe(false);

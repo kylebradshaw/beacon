@@ -102,6 +102,7 @@ describe('FacilityLayerService', () => {
   function flushFacilityRequests() {
     httpTesting.expectOne('/assets/data/ma-facilities.geojson').flush(MOCK_GEOJSON);
     httpTesting.expectOne('/assets/data/oh-facilities.geojson').flush({ type: 'FeatureCollection', features: [] });
+    httpTesting.expectOne('/assets/data/il-facilities.geojson').flush({ type: 'FeatureCollection', features: [] });
   }
 
   it('should add two point layers (ADC + HH) and radius layers', async () => {

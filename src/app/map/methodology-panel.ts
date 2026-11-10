@@ -21,6 +21,7 @@ export class MethodologyPanelComponent {
   readonly medicareUptake = MEDICARE_UPTAKE;
   readonly confidenceBand = CONFIDENCE_BAND;
   readonly tennesseeLoaded = isStateLoaded('tn');
+  readonly illinoisLoaded = isStateLoaded('il');
 
   @HostListener('document:keydown.escape')
   onEscape(): void {

@@ -1,5 +1,6 @@
 import {
   badgeVariant,
+  dataQualityExplanation,
   formatRelativeRefresh,
   tierExplanation,
   tierLabel,
@@ -38,6 +39,22 @@ describe('tierExplanation', () => {
   it('unavailable explanation flags missing data clearly', () => {
     const text = tierExplanation('unavailable').toLowerCase();
     expect(text.includes('no facility') || text.includes('no data')).toBe(true);
+  });
+});
+
+describe('dataQualityExplanation', () => {
+  const NO_CAPACITY =
+    'dph: 46 of 46 licensed facilities have no published capacity; feasibility math treats them as 0';
+
+  it('does not call capacity trustworthy for a full state whose list lacks capacity', () => {
+    const text = dataQualityExplanation({ tier: 'full', warnings: [NO_CAPACITY] });
+    expect(text).not.toContain('trustworthy');
+    expect(text).toContain('does not publish capacity');
+  });
+
+  it('falls back to the tier explanation otherwise', () => {
+    expect(dataQualityExplanation({ tier: 'full', warnings: [] })).toBe(tierExplanation('full'));
+    expect(dataQualityExplanation({ tier: 'npi-only', warnings: [NO_CAPACITY] })).toBe(tierExplanation('npi-only'));
   });
 });
 
