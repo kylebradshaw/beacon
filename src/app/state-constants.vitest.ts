@@ -36,6 +36,14 @@ describe('StateConstants (frontend mirror)', () => {
       expect(r.warning).toBeNull();
     });
 
+    it('returns curated IL values without defaulting', () => {
+      const r = resolveStateConstants('il');
+      expect(r.usingDefaults).toBe(false);
+      expect(r.warning).toBeNull();
+      expect(r.values.medicaidDailyRate).toBe(125.92);
+      expect(r.values.spaceSqftPerParticipant).toBe(40);
+    });
+
     it('returns documented defaults for an uncurated state with a warning', () => {
       const r = resolveStateConstants('fl');
       expect(r.values).toEqual(DEFAULT_STATE_CONSTANTS);
@@ -69,6 +77,7 @@ describe('StateConstants (frontend mirror)', () => {
         expect(typeof v.medicaidDailyRate).toBe('number');
       };
       ensureShape('ma');
+      ensureShape('il');
       ensureShape('tn');
       ensureShape('fl');
       ensureShape('dc');

@@ -19,13 +19,17 @@ export class FacilityDetailComponent {
     return this.activeRadius ? `${this.activeRadius} mi` : '10 mi';
   }
 
+  private get cityState(): string {
+    return this.facility.state ? `${this.facility.city}, ${this.facility.state}` : this.facility.city;
+  }
+
   get searchUrl(): string {
-    const q = encodeURIComponent(`${this.facility.name} ${this.facility.city}, MA`);
+    const q = encodeURIComponent(`${this.facility.name} ${this.cityState}`);
     return `https://www.google.com/search?q=${q}`;
   }
 
   get mapsUrl(): string {
-    const q = encodeURIComponent(`${this.facility.address}, ${this.facility.city}, MA ${this.facility.zip}`);
+    const q = encodeURIComponent(`${this.facility.address}, ${this.cityState} ${this.facility.zip}`);
     return `https://www.google.com/maps/search/?api=1&query=${q}`;
   }
 

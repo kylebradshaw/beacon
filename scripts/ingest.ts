@@ -28,6 +28,7 @@ import { loadUtilizationRates } from './utilization-rate-loader';
 import { estimateUtilization } from './utilization-estimator';
 import type { UtilizationEstimate } from './utilization-estimator';
 import { STATE_REGISTRY, ALL_STATE_KEYS, LOADED_STATE_KEYS } from './state-registry';
+import { BEACON_CONFIG } from '../src/app/beacon.config';
 import type { StateKey } from './state-registry';
 import { runFacilityAdapter } from './facility-fetcher-adapter';
 import { buildUnavailableDataQuality, type DataQuality } from './data-quality';
@@ -67,6 +68,49 @@ const CMS_DOCTORS_CLINICIANS_PATH = resolve(
   'cms-doctors-and-clinicians.csv',
 );
 const MANUAL_CSV_DIR = resolve(__dirname, '..', 'data', 'manual-licensure');
+const manualCsvPath = (stateKey: string): string => resolve(MANUAL_CSV_DIR, `${stateKey}.csv`);
+
+/**
+ * Licensure-backed adapters (`download`, `manual`) only reach the `full` tier
+ * with their state list. Returns an actionable message when that input is
+ * missing, or null when ingest can proceed.
+ */
+export function missingLicensureSourceError(
+  entry: { key: string; adapter: string },
+  ctx: { dphExcel: ArrayBuffer | null; manualCsvText: string | null },
+): string | null {
+  if (entry.adapter === 'download' && ctx.dphExcel == null) {
+    return entry.key === 'ma'
+      ? `DPH Excel not found at ${DPH_EXCEL_PATH}\n` +
+          `  Download "Adult Day Health" facilities from:\n` +
+          `    https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities\n` +
+          `  and save the Excel file to that path.`
+      : `The download adapter has no licensure source wired for ${entry.key.toUpperCase()}.`;
+  }
+  if (entry.adapter === 'manual' && ctx.manualCsvText == null) {
+    return `Manual licensure CSV not found at ${manualCsvPath(entry.key)}\n` +
+      `  Expected columns: name,address,city,state,zip,capacity (see docs/DATA.md).`;
+  }
+  return null;
+}
+
+/**
+ * Explicitly requested states that `BEACON_CONFIG.states.disabled` switches
+ * off still ingest (so hidden artifacts can be refreshed); warn so nobody
+ * expects them on the map.
+ */
+export function disabledStateWarnings(
+  states: readonly StateKey[],
+  disabled: readonly string[] = BEACON_CONFIG.states.disabled,
+): string[] {
+  return states
+    .filter((k) => disabled.includes(k))
+    .map(
+      (k) =>
+        `Warning: ${k.toUpperCase()} is disabled in src/app/beacon.config.ts (states.disabled). ` +
+        `Its artifacts will refresh but stay off the map until it is re-enabled.`,
+    );
+}
 
 // CMS Medicare Physician & Other Practitioners "by Provider" PUF is one CSV
 // per calendar year and the file itself has no Year column. Bump when refreshing.
@@ -149,7 +193,7 @@ function loadAdapterContext(entry: ReturnType<typeof entryFor>) {
     }
   }
   if (entry.adapter === 'manual') {
-    const manualPath = resolve(MANUAL_CSV_DIR, `${entry.key}.csv`);
+    const manualPath = manualCsvPath(entry.key);
     if (existsSync(manualPath)) {
       ctx.manualCsvText = readFileSync(manualPath, 'utf-8');
     }
@@ -203,29 +247,20 @@ async function ingestState(stateKey: StateKey, apiKey: string): Promise<void> {
   console.log(`\n[5/8] Fetching facilities via "${entry.adapter}" adapter...`);
   const adapterCtx = loadAdapterContext(entry);
 
-  // For MA in download mode without the DPH file, surface the same actionable
-  // error that prior MA-hardcoded ingest emitted, unless BEACON_ALLOW_NPI_ONLY=1.
-  if (
-    entry.adapter === 'download' &&
-    stateKey === 'ma' &&
-    adapterCtx.dphExcel == null &&
-    process.env['BEACON_ALLOW_NPI_ONLY'] !== '1'
-  ) {
+  // A licensure-backed state without its list would silently ship as NPI-only.
+  // Fail loudly instead, unless BEACON_ALLOW_NPI_ONLY=1.
+  const missingSource = missingLicensureSourceError(entry, adapterCtx);
+  if (missingSource && process.env['BEACON_ALLOW_NPI_ONLY'] !== '1') {
     console.error(
-      `\n[5/8] ERROR: DPH Excel not found at ${DPH_EXCEL_PATH}\n` +
+      `\n[5/8] ERROR: ${missingSource}\n` +
         `\n` +
-        `  The NPI Registry does not publish licensed capacity. Without the DPH list,\n` +
-        `  every facility's capacity will be 0 and the site feasibility calculator will\n` +
-        `  be meaningless.\n` +
-        `\n` +
-        `  Download "Adult Day Health" facilities from:\n` +
-        `    https://www.mass.gov/info-details/find-information-about-licensed-or-certified-health-care-facilities\n` +
-        `  and save the Excel file to:\n` +
-        `    ${DPH_EXCEL_PATH}\n` +
+        `  The NPI Registry does not publish licensed capacity or an authoritative\n` +
+        `  facility list. Without the state list, every facility's capacity will be 0\n` +
+        `  and the site feasibility calculator will be meaningless.\n` +
         `\n` +
         `  To proceed NPI-only anyway (not recommended), rerun with BEACON_ALLOW_NPI_ONLY=1.\n`,
     );
-    throw new Error('DPH Excel missing for MA download adapter');
+    throw new Error(`Licensure source missing for ${stateKey.toUpperCase()} ${entry.adapter} adapter`);
   }
 
   const adapterResult = await runFacilityAdapter(entry, adapterCtx);
@@ -297,6 +332,7 @@ async function main() {
 
   const states = parseStateArg();
   console.log(`States to ingest: ${states.map((s) => s.toUpperCase()).join(', ')}`);
+  for (const warning of disabledStateWarnings(states)) console.warn(warning);
 
   enableGeocodeCache(GEOCODE_CACHE_PATH);
 

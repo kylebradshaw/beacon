@@ -247,6 +247,52 @@ describe('runFacilityAdapter — manual', () => {
     expect(dphSrc?.ok).toBe(false);
     expect(dphSrc?.note).toMatch(/missing required columns/i);
   });
+
+  it('parses double-quoted fields that contain commas and escaped quotes', async () => {
+    const csv =
+      'name,address,city,state,zip,capacity\n' +
+      '"Universal Industries, Inc.",1421 S Roselle Rd,Roselle,IL,60193,25\n' +
+      '"The ""Sunrise"" Center","515 S Wheaton Ave, Suite 2",Wheaton,IL,60187,30\n';
+    const result = await runFacilityAdapter(adapterEntry('manual'), asContext({ manualCsvText: csv }));
+    const dph = result.facilities.filter((f) => f.source === 'dph');
+
+    expect(dph.map((f) => f.name)).toEqual(['Universal Industries, Inc.', 'The "Sunrise" Center']);
+    expect(dph[0]).toMatchObject({ address: '1421 S Roselle Rd', city: 'Roselle', state: 'IL', zip: '60193', capacity: 25 });
+    expect(dph[1]).toMatchObject({ address: '515 S Wheaton Ave, Suite 2', city: 'Wheaton', capacity: 30 });
+  });
+
+  it('warns when manual rows have no capacity', async () => {
+    const csv =
+      'name,address,city,state,zip,capacity\n' +
+      'Blank Cap ADC,1 Main St,Roselle,IL,60193,\n' +
+      'Known Cap ADC,2 Main St,Roselle,IL,60193,40\n';
+    const result = await runFacilityAdapter(adapterEntry('manual'), asContext({ manualCsvText: csv }));
+
+    expect(result.dataQuality.tier).toBe('full');
+    expect(result.dataQuality.warnings).toContain(
+      'dph: 1 of 2 licensed facilities have no published capacity; feasibility math treats them as 0',
+    );
+  });
+
+  it('warns when manual rows cannot be geocoded', async () => {
+    const csv =
+      'name,address,city,state,zip,capacity\n' +
+      'Lost ADC,999 Nowhere Rd,Roselle,IL,60193,10\n' +
+      'Found ADC,1 Main St,Roselle,IL,60193,10\n';
+    const result = await runFacilityAdapter(
+      adapterEntry('manual'),
+      asContext({ manualCsvText: csv, fetchFn: makeMockFetch({ geocodeFailUrls: ['Nowhere'] }) }),
+    );
+
+    expect(result.facilities.some((f) => f.name === 'Lost ADC')).toBe(false);
+    expect(result.dataQuality.warnings).toContain('dph: 1 of 2 manual CSV rows could not be geocoded and were skipped');
+  });
+
+  it('adds no manual-list warnings when every row geocodes with capacity', async () => {
+    const csv = 'name,address,city,state,zip,capacity\nManual ADC,1 Main St,Sacramento,CA,95814,40\n';
+    const result = await runFacilityAdapter(adapterEntry('manual'), asContext({ manualCsvText: csv }));
+    expect(result.dataQuality.warnings.filter((w) => w.startsWith('dph:'))).toEqual([]);
+  });
 });
 
 describe('runFacilityAdapter — scrape (stub)', () => {

@@ -37,6 +37,30 @@ describe('FacilityDetailComponent', () => {
     expect(component.npiUrl).toBe('https://npiregistry.cms.hhs.gov/provider-view/1234567890');
   });
 
+  it('search and maps links use the facility state', () => {
+    component.facility = {
+      ...MOCK_FACILITY,
+      name: 'ESSE Adult Day Care Center',
+      address: '515 S Wheaton Ave',
+      city: 'Wheaton',
+      zip: '60187',
+      state: 'IL',
+    };
+    expect(decodeURIComponent(component.searchUrl)).toBe(
+      'https://www.google.com/search?q=ESSE Adult Day Care Center Wheaton, IL',
+    );
+    expect(decodeURIComponent(component.mapsUrl)).toBe(
+      'https://www.google.com/maps/search/?api=1&query=515 S Wheaton Ave, Wheaton, IL 60187',
+    );
+  });
+
+  it('search and maps links omit the state when it is unknown', () => {
+    expect(decodeURIComponent(component.searchUrl)).toBe('https://www.google.com/search?q=Test Adult Day Health Boston');
+    expect(decodeURIComponent(component.mapsUrl)).toBe(
+      'https://www.google.com/maps/search/?api=1&query=123 Main St, Boston 02101',
+    );
+  });
+
   it('should render with overlay card data-slot', () => {
     const el: HTMLElement = fixture.nativeElement;
     const card = el.querySelector('[data-slot="overlay-card"]');
