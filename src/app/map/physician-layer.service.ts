@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { Feature, FeatureCollection, Point } from 'geojson';
-import { LOADED_STATE_KEYS, STATE_REGISTRY, type StateKey } from '../state-registry';
+import { LOADED_STATE_KEYS, STATE_REGISTRY, isStateLoaded, type StateKey } from '../state-registry';
 
 export type GeriatricTaxonomy = '207QG0300X' | '363LG0600X' | '364SG0600X';
 
@@ -121,7 +121,7 @@ export class PhysicianLayerService {
     if (existing) return existing;
 
     const entry = STATE_REGISTRY[key];
-    if (!entry?.hasArtifacts) {
+    if (!isStateLoaded(key)) {
       const noop = Promise.resolve();
       this.loadStatePromises.set(key, noop);
       return noop;

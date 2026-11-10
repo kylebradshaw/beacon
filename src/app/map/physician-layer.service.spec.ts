@@ -51,22 +51,17 @@ const MA_PHYSICIANS: FeatureCollection<Point, PhysicianFeatureProperties> = {
   ],
 };
 
-const TN_PHYSICIANS: FeatureCollection<Point, PhysicianFeatureProperties> = {
-  type: 'FeatureCollection',
-  features: [
-    makeFeature('2000000001', 35.24, -85.84),
-  ],
-};
-
 const OH_PHYSICIANS: FeatureCollection<Point, PhysicianFeatureProperties> = {
   type: 'FeatureCollection',
-  features: [],
+  features: [
+    makeFeature('2000000001', 39.96, -83.0),
+  ],
 };
 
 function flushRequests(httpTesting: HttpTestingController) {
   httpTesting.expectOne('/assets/data/ma-physicians.geojson').flush(MA_PHYSICIANS);
   httpTesting.expectOne('/assets/data/oh-physicians.geojson').flush(OH_PHYSICIANS);
-  httpTesting.expectOne('/assets/data/tn-physicians.geojson').flush(TN_PHYSICIANS);
+  httpTesting.expectOne('/assets/data/il-physicians.geojson').flush({ type: 'FeatureCollection', features: [] });
 }
 
 describe('PhysicianLayerService', () => {
@@ -130,7 +125,7 @@ describe('PhysicianLayerService', () => {
     const result = service.findWithinRadius(CENTROID, 5);
 
     // Features 1, 2, 3, 4 are within 5 mi; feature 5 (~9.7 mi N) is not.
-    // TN feature is ~1000 mi away.
+    // OH feature is ~640 mi away.
     expect(result).toHaveLength(4);
     for (const r of result) {
       expect(r.properties.distanceMiles).toBeGreaterThanOrEqual(0);
@@ -200,7 +195,6 @@ describe('PhysicianLayerService', () => {
 
     await service.loadState('ma');
     await service.loadState('oh');
-    await service.loadState('tn');
     // No flush — would throw on unexpected request
   });
 });

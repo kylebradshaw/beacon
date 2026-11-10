@@ -5,7 +5,7 @@ import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import type { Feature, FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 import centroid from '@turf/centroid';
 import type { TractProperties } from './tract-detail';
-import { LOADED_STATE_KEYS, STATE_REGISTRY, type StateKey } from '../state-registry';
+import { LOADED_STATE_KEYS, STATE_REGISTRY, isStateLoaded, type StateKey } from '../state-registry';
 import type { LayerMode } from '../filters/filter.types';
 
 const SOURCE_ID = 'all-tracts';
@@ -276,7 +276,7 @@ export class PopulationLayerService {
     if (existing) return existing;
 
     const entry = STATE_REGISTRY[key];
-    if (!entry?.hasArtifacts) {
+    if (!isStateLoaded(key)) {
       const noop = Promise.resolve();
       this.loadStatePromises.set(key, noop);
       return noop;

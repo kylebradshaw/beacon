@@ -8,10 +8,11 @@ import { Subject, of } from 'rxjs';
 import { DataQualityService } from './data-quality.service';
 import type { DataQuality } from './data-quality.helpers';
 import { STATE_REGISTRY } from '../state-registry';
+import { BEACON_CONFIG } from '../beacon.config';
 
 const NON_LOADED_KEY = 'fl' as const;
 
-function makeManifest(state: 'ma' | 'tn'): DataQuality {
+function makeManifest(state: 'ma' | 'oh'): DataQuality {
   if (state === 'ma') {
     return {
       state: 'ma',
@@ -26,7 +27,7 @@ function makeManifest(state: 'ma' | 'tn'): DataQuality {
     };
   }
   return {
-    state: 'tn',
+    state: 'oh',
     adapter: 'npiOnly',
     tier: 'npi-only',
     sources: [{ kind: 'npi', ok: true, count: 56 }],
@@ -55,6 +56,17 @@ describe('DataQualityService.loadState', () => {
     expect(service.get(NON_LOADED_KEY)).toBeNull();
   });
 
+  it('is a no-op for a state disabled in BEACON_CONFIG (TN)', async () => {
+    expect(BEACON_CONFIG.states.disabled).toContain('tn');
+    const http = makeHttpStub(() => makeManifest('oh'));
+    const service = new DataQualityService(http as never);
+
+    await service.loadState('tn');
+
+    expect(http.get).not.toHaveBeenCalled();
+    expect(service.get('tn')).toBeNull();
+  });
+
   it('is idempotent: repeat calls do not re-fetch', async () => {
     const http = makeHttpStub(() => makeManifest('ma'));
     const service = new DataQualityService(http as never);
@@ -73,7 +85,7 @@ describe('DataQualityService.loadState', () => {
     const http = makeHttpStub((url: string) =>
       url.endsWith(STATE_REGISTRY['ma'].dataQualityFile)
         ? makeManifest('ma')
-        : makeManifest('tn'),
+        : makeManifest('oh'),
     );
     const service = new DataQualityService(http as never);
 
@@ -89,15 +101,15 @@ describe('DataQualityService.loadState', () => {
     const http = makeHttpStub((url: string) =>
       url.endsWith(STATE_REGISTRY['ma'].dataQualityFile)
         ? makeManifest('ma')
-        : makeManifest('tn'),
+        : makeManifest('oh'),
     );
     const service = new DataQualityService(http as never);
 
     await service.loadState('ma');
-    await service.loadState('tn');
+    await service.loadState('oh');
 
     expect(service.get('ma')?.tier).toBe('full');
-    expect(service.get('tn')?.tier).toBe('npi-only');
+    expect(service.get('oh')?.tier).toBe('npi-only');
   });
 
   it('shares an in-flight fetch between concurrent callers', async () => {

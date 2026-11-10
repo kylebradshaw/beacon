@@ -3,9 +3,11 @@ import {
   STATE_REGISTRY,
   ALL_STATE_KEYS,
   LOADED_STATE_KEYS,
+  loadedStateKeys,
   type StateEntry,
   type StateKey,
 } from '../state-registry';
+import { BEACON_CONFIG } from '../../src/app/beacon.config';
 
 describe('StateRegistry', () => {
   it('contains all 50 states + DC', () => {
@@ -18,14 +20,19 @@ describe('StateRegistry', () => {
     expect(ALL_STATE_KEYS).toContain('ak');
   });
 
-  it('LOADED_STATE_KEYS lists only states with hasArtifacts=true (currently MA + OH + TN)', () => {
+  it('LOADED_STATE_KEYS lists states with hasArtifacts=true that are not disabled (currently IL + MA + OH)', () => {
+    expect(LOADED_STATE_KEYS).toContain('il');
     expect(LOADED_STATE_KEYS).toContain('ma');
     expect(LOADED_STATE_KEYS).toContain('oh');
-    expect(LOADED_STATE_KEYS).toContain('tn');
+    expect(LOADED_STATE_KEYS).not.toContain('tn');
     expect(LOADED_STATE_KEYS).toHaveLength(3);
     for (const k of LOADED_STATE_KEYS) {
       expect(STATE_REGISTRY[k].hasArtifacts).toBe(true);
     }
+  });
+
+  it('LOADED_STATE_KEYS derives from BEACON_CONFIG.states.disabled', () => {
+    expect(LOADED_STATE_KEYS).toEqual(loadedStateKeys(STATE_REGISTRY, BEACON_CONFIG.states.disabled));
   });
 
   it('MA has correct FIPS, NPI state, and download adapter', () => {
@@ -110,5 +117,24 @@ describe('StateRegistry', () => {
     // future Phase 4 work routes facility-source through this field.
     const e: StateEntry = STATE_REGISTRY.ma;
     expect(e.adapter).toBeDefined();
+  });
+});
+
+describe('loadedStateKeys', () => {
+  it('excludes disabled keys even when their artifacts are published', () => {
+    expect(loadedStateKeys(STATE_REGISTRY, ['tn'])).toEqual(['il', 'ma', 'oh']);
+  });
+
+  it('includes TN when the disabled list is empty', () => {
+    expect(loadedStateKeys(STATE_REGISTRY, [])).toEqual(['il', 'ma', 'oh', 'tn']);
+  });
+
+  it('keeps states with hasArtifacts=false excluded', () => {
+    const keys = loadedStateKeys(STATE_REGISTRY, []);
+    expect(keys).not.toContain('fl');
+    expect(keys).not.toContain('ny');
+    for (const k of keys) {
+      expect(STATE_REGISTRY[k].hasArtifacts).toBe(true);
+    }
   });
 });

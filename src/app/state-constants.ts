@@ -49,6 +49,15 @@ export const STATE_CONSTANTS: Partial<Record<StateKey, StateConstants>> = {
     complexCareStaffRatio: 4,
     source: 'MassHealth ADH program rate; 105 CMR 158.045 (space); 105 CMR 158.032 (staffing)',
   },
+  il: {
+    medicaidDailyRate: 125.92,
+    spaceSqftPerParticipant: 40,
+    basicCareStaffRatio: 7,
+    complexCareStaffRatio: 7,
+    source:
+      'IDoA Community Care Program fee schedule eff. 2026-01-01: $16.84/hr adult day service (S5100) x 6 h assumed + 2 x $12.44 transport (T2003); ' +
+      '89 Ill. Adm. Code 240.1550(b)(2) (space); 240.1555(c) sliding staff table approximated as its 1:7 marginal rate (staffing)',
+  },
 };
 
 export interface ResolvedStateConstants {

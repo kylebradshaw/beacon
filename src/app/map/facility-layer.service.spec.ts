@@ -102,7 +102,7 @@ describe('FacilityLayerService', () => {
   function flushFacilityRequests() {
     httpTesting.expectOne('/assets/data/ma-facilities.geojson').flush(MOCK_GEOJSON);
     httpTesting.expectOne('/assets/data/oh-facilities.geojson').flush({ type: 'FeatureCollection', features: [] });
-    httpTesting.expectOne('/assets/data/tn-facilities.geojson').flush({ type: 'FeatureCollection', features: [] });
+    httpTesting.expectOne('/assets/data/il-facilities.geojson').flush({ type: 'FeatureCollection', features: [] });
   }
 
   it('should add two point layers (ADC + HH) and radius layers', async () => {
@@ -124,6 +124,19 @@ describe('FacilityLayerService', () => {
     expect(layerIds).toContain(FACILITY_RADIUS_LINE_LAYER_ID);
 
     expect(service.isLoaded()).toBe(true);
+  });
+
+  it('stamps each loaded feature with its state code', async () => {
+    const mockMap = createMockMap();
+    const promise = service.addToMap(mockMap as any);
+    flushFacilityRequests();
+    await promise;
+
+    const addSourceCall = (mockMap.addSource.mock.calls as any[][]).find((c) => c[0] === FACILITY_SOURCE_ID);
+    const features = addSourceCall?.[1].data.features as { properties: { state?: string } }[];
+    expect(features.length).toBeGreaterThan(0);
+    expect(features.every((f) => f.properties.state === 'MA')).toBe(true);
+    expect(MOCK_GEOJSON.features[0].properties).not.toHaveProperty('state');
   });
 
   it('FACILITY_POINTS_LAYER_ID is an alias for ADC layer', () => {

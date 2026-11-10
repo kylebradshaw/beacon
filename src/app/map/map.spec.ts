@@ -249,9 +249,9 @@ describe('MapComponent', () => {
     await mapHandlers['load'][0]();
 
     mockDQ.loadState.mockClear();
-    mockActiveState.activeState.set('tn');
+    mockActiveState.activeState.set('oh');
     fixture.detectChanges();
 
-    expect(mockDQ.loadState).toHaveBeenCalledWith('tn');
+    expect(mockDQ.loadState).toHaveBeenCalledWith('oh');
   });
 });

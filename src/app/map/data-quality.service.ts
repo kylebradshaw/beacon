@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { STATE_REGISTRY, type StateKey } from '../state-registry';
+import { STATE_REGISTRY, isStateLoaded, type StateKey } from '../state-registry';
 import type { DataQuality } from './data-quality.helpers';
 
 /**
@@ -10,8 +10,9 @@ import type { DataQuality } from './data-quality.helpers';
  * state effect in MapComponent can drive all four uniformly.
  *
  * Idempotent: repeat calls for the same key return the same promise. States
- * without published artifacts (`hasArtifacts: false`) are a no-op so the
- * picker/detector wiring can fire freely without 404ing.
+ * outside `LOADED_STATE_KEYS` (no published artifacts, or disabled in
+ * `BEACON_CONFIG`) are a no-op so the picker/detector wiring can fire freely
+ * without 404ing.
  *
  * The `byState` signal updates whenever a new state's manifest lands in the
  * cache, so any consumer (legend, facility detail) can compute its own
@@ -38,7 +39,7 @@ export class DataQualityService {
     if (existing) return existing;
 
     const entry = STATE_REGISTRY[key];
-    if (!entry?.hasArtifacts) {
+    if (!isStateLoaded(key)) {
       const noop = Promise.resolve();
       this.loadStatePromises.set(key, noop);
       return noop;

@@ -2,12 +2,12 @@
  * Phase 6 — PMTiles tract build step.
  *
  * Consumes per-state tract GeoJSON from src/assets/data/<key>-tracts.geojson
- * and emits a single PMTiles archive. With no flag, every state whose tract
- * file exists on disk is included — the tile build follows what was actually
- * ingested, not the registry's `hasArtifacts` flag (that flag controls
- * frontend loading, not tile coverage). Tract scoring properties (population,
- * score, demographic breakdowns) bake into tile feature attributes at
- * tile-build time — re-scoring requires a re-tile.
+ * and emits a single PMTiles archive. With no flag, every loaded state
+ * (`LOADED_STATE_KEYS`: published artifacts and not disabled in
+ * `BEACON_CONFIG.states.disabled`) whose tract file exists on disk is
+ * included. Tract scoring properties (population, score, demographic
+ * breakdowns) bake into tile feature attributes at tile-build time —
+ * re-scoring requires a re-tile.
  *
  * Prerequisites (system binaries, NOT installed by pnpm):
  *   - tippecanoe   (brew install tippecanoe)
@@ -18,7 +18,7 @@
  *
  * Invoke:
  *   pnpm tsx scripts/build-tiles.ts
- *   pnpm tsx scripts/build-tiles.ts --states ma,tn   # subset
+ *   pnpm tsx scripts/build-tiles.ts --states ma,oh   # subset
  *
  * The single-archive shape is intentional: capping first-paint payload
  * regardless of state count is the architectural unlock. Per-state tile
@@ -29,7 +29,7 @@ import { existsSync, mkdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_STATE_KEYS, STATE_REGISTRY, type StateKey } from './state-registry';
+import { LOADED_STATE_KEYS, STATE_REGISTRY, type StateKey } from './state-registry';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -48,11 +48,10 @@ interface BuildOptions {
 }
 
 /**
- * With no `--states` flag, default to every state whose tract GeoJSON exists
- * on disk. The tile build is a function of what was actually ingested, not of
- * the `hasArtifacts` registry flag (which is a frontend concern — whether the
- * UI should try to load a state). Coupling the two caused tiles to silently
- * cover only MA+TN even after other states were ingested.
+ * With no `--states` flag, default to every loaded state whose tract GeoJSON
+ * exists on disk, so a state switched off in `BEACON_CONFIG.states.disabled`
+ * drops out of the tiles while its artifacts stay on disk. An explicit
+ * `--states` flag wins.
  */
 export function parseStateArg(
   argv: readonly string[] = process.argv,
@@ -60,7 +59,7 @@ export function parseStateArg(
 ): StateKey[] {
   const idx = argv.indexOf('--states');
   if (idx === -1 || idx + 1 >= argv.length) {
-    return ALL_STATE_KEYS.filter((k) =>
+    return LOADED_STATE_KEYS.filter((k) =>
       existsSync(resolve(sourceDir, STATE_REGISTRY[k].tractFile)),
     );
   }

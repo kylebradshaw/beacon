@@ -96,12 +96,15 @@ async function manualAdapter(
   const sources: SourceResult[] = [];
   const facilities: FacilityData[] = [];
 
+  const warnings: string[] = [];
+
   if (ctx.manualCsvText) {
     try {
       const records = parseManualLicensureCsv(ctx.manualCsvText, entry.npiState);
       const geocoded = await geocodeManualRecords(records, ctx.fetchFn);
       facilities.push(...geocoded);
       sources.push({ kind: 'dph', ok: true, count: geocoded.length });
+      warnings.push(...manualListWarnings(records.length, geocoded));
     } catch (err) {
       sources.push({
         kind: 'dph',
@@ -128,9 +131,25 @@ async function manualAdapter(
       state: entry.key as StateKey,
       adapter: entry.adapter,
       sources,
+      warnings,
       now: ctx.now,
     }),
   };
+}
+
+function manualListWarnings(rowCount: number, geocoded: FacilityData[]): string[] {
+  const warnings: string[] = [];
+  const skipped = rowCount - geocoded.length;
+  if (skipped > 0) {
+    warnings.push(`dph: ${skipped} of ${rowCount} manual CSV rows could not be geocoded and were skipped`);
+  }
+  const noCapacity = geocoded.filter((f) => f.capacity === 0).length;
+  if (noCapacity > 0) {
+    warnings.push(
+      `dph: ${noCapacity} of ${geocoded.length} licensed facilities have no published capacity; feasibility math treats them as 0`,
+    );
+  }
+  return warnings;
 }
 
 async function scrapeAdapter(
@@ -256,6 +275,8 @@ async function appendCmsHomeHealth(
  * Manual CSV expected columns (one row per licensed facility):
  *   name, address, city, state, zip, capacity
  * Header row required. Field order via column name match. Missing capacity → 0.
+ * Fields may be double-quoted (RFC 4180, single line) so names like
+ * "Universal Industries, Inc." survive; `""` inside quotes is a literal quote.
  *
  * Kept deliberately small — Phase 8's adapter onboarding harness can extend
  * the format as new states ship through manual ingest.
@@ -269,11 +290,39 @@ interface RawManualRow {
   capacity: number;
 }
 
+function splitCsvLine(line: string): string[] {
+  const cols: string[] = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        quoted = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      quoted = true;
+    } else if (ch === ',') {
+      cols.push(field.trim());
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+  cols.push(field.trim());
+  return cols;
+}
+
 function parseManualLicensureCsv(csv: string, fallbackState: string): RawManualRow[] {
   const lines = csv.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
   if (lines.length < 2) return [];
 
-  const headers = lines[0].split(',').map((h) => h.trim().toLowerCase());
+  const headers = splitCsvLine(lines[0]).map((h) => h.toLowerCase());
   const idx = (col: string): number => headers.indexOf(col);
   const iName = idx('name');
   const iAddress = idx('address');
@@ -290,7 +339,7 @@ function parseManualLicensureCsv(csv: string, fallbackState: string): RawManualR
 
   const out: RawManualRow[] = [];
   for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(',').map((c) => c.trim());
+    const cols = splitCsvLine(lines[i]);
     const name = cols[iName] ?? '';
     const address = cols[iAddress] ?? '';
     const city = cols[iCity] ?? '';

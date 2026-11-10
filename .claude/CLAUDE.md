@@ -15,6 +15,13 @@ The client recently acquired Golden Way in Waltham (30 beds, capacity for 60). T
 - **MA space requirement:** 50 sq ft per participant (105 CMR 158.045)
 - **MA staffing ratio:** 1:6 basic care, 1:4 complex care (105 CMR 158.032)
 
+## Runtime switches
+
+`src/app/beacon.config.ts` is the one place to turn data points on or off. It has no Angular imports, so the app (through `BEACON_CONFIG_TOKEN` in `src/app/beacon-config.token.ts`) and the e2e specs both read it. Tests override the token instead of editing the file.
+
+- `dataPoints.ethnicity` (off): the Race / Ethnicity filter, its choropleth, and its legend title. The `race_*` tract properties are still ingested.
+- `states.disabled` (`['tn']`): states treated as unloaded even when their artifacts exist. `loadedStateKeys()` in both registries applies it, so `LOADED_STATE_KEYS`, the lazy per-state loaders (`isStateLoaded`), `build-tiles`, and `build-manifest` all honor it. Remove a key, then run `build:manifest` and `build:tiles`, to bring a state back without re-ingesting. See `.claude/plan/illinois-parity-and-tn-toggle.md`.
+
 ## Planned Architecture
 
 **Status:** Pre-code — planning documents exist in `.claude/plan/`.

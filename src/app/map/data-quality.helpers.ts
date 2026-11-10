@@ -61,6 +61,23 @@ export function tierExplanation(tier: FacilityTier): string {
 }
 
 /**
+ * Matches the manual ingest adapter's warning when a state licensure list
+ * carries no capacity (scripts/facility-fetcher-adapter.ts, manualListWarnings).
+ */
+const NO_CAPACITY_WARNING = 'have no published capacity';
+
+/**
+ * Tier explanation for a specific state. A `full` state whose licensure list
+ * has no capacity (for example IL) must not claim capacity is trustworthy.
+ */
+export function dataQualityExplanation(dq: Pick<DataQuality, 'tier' | 'warnings'>): string {
+  if (dq.tier === 'full' && dq.warnings.some((w) => w.includes(NO_CAPACITY_WARNING))) {
+    return 'State licensure list and NPI Registry both available, but the state list does not publish capacity. Treat capacity as unknown.';
+  }
+  return tierExplanation(dq.tier);
+}
+
+/**
  * CSS class suffix for the tier badge. Caller composes
  * `tier-badge tier-${badgeVariant(tier)}` to apply tier-specific styling.
  */

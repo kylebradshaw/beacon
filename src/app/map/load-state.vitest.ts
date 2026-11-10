@@ -5,6 +5,7 @@
  * is the one the picker + active-state-detector wiring depends on:
  *   - loadState(key) is idempotent across repeat calls
  *   - loadState(key) is a no-op for states with hasArtifacts: false
+ *   - loadState(key) is a no-op for states in BEACON_CONFIG.states.disabled
  *   - loadState(key) for an already-bootstrapped state does not re-fetch
  *   - the fetched data lands in the per-state cache
  */
@@ -20,6 +21,7 @@ import {
   type PhysicianFeatureProperties,
 } from './physician-layer.service';
 import { LOADED_STATE_KEYS, STATE_REGISTRY } from '../state-registry';
+import { BEACON_CONFIG } from '../beacon.config';
 
 function emptyTracts(): FeatureCollection {
   return { type: 'FeatureCollection', features: [] };
@@ -146,13 +148,13 @@ describe('FacilityLayerService.loadState', () => {
     const http = makeHttpStub(() => emptyFacilities());
     const service = new FacilityLayerService(http as never);
 
-    await service.loadState('tn');
-    await service.loadState('tn');
+    await service.loadState('oh');
+    await service.loadState('oh');
 
-    const tnHits = http.get.mock.calls.filter((c) =>
-      String(c[0]).endsWith(STATE_REGISTRY['tn'].facilityFile),
+    const ohHits = http.get.mock.calls.filter((c) =>
+      String(c[0]).endsWith(STATE_REGISTRY['oh'].facilityFile),
     );
-    expect(tnHits.length).toBe(1);
+    expect(ohHits.length).toBe(1);
   });
 
   it('does not re-fetch a state that addToMap already bootstrapped', async () => {
@@ -199,7 +201,7 @@ describe('PopulationLayerService.addToMap seedKeys', () => {
     expect(http.get).not.toHaveBeenCalled();
   });
 
-  it('with seed=["ma"] fetches only ma, not tn', async () => {
+  it('with seed=["ma"] fetches only ma, not oh', async () => {
     const http = makeHttpStub(() => emptyTracts());
     const service = new PopulationLayerService(http as never);
 
@@ -207,7 +209,7 @@ describe('PopulationLayerService.addToMap seedKeys', () => {
 
     const urls = http.get.mock.calls.map((c) => String(c[0]));
     expect(urls.some((u) => u.endsWith(STATE_REGISTRY['ma'].tractFile))).toBe(true);
-    expect(urls.some((u) => u.endsWith(STATE_REGISTRY['tn'].tractFile))).toBe(false);
+    expect(urls.some((u) => u.endsWith(STATE_REGISTRY['oh'].tractFile))).toBe(false);
   });
 
   it('post-bootstrap loadState for an unseeded LOADED state fires exactly one fetch', async () => {
@@ -217,19 +219,19 @@ describe('PopulationLayerService.addToMap seedKeys', () => {
     await service.addToMap(fakeMap() as never, ['ma']);
     expect(http.get.mock.calls.length).toBe(1);
 
-    // tn was NOT in the seed; lazy-loading it via loadState should fetch once.
-    await service.loadState('tn');
-    const tnHits = http.get.mock.calls.filter((c) =>
-      String(c[0]).endsWith(STATE_REGISTRY['tn'].tractFile),
+    // oh was NOT in the seed; lazy-loading it via loadState should fetch once.
+    await service.loadState('oh');
+    const ohHits = http.get.mock.calls.filter((c) =>
+      String(c[0]).endsWith(STATE_REGISTRY['oh'].tractFile),
     );
-    expect(tnHits.length).toBe(1);
+    expect(ohHits.length).toBe(1);
 
-    // And re-calling loadState('tn') is still idempotent.
-    await service.loadState('tn');
-    const tnHitsAfter = http.get.mock.calls.filter((c) =>
-      String(c[0]).endsWith(STATE_REGISTRY['tn'].tractFile),
+    // And re-calling loadState('oh') is still idempotent.
+    await service.loadState('oh');
+    const ohHitsAfter = http.get.mock.calls.filter((c) =>
+      String(c[0]).endsWith(STATE_REGISTRY['oh'].tractFile),
     );
-    expect(tnHitsAfter.length).toBe(1);
+    expect(ohHitsAfter.length).toBe(1);
   });
 });
 
@@ -253,14 +255,14 @@ describe('FacilityLayerService.addToMap seedKeys', () => {
     expect(http.get).not.toHaveBeenCalled();
   });
 
-  it('with seed=["tn"] fetches only tn, not ma', async () => {
+  it('with seed=["oh"] fetches only oh, not ma', async () => {
     const http = makeHttpStub(() => emptyFacilities());
     const service = new FacilityLayerService(http as never);
 
-    await service.addToMap(fakeMap() as never, ['tn']);
+    await service.addToMap(fakeMap() as never, ['oh']);
 
     const urls = http.get.mock.calls.map((c) => String(c[0]));
-    expect(urls.some((u) => u.endsWith(STATE_REGISTRY['tn'].facilityFile))).toBe(true);
+    expect(urls.some((u) => u.endsWith(STATE_REGISTRY['oh'].facilityFile))).toBe(true);
     expect(urls.some((u) => u.endsWith(STATE_REGISTRY['ma'].facilityFile))).toBe(false);
   });
 
@@ -293,15 +295,15 @@ describe('PhysicianLayerService.load seedKeys', () => {
     expect(http.get.mock.calls.length).toBe(1);
 
     // A second load() with a different seed must NOT re-bootstrap; the
-    // load promise is one-shot. Lazy-loading 'tn' is the post-bootstrap path.
-    await service.load(['tn']);
+    // load promise is one-shot. Lazy-loading 'oh' is the post-bootstrap path.
+    await service.load(['oh']);
     expect(http.get.mock.calls.length).toBe(1);
 
-    await service.loadState('tn');
-    const tnHits = http.get.mock.calls.filter((c) =>
-      String(c[0]).endsWith(STATE_REGISTRY['tn'].physicianFile),
+    await service.loadState('oh');
+    const ohHits = http.get.mock.calls.filter((c) =>
+      String(c[0]).endsWith(STATE_REGISTRY['oh'].physicianFile),
     );
-    expect(tnHits.length).toBe(1);
+    expect(ohHits.length).toBe(1);
   });
 });
 
@@ -359,5 +361,57 @@ describe('PhysicianLayerService.loadState', () => {
 
     await Promise.all([a, b]);
     expect(http.get).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('states disabled in BEACON_CONFIG', () => {
+  const DISABLED_KEY = 'tn' as const;
+
+  beforeAll(() => {
+    expect(STATE_REGISTRY[DISABLED_KEY].hasArtifacts).toBe(true);
+    expect(BEACON_CONFIG.states.disabled).toContain(DISABLED_KEY);
+  });
+
+  it('PopulationLayerService.loadState fires no http for a disabled state', async () => {
+    const http = makeHttpStub(() => emptyTracts());
+    const service = new PopulationLayerService(http as never);
+
+    await service.loadState(DISABLED_KEY);
+
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
+  it('FacilityLayerService.loadState fires no http for a disabled state', async () => {
+    const http = makeHttpStub(() => emptyFacilities());
+    const service = new FacilityLayerService(http as never);
+
+    await service.loadState(DISABLED_KEY);
+
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
+  it('FacilityLayerService.addToMap with a disabled seed fires no http', async () => {
+    const http = makeHttpStub(() => emptyFacilities());
+    const service = new FacilityLayerService(http as never);
+    const fakeMap = {
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+      on: vi.fn(),
+      getCanvas: vi.fn().mockReturnValue({ style: {} }),
+      getSource: vi.fn().mockReturnValue({ setData: vi.fn() }),
+    };
+
+    await service.addToMap(fakeMap as never, [DISABLED_KEY]);
+
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
+  it('PhysicianLayerService.loadState fires no http for a disabled state', async () => {
+    const http = makeHttpStub(() => emptyPhysicians());
+    const service = new PhysicianLayerService(http as never);
+
+    await service.loadState(DISABLED_KEY);
+
+    expect(http.get).not.toHaveBeenCalled();
   });
 });

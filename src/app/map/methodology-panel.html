@@ -52,7 +52,12 @@
         <h3>Per-State Provenance</h3>
         <ul class="source-list">
           <li><strong>Massachusetts:</strong> Disability from ACS B18101 (tract); utilization from CMS Geographic Variation PUF (county).</li>
-          <li><strong>Tennessee:</strong> Same federal sources — ACS B18101 (tract); CMS Geographic Variation PUF (county). No state-specific TennCare CHOICES data in this iteration.</li>
+          @if (illinoisLoaded) {
+            <li><strong>Illinois:</strong> Same federal sources: ACS B18101 (tract); CMS Geographic Variation PUF (county). Adult day sites from the Illinois Department on Aging provider search (Community Care Program providers); capacity is not published.</li>
+          }
+          @if (tennesseeLoaded) {
+            <li><strong>Tennessee:</strong> Same federal sources — ACS B18101 (tract); CMS Geographic Variation PUF (county). No state-specific TennCare CHOICES data in this iteration.</li>
+          }
         </ul>
       </section>
 
@@ -62,7 +67,9 @@
           <li>All figures are <strong>estimates</strong> with ±20–30% variance.</li>
           <li>"Receiving" counts formal paid home health services only.</li>
           <li>Family and unpaid caregivers are excluded.</li>
-          <li>TennCare CHOICES program is not separately counted.</li>
+          @if (tennesseeLoaded) {
+            <li>TennCare CHOICES program is not separately counted.</li>
+          }
           <li>County-level utilization rates are applied uniformly to all tracts within that county.</li>
           <li>Tracts missing B18101 data use the national disability rate ({{ nationalDisabilityRate | number:'1.2-2' }}) as fallback.</li>
         </ul>

@@ -101,10 +101,10 @@ Then load Beacon and confirm the tier badges render and tracts/facilities load.
 ### 6. Smoke workflow verification
 
 ```
-GitHub → Actions → Ingest smoke (2-state subset) → Run workflow
+GitHub → Actions → Ingest smoke (MA subset) → Run workflow
 ```
 
-This run is shorter (~5 min). It fails loud if MA or TN comes back as `unavailable` tier — your early warning when an upstream source has drifted. Once green, the daily schedule will keep the warning loop running.
+This run is shorter (~5 min). It fails loud if MA comes back as `unavailable` tier — your early warning when an upstream source has drifted. Once green, the daily schedule will keep the warning loop running.
 
 ### 7. Iteration: re-tile cadence
 
@@ -124,6 +124,6 @@ From `scaling-to-50-states-implementation.md` Phase 7:
 - [ ] Ingest runtime under ~15 minutes (target — measure on first run)
 - [x] Existing Azure Function password gate continues to gate access unchanged
 - [x] Local-subset CLI flag (`pnpm ingest --states ma,tn`) preserved
-- [x] CI smoke workflow runs ingest end-to-end against MA + TN on schedule
+- [x] CI smoke workflow runs ingest end-to-end against MA on schedule
 
 The infrastructure ships. The Azure-side configuration + the layer-service migration to `ManifestService.urlFor` are the user's next steps.

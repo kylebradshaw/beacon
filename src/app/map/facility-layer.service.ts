@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import type { FeatureCollection, Feature, Point } from 'geojson';
 import circle from '@turf/circle';
-import { LOADED_STATE_KEYS, STATE_REGISTRY, type StateKey } from '../state-registry';
+import { LOADED_STATE_KEYS, STATE_REGISTRY, isStateLoaded, type StateKey } from '../state-registry';
 
 export type ServiceType = 'adult-daycare' | 'home-health';
 
@@ -18,6 +18,8 @@ export interface FacilityProperties {
   serviceType?: ServiceType;
   npi?: string;
   phone?: string;
+  /** USPS code of the per-state file the feature was loaded from (stamped at load). */
+  state?: string;
   pop65plus_5mi: number;
   pop65plus_10mi: number;
   pop65plus_15mi: number;
@@ -274,7 +276,7 @@ export class FacilityLayerService {
     if (existing) return existing;
 
     const entry = STATE_REGISTRY[key];
-    if (!entry?.hasArtifacts) {
+    if (!isStateLoaded(key)) {
       const noop = Promise.resolve();
       this.loadStatePromises.set(key, noop);
       return noop;
@@ -285,7 +287,11 @@ export class FacilityLayerService {
         `/assets/data/${entry.facilityFile}`,
       ),
     ).then((collection) => {
-      this.loadedStateData.set(key, collection);
+      const state = key.toUpperCase();
+      this.loadedStateData.set(key, {
+        ...collection,
+        features: collection.features.map((f) => ({ ...f, properties: { ...f.properties, state } })),
+      });
     });
     this.loadStatePromises.set(key, promise);
     return promise;

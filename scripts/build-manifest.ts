@@ -21,7 +21,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_STATE_KEYS, STATE_REGISTRY, type StateKey } from './state-registry';
+import { ALL_STATE_KEYS, LOADED_STATE_KEYS, STATE_REGISTRY, type StateKey } from './state-registry';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -35,6 +35,7 @@ const DEFAULT_BASE_URL = '/assets/data';
 
 export interface StateManifestEntry {
   state: StateKey;
+  /** True when the state is in `LOADED_STATE_KEYS` (published and not disabled). */
   hasArtifacts: boolean;
   tier: 'full' | 'partial' | 'npi-only' | 'unavailable' | 'unknown';
   lastRefresh: string | null;
@@ -86,7 +87,7 @@ export function buildStateEntry(stateKey: StateKey, baseUrl: string): StateManif
   const dq = readDataQuality(stateKey);
   return {
     state: stateKey,
-    hasArtifacts: entry.hasArtifacts,
+    hasArtifacts: LOADED_STATE_KEYS.includes(stateKey),
     tier: dq.tier,
     lastRefresh: dq.lastRefresh,
     warnings: dq.warnings,

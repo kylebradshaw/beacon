@@ -13,8 +13,8 @@ import { DataQualityService } from './data-quality.service';
 import { STATE_REGISTRY, type StateKey } from '../state-registry';
 import {
   badgeVariant,
+  dataQualityExplanation,
   formatRelativeRefresh,
-  tierExplanation,
   tierLabel,
 } from './data-quality.helpers';
 
@@ -116,7 +116,7 @@ export class LegendComponent {
     if (mode !== 'population') {
       return LAYER_MODE_LABEL.get(mode) ?? mode;
     }
-    const races = Array.from(this.filters.races());
+    const races = this.filters.activeRaces();
     if (races.length > 1) {
       return `${races.length} race groups (combined)`;
     }
@@ -150,7 +150,7 @@ export class LegendComponent {
     return {
       tierVariant: badgeVariant(dq.tier),
       label: tierLabel(dq.tier),
-      explanation: tierExplanation(dq.tier),
+      explanation: dataQualityExplanation(dq),
       refresh: formatRelativeRefresh(dq.lastRefresh),
       warningCount: dq.warnings.length,
       warningsJoined: dq.warnings.join(' · '),

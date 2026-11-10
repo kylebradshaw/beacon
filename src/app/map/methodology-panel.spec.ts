@@ -72,15 +72,43 @@ describe('MethodologyPanelComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     const content = el.textContent;
     expect(content).toContain('Massachusetts');
-    expect(content).toContain('Tennessee');
   });
 
-  it('should render caveats section', () => {
+  it('should render the Illinois provenance bullet while IL is loaded', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(component.illinoisLoaded).toBe(true);
+    expect(el.textContent).toContain('Illinois:');
+    expect(el.textContent).toContain('Illinois Department on Aging');
+  });
+
+  it('should omit the Illinois provenance bullet when IL is not loaded', () => {
+    const ilFixture = TestBed.createComponent(MethodologyPanelComponent);
+    (ilFixture.componentInstance as { illinoisLoaded: boolean }).illinoisLoaded = false;
+    ilFixture.detectChanges();
+    expect((ilFixture.nativeElement as HTMLElement).textContent).not.toContain('Illinois:');
+  });
+
+  it('should omit the Tennessee provenance bullet while TN is disabled', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(component.tennesseeLoaded).toBe(false);
+    expect(el.textContent).not.toContain('Tennessee');
+  });
+
+  it('should render the Tennessee provenance bullet while TN is loaded', () => {
+    const tnFixture = TestBed.createComponent(MethodologyPanelComponent);
+    (tnFixture.componentInstance as { tennesseeLoaded: boolean }).tennesseeLoaded = true;
+    tnFixture.detectChanges();
+    const el: HTMLElement = tnFixture.nativeElement;
+    expect(el.textContent).toContain('Tennessee');
+    expect(el.textContent).toContain('TennCare CHOICES program is not separately counted');
+  });
+
+  it('should render caveats section without the TennCare caveat while TN is disabled', () => {
     const el: HTMLElement = fixture.nativeElement;
     const content = el.textContent;
     expect(content).toContain('estimates');
     expect(content).toContain('Family and unpaid caregivers are excluded');
-    expect(content).toContain('TennCare CHOICES');
+    expect(content).not.toContain('TennCare');
   });
 
   it('should emit closed on Escape keydown', () => {

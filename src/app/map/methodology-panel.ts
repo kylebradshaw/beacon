@@ -5,6 +5,7 @@ import {
   MEDICARE_UPTAKE,
   CONFIDENCE_BAND,
 } from '../estimator-constants';
+import { isStateLoaded } from '../state-registry';
 
 @Component({
   selector: 'app-methodology-panel',
@@ -19,6 +20,8 @@ export class MethodologyPanelComponent {
   readonly nationalDisabilityRate = NATIONAL_DISABILITY_RATE;
   readonly medicareUptake = MEDICARE_UPTAKE;
   readonly confidenceBand = CONFIDENCE_BAND;
+  readonly tennesseeLoaded = isStateLoaded('tn');
+  readonly illinoisLoaded = isStateLoaded('il');
 
   @HostListener('document:keydown.escape')
   onEscape(): void {

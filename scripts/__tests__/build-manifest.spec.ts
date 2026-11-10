@@ -14,10 +14,15 @@ describe('buildStateEntry', () => {
     expect(entry.urls.dataQuality).toBe(`/assets/data/${reg.dataQualityFile}`);
   });
 
-  it('reflects hasArtifacts for live states', () => {
+  it('reports hasArtifacts only for loaded states', () => {
     expect(buildStateEntry('ma', '/x').hasArtifacts).toBe(true);
-    expect(buildStateEntry('tn', '/x').hasArtifacts).toBe(true);
+    expect(buildStateEntry('oh', '/x').hasArtifacts).toBe(true);
     expect(buildStateEntry('fl', '/x').hasArtifacts).toBe(false);
+  });
+
+  it('reports hasArtifacts=false for a disabled state that still has artifacts', () => {
+    expect(STATE_REGISTRY.tn.hasArtifacts).toBe(true);
+    expect(buildStateEntry('tn', '/x').hasArtifacts).toBe(false);
   });
 
   it('uses cloud-style base URL verbatim', () => {

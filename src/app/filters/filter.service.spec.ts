@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { FilterService } from './filter.service';
+import { BEACON_CONFIG_TOKEN } from '../beacon-config.token';
 
 describe('FilterService', () => {
   let service: FilterService;
@@ -101,6 +102,51 @@ describe('FilterService', () => {
     expect(service.activeColorProperty()).toBe('language_spanish');
   });
 
+  it('toggleRace adds and removes a key', () => {
+    service.toggleRace('race_whiteNonHispanic' as any);
+    expect(service.races().has('race_whiteNonHispanic' as any)).toBe(true);
+    service.toggleRace('race_whiteNonHispanic' as any);
+    expect(service.races().has('race_whiteNonHispanic' as any)).toBe(false);
+  });
+
+  // Ethnicity data point is off in the shipped BEACON_CONFIG
+  it('ethnicityEnabled is false with the shipped config', () => {
+    expect(service.ethnicityEnabled).toBe(false);
+  });
+
+  it('activeRaces is empty while ethnicity is off, even with races selected', () => {
+    service.races.set(new Set(['race_blackNonHispanic', 'race_whiteNonHispanic'] as any));
+    expect(service.activeRaces()).toEqual([]);
+  });
+
+  it('activeColorProperty ignores race selections while ethnicity is off', () => {
+    service.races.set(new Set(['race_blackNonHispanic'] as any));
+    expect(service.activeColorProperty()).toBe('age_pop65plus');
+
+    service.language.set('language_spanish');
+    expect(service.activeColorProperty()).toBe('language_spanish');
+  });
+});
+
+describe('FilterService with ethnicity enabled', () => {
+  let service: FilterService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: BEACON_CONFIG_TOKEN, useValue: { dataPoints: { ethnicity: true } } }],
+    });
+    service = TestBed.inject(FilterService);
+  });
+
+  it('ethnicityEnabled is true', () => {
+    expect(service.ethnicityEnabled).toBe(true);
+  });
+
+  it('activeRaces mirrors the selected races', () => {
+    service.races.set(new Set(['race_hispanicLatino'] as any));
+    expect(service.activeRaces()).toEqual(['race_hispanicLatino']);
+  });
+
   it('activeColorProperty returns the single selected race key', () => {
     service.races.set(new Set(['race_blackNonHispanic'] as any));
     expect(service.activeColorProperty()).toBe('race_blackNonHispanic');
@@ -112,12 +158,5 @@ describe('FilterService', () => {
     expect(expr[0]).toBe('+');
     expect(expr).toContainEqual(['get', 'race_blackNonHispanic']);
     expect(expr).toContainEqual(['get', 'race_whiteNonHispanic']);
-  });
-
-  it('toggleRace adds and removes a key', () => {
-    service.toggleRace('race_whiteNonHispanic' as any);
-    expect(service.races().has('race_whiteNonHispanic' as any)).toBe(true);
-    service.toggleRace('race_whiteNonHispanic' as any);
-    expect(service.races().has('race_whiteNonHispanic' as any)).toBe(false);
   });
 });

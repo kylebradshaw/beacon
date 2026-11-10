@@ -17,6 +17,7 @@ import {
   buildStateOptions,
   isValidStateKey,
 } from './state-picker';
+import { BEACON_CONFIG } from '../beacon.config';
 
 describe('buildStateOptions', () => {
   it('includes only states with published artifacts', () => {
@@ -34,6 +35,13 @@ describe('buildStateOptions', () => {
       (k) => !STATE_REGISTRY[k].hasArtifacts,
     );
     for (const k of unloaded) {
+      expect(keys).not.toContain(k);
+    }
+  });
+
+  it('omits states disabled in BEACON_CONFIG', () => {
+    const keys = buildStateOptions().map((o) => o.key);
+    for (const k of BEACON_CONFIG.states.disabled) {
       expect(keys).not.toContain(k);
     }
   });

@@ -19,13 +19,13 @@ describe('computeDefaultBounds', () => {
   });
 
   it('unions bounds across loaded states', () => {
-    const result = computeDefaultBounds(['ma', 'tn']);
+    const result = computeDefaultBounds(['ma', 'oh']);
     const ma = STATE_REGISTRY.ma.bounds;
-    const tn = STATE_REGISTRY.tn.bounds;
-    expect(result.sw[0]).toBe(Math.min(ma.west, tn.west));
-    expect(result.sw[1]).toBe(Math.min(ma.south, tn.south));
-    expect(result.ne[0]).toBe(Math.max(ma.east, tn.east));
-    expect(result.ne[1]).toBe(Math.max(ma.north, tn.north));
+    const oh = STATE_REGISTRY.oh.bounds;
+    expect(result.sw[0]).toBe(Math.min(ma.west, oh.west));
+    expect(result.sw[1]).toBe(Math.min(ma.south, oh.south));
+    expect(result.ne[0]).toBe(Math.max(ma.east, oh.east));
+    expect(result.ne[1]).toBe(Math.max(ma.north, oh.north));
   });
 
   it('defaults to LOADED_STATE_KEYS when no argument is passed', () => {
@@ -41,8 +41,8 @@ describe('unionBounds', () => {
   });
 
   it('frames the lower 48 in the USA fallback', () => {
-    // Sanity-check the fallback covers MA + TN, the two states currently
-    // loaded — i.e. the fallback is at least as wide as the union of loaded.
+    // Sanity-check the fallback covers the loaded states — i.e. the
+    // fallback is at least as wide as the union of loaded.
     const loaded = LOADED_STATE_KEYS.map((k) => STATE_REGISTRY[k]);
     const loadedUnion = unionBounds(loaded)!;
     expect(USA_FALLBACK_BOUNDS.sw[0]).toBeLessThanOrEqual(loadedUnion.sw[0]);

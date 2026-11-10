@@ -29,6 +29,18 @@ describe('StateConstants', () => {
     expect(ma!.source).toMatch(/MassHealth|105 CMR 158/);
   });
 
+  it('IL is curated from the CCP fee schedule and 89 Ill. Adm. Code 240', () => {
+    const il = STATE_CONSTANTS.il;
+    expect(il).toBeDefined();
+    expect(il!.medicaidDailyRate).toBeCloseTo(16.84 * 6 + 2 * 12.44, 2);
+    expect(il!.spaceSqftPerParticipant).toBe(40);
+    expect(il!.basicCareStaffRatio).toBe(7);
+    expect(il!.complexCareStaffRatio).toBe(7);
+    expect(il!.source).toMatch(/S5100/);
+    expect(il!.source).toMatch(/240\.1550/);
+    expect(il!.source).toMatch(/240\.1555/);
+  });
+
   it('every key in STATE_CONSTANTS is a registered StateKey', () => {
     for (const key of Object.keys(STATE_CONSTANTS)) {
       expect(ALL_STATE_KEYS).toContain(key as StateKey);

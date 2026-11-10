@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { BEACON_CONFIG } from '../src/app/beacon.config';
 
 /**
  * Regression tests for the toolbar UI fixes.
@@ -69,29 +70,37 @@ test.describe('Toolbar regressions', () => {
 
   // --- Issue 2b: Race multiselect has checkbox visuals ---
 
-  test('race menu items have checkbox boxes', async ({ page }) => {
-    // Open race popover
-    await page.locator('.race-trigger').click();
-    await page.waitForSelector('.race-menu');
-
-    const checkboxes = page.locator('.race-menu .checkbox-box');
-    await expect(checkboxes).toHaveCount(4);
+  test('race / ethnicity filter visibility follows BEACON_CONFIG.dataPoints.ethnicity', async ({ page }) => {
+    await expect(page.locator('.filters .race-trigger')).toHaveCount(BEACON_CONFIG.dataPoints.ethnicity ? 1 : 0);
   });
 
-  test('race checkbox shows checked state with checkmark', async ({ page }) => {
-    await page.locator('.race-trigger').click();
-    await page.waitForSelector('.race-menu');
+  test.describe('race multiselect', () => {
+    test.skip(!BEACON_CONFIG.dataPoints.ethnicity, 'ethnicity data point is off in src/app/beacon.config.ts');
 
-    // Click "Black (non-Hispanic)"
-    await page.locator('.race-menu-item', { hasText: 'Black (non-Hispanic)' }).click();
+    test('race menu items have checkbox boxes', async ({ page }) => {
+      // Open race popover
+      await page.locator('.race-trigger').click();
+      await page.waitForSelector('.race-menu');
 
-    // The checkbox-box should have the .checked class
-    const box = page.locator('.race-menu-item', { hasText: 'Black (non-Hispanic)' }).locator('.checkbox-box');
-    await expect(box).toHaveClass(/checked/);
+      const checkboxes = page.locator('.race-menu .checkbox-box');
+      await expect(checkboxes).toHaveCount(4);
+    });
 
-    // Should contain the checkmark SVG
-    const svg = box.locator('svg');
-    await expect(svg).toHaveCount(1);
+    test('race checkbox shows checked state with checkmark', async ({ page }) => {
+      await page.locator('.race-trigger').click();
+      await page.waitForSelector('.race-menu');
+
+      // Click "Black (non-Hispanic)"
+      await page.locator('.race-menu-item', { hasText: 'Black (non-Hispanic)' }).click();
+
+      // The checkbox-box should have the .checked class
+      const box = page.locator('.race-menu-item', { hasText: 'Black (non-Hispanic)' }).locator('.checkbox-box');
+      await expect(box).toHaveClass(/checked/);
+
+      // Should contain the checkmark SVG
+      const svg = box.locator('svg');
+      await expect(svg).toHaveCount(1);
+    });
   });
 
   // --- Issue 2c: Opacity slider shows value ---
