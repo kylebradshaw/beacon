@@ -6,6 +6,8 @@ import { ActiveStateDetectorService } from './active-state-detector.service';
 import { DataQualityService } from './data-quality.service';
 import type { DataQuality } from './data-quality.helpers';
 import type { StateKey } from '../state-registry';
+import { BEACON_CONFIG_TOKEN } from '../beacon-config.token';
+import { BEACON_CONFIG, type BeaconConfig } from '../beacon.config';
 
 function maManifest(overrides: Partial<DataQuality> = {}): DataQuality {
   return {
@@ -29,6 +31,23 @@ describe('LegendComponent', () => {
   let activeState: { activeState: ReturnType<typeof signal<StateKey | null>> };
   let dataQuality: { get: ReturnType<typeof vi.fn>; byState: ReturnType<typeof signal> };
 
+  async function createLegend(config: BeaconConfig = BEACON_CONFIG): Promise<void> {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [LegendComponent],
+      providers: [
+        { provide: ActiveStateDetectorService, useValue: activeState },
+        { provide: DataQualityService, useValue: dataQuality },
+        { provide: BEACON_CONFIG_TOKEN, useValue: config },
+      ],
+    }).compileComponents();
+
+    filters = TestBed.inject(FilterService);
+    fixture = TestBed.createComponent(LegendComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
   beforeEach(async () => {
     activeState = { activeState: signal<StateKey | null>(null) };
     const byState = signal<ReadonlyMap<StateKey, DataQuality>>(new Map());
@@ -37,18 +56,7 @@ describe('LegendComponent', () => {
       byState,
     };
 
-    await TestBed.configureTestingModule({
-      imports: [LegendComponent],
-      providers: [
-        { provide: ActiveStateDetectorService, useValue: activeState },
-        { provide: DataQualityService, useValue: dataQuality },
-      ],
-    }).compileComponents();
-
-    filters = TestBed.inject(FilterService);
-    fixture = TestBed.createComponent(LegendComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    await createLegend();
   });
 
   it('should create', () => {
@@ -100,18 +108,31 @@ describe('LegendComponent', () => {
     expect(el.querySelector('.title')?.textContent).toContain('Spanish speakers');
   });
 
-  it('should update title for single race selection', () => {
-    filters.races.set(new Set(['race_blackNonHispanic']));
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.title')?.textContent).toContain('Black (non-Hispanic)');
-  });
-
-  it('should update title for multiple race selections', () => {
+  it('should ignore race selections in the title while ethnicity is off', () => {
     filters.races.set(new Set(['race_blackNonHispanic', 'race_asianNonHispanic']));
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.title')?.textContent).toContain('2 race groups');
+    expect(el.querySelector('.title')?.textContent).toContain('Population 65+');
+  });
+
+  describe('with ethnicity enabled', () => {
+    beforeEach(async () => {
+      await createLegend({ dataPoints: { ethnicity: true } });
+    });
+
+    it('should update title for single race selection', () => {
+      filters.races.set(new Set(['race_blackNonHispanic']));
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.title')?.textContent).toContain('Black (non-Hispanic)');
+    });
+
+    it('should update title for multiple race selections', () => {
+      filters.races.set(new Set(['race_blackNonHispanic', 'race_asianNonHispanic']));
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.title')?.textContent).toContain('2 race groups');
+    });
   });
 
   it('should use theme tokens — no hardcoded hex in SCSS', () => {

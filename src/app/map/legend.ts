@@ -116,7 +116,7 @@ export class LegendComponent {
     if (mode !== 'population') {
       return LAYER_MODE_LABEL.get(mode) ?? mode;
     }
-    const races = Array.from(this.filters.races());
+    const races = this.filters.activeRaces();
     if (races.length > 1) {
       return `${races.length} race groups (combined)`;
     }

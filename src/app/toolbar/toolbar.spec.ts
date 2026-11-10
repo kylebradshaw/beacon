@@ -5,6 +5,8 @@ import { FilterService } from '../filters/filter.service';
 import { MapCoreService } from '../map/map-core.service';
 import { ActiveStateDetectorService } from '../map/active-state-detector.service';
 import { FacilityLayerService } from '../map/facility-layer.service';
+import { BEACON_CONFIG_TOKEN } from '../beacon-config.token';
+import { BEACON_CONFIG, type BeaconConfig } from '../beacon.config';
 
 describe('ToolbarComponent', () => {
   let fixture: ComponentFixture<ToolbarComponent>;
@@ -18,6 +20,24 @@ describe('ToolbarComponent', () => {
     toggleAdcVisibility: ReturnType<typeof vi.fn>;
     toggleHhVisibility: ReturnType<typeof vi.fn>;
   };
+
+  async function createToolbar(config: BeaconConfig = BEACON_CONFIG): Promise<void> {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [ToolbarComponent],
+      providers: [
+        { provide: MapCoreService, useValue: mockMapCore },
+        { provide: FacilityLayerService, useValue: mockFacilityLayer },
+        { provide: ActiveStateDetectorService, useValue: mockActiveState },
+        { provide: BEACON_CONFIG_TOKEN, useValue: config },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ToolbarComponent);
+    component = fixture.componentInstance;
+    filters = TestBed.inject(FilterService);
+    fixture.detectChanges();
+  }
 
   beforeEach(async () => {
     localStorage.clear();
@@ -38,19 +58,7 @@ describe('ToolbarComponent', () => {
       toggleHhVisibility: vi.fn(),
     };
 
-    await TestBed.configureTestingModule({
-      imports: [ToolbarComponent],
-      providers: [
-        { provide: MapCoreService, useValue: mockMapCore },
-        { provide: FacilityLayerService, useValue: mockFacilityLayer },
-        { provide: ActiveStateDetectorService, useValue: mockActiveState },
-      ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(ToolbarComponent);
-    component = fixture.componentInstance;
-    filters = TestBed.inject(FilterService);
-    fixture.detectChanges();
+    await createToolbar();
   });
 
   afterEach(() => {
@@ -69,8 +77,8 @@ describe('ToolbarComponent', () => {
 
   it('should render desktop filter groups', () => {
     const filterGroups = fixture.nativeElement.querySelectorAll('.filters .filter-group');
-    // Age, Language, Race, Income, Radius, Opacity = 6 filter groups
-    expect(filterGroups.length).toBeGreaterThanOrEqual(6);
+    // Mode, Age, Language, Income, Radius, Layers, Opacity = 7 filter groups (Race is off by config)
+    expect(filterGroups.length).toBe(7);
   });
 
   it('should render select triggers for Mode, Age, Language, Income, Radius', () => {
@@ -78,10 +86,10 @@ describe('ToolbarComponent', () => {
     expect(triggers.length).toBe(5);
   });
 
-  it('should render race trigger', () => {
-    const raceTrigger = fixture.nativeElement.querySelector('.filters .race-trigger');
-    expect(raceTrigger).toBeTruthy();
-    expect(raceTrigger.textContent).toContain('All');
+  it('should not render the race / ethnicity filter while ethnicity is off', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.filters .race-trigger')).toBeNull();
+    expect(el.querySelector('.filters')?.textContent).not.toContain('Race / Ethnicity');
   });
 
   it('should render opacity slider', () => {
@@ -185,8 +193,8 @@ describe('ToolbarComponent', () => {
     filters.layerMode.set('homecareEligible');
     fixture.detectChanges();
     const disabledGroups = fixture.nativeElement.querySelectorAll('.filters .filters-disabled');
-    // Age, Language, Race, Income = 4 disabled groups
-    expect(disabledGroups.length).toBeGreaterThanOrEqual(4);
+    // Age, Language, Income = 3 disabled groups (Race is off by config)
+    expect(disabledGroups.length).toBe(3);
   });
 
   it('should enable demographic filters in population mode', () => {
@@ -267,6 +275,30 @@ describe('ToolbarComponent', () => {
     filters.layerMode.set('population');
     component.onLayerModeChange(null);
     expect(filters.layerMode()).toBe('population');
+  });
+
+  describe('with ethnicity enabled', () => {
+    beforeEach(async () => {
+      await createToolbar({ dataPoints: { ethnicity: true } });
+    });
+
+    it('should render race trigger', () => {
+      const raceTrigger = fixture.nativeElement.querySelector('.filters .race-trigger');
+      expect(raceTrigger).toBeTruthy();
+      expect(raceTrigger.textContent).toContain('All');
+    });
+
+    it('should render 8 desktop filter groups including Race / Ethnicity', () => {
+      const filterGroups = fixture.nativeElement.querySelectorAll('.filters .filter-group');
+      expect(filterGroups.length).toBe(8);
+    });
+
+    it('should disable Age, Language, Race, Income in homecare mode', () => {
+      filters.layerMode.set('homecareEligible');
+      fixture.detectChanges();
+      const disabledGroups = fixture.nativeElement.querySelectorAll('.filters .filters-disabled');
+      expect(disabledGroups.length).toBe(4);
+    });
   });
 
   it('renders mobile sheet content when toggled open', () => {

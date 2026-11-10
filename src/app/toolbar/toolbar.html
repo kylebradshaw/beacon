@@ -69,28 +69,30 @@
       </ng-template>
     </div>
 
-    <!-- Race/Ethnicity popover -->
-    <div class="filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover>
-      <span class="filter-label">Race / Ethnicity</span>
-      <button brnPopoverTrigger class="race-trigger">
-        <span class="race-summary">{{ raceSummary() }}</span>
-        <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
-      </button>
-      <ng-template brnPopoverContent>
-        <div class="race-menu">
-          @for (opt of raceOptions; track opt.value) {
-            <label class="race-menu-item" (click)="onRaceToggle(opt.value)">
-              <span class="checkbox-box" [class.checked]="isRaceSelected(opt.value)">
-                @if (isRaceSelected(opt.value)) {
-                  <svg class="checkbox-icon" viewBox="0 0 15 15" fill="none"><path d="M11.467 3.727a.667.667 0 0 1 .181.865l-4.25 6.5a.667.667 0 0 1-1.094.078l-2.75-2.5a.667.667 0 0 1 .883-.997l2.208 2.007 3.849-5.886a.667.667 0 0 1 .973-.067Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
-                }
-              </span>
-              <span>{{ opt.label }}</span>
-            </label>
-          }
-        </div>
-      </ng-template>
-    </div>
+    <!-- Race/Ethnicity popover (BEACON_CONFIG.dataPoints.ethnicity) -->
+    @if (filters.ethnicityEnabled) {
+      <div class="filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover>
+        <span class="filter-label">Race / Ethnicity</span>
+        <button brnPopoverTrigger class="race-trigger">
+          <span class="race-summary">{{ raceSummary() }}</span>
+          <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+        </button>
+        <ng-template brnPopoverContent>
+          <div class="race-menu">
+            @for (opt of raceOptions; track opt.value) {
+              <label class="race-menu-item" (click)="onRaceToggle(opt.value)">
+                <span class="checkbox-box" [class.checked]="isRaceSelected(opt.value)">
+                  @if (isRaceSelected(opt.value)) {
+                    <svg class="checkbox-icon" viewBox="0 0 15 15" fill="none"><path d="M11.467 3.727a.667.667 0 0 1 .181.865l-4.25 6.5a.667.667 0 0 1-1.094.078l-2.75-2.5a.667.667 0 0 1 .883-.997l2.208 2.007 3.849-5.886a.667.667 0 0 1 .973-.067Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+                  }
+                </span>
+                <span>{{ opt.label }}</span>
+              </label>
+            }
+          </div>
+        </ng-template>
+      </div>
+    }
 
     <!-- Income select -->
     <div class="filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" [itemToString]="incomeToString" hlmSelect>
@@ -260,28 +262,30 @@
               </ng-template>
             </div>
 
-            <!-- Race/Ethnicity -->
-            <div class="mobile-filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover>
-              <span class="mobile-filter-label">Race / Ethnicity</span>
-              <button brnPopoverTrigger class="mobile-race-trigger">
-                <span>{{ raceSummary() }}</span>
-                <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
-              </button>
-              <ng-template brnPopoverContent>
-                <div class="race-menu">
-                  @for (opt of raceOptions; track opt.value) {
-                    <label class="race-menu-item" (click)="onRaceToggle(opt.value)">
-                      <span class="checkbox-box" [class.checked]="isRaceSelected(opt.value)">
-                        @if (isRaceSelected(opt.value)) {
-                          <svg class="checkbox-icon" viewBox="0 0 15 15" fill="none"><path d="M11.467 3.727a.667.667 0 0 1 .181.865l-4.25 6.5a.667.667 0 0 1-1.094.078l-2.75-2.5a.667.667 0 0 1 .883-.997l2.208 2.007 3.849-5.886a.667.667 0 0 1 .973-.067Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
-                        }
-                      </span>
-                      <span>{{ opt.label }}</span>
-                    </label>
-                  }
-                </div>
-              </ng-template>
-            </div>
+            <!-- Race/Ethnicity (BEACON_CONFIG.dataPoints.ethnicity) -->
+            @if (filters.ethnicityEnabled) {
+              <div class="mobile-filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover>
+                <span class="mobile-filter-label">Race / Ethnicity</span>
+                <button brnPopoverTrigger class="mobile-race-trigger">
+                  <span>{{ raceSummary() }}</span>
+                  <svg class="select-chevron" viewBox="0 0 10 6" fill="none"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg>
+                </button>
+                <ng-template brnPopoverContent>
+                  <div class="race-menu">
+                    @for (opt of raceOptions; track opt.value) {
+                      <label class="race-menu-item" (click)="onRaceToggle(opt.value)">
+                        <span class="checkbox-box" [class.checked]="isRaceSelected(opt.value)">
+                          @if (isRaceSelected(opt.value)) {
+                            <svg class="checkbox-icon" viewBox="0 0 15 15" fill="none"><path d="M11.467 3.727a.667.667 0 0 1 .181.865l-4.25 6.5a.667.667 0 0 1-1.094.078l-2.75-2.5a.667.667 0 0 1 .883-.997l2.208 2.007 3.849-5.886a.667.667 0 0 1 .973-.067Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+                          }
+                        </span>
+                        <span>{{ opt.label }}</span>
+                      </label>
+                    }
+                  </div>
+                </ng-template>
+              </div>
+            }
 
             <!-- Income -->
             <div class="mobile-filter-group" [class.filters-disabled]="!demographicFiltersEnabled()" brnPopover brnSelect [value]="filters.incomeBracket()" (valueChange)="onIncomeChange($event)" [itemToString]="incomeToString" hlmSelect>

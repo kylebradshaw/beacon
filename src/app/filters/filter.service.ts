@@ -1,4 +1,5 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { BEACON_CONFIG_TOKEN } from '../beacon-config.token';
 import {
   type AgeBracket,
   type LanguageKey,
@@ -22,13 +23,19 @@ export class FilterService {
   readonly facilityRadius = signal<RadiusMiles | null>(null);
   readonly populationOpacity = signal<number>(0.7);
 
+  readonly ethnicityEnabled = inject(BEACON_CONFIG_TOKEN).dataPoints.ethnicity;
+
+  readonly activeRaces = computed<RaceKey[]>(() =>
+    this.ethnicityEnabled ? Array.from(this.races()) : [],
+  );
+
   readonly activeColorProperty = computed<ColorValueExpression>(() => {
     const mode = this.layerMode();
     if (mode !== 'population') {
       const opt = LAYER_MODE_OPTIONS.find((o) => o.value === mode);
       return opt?.property ?? 'homecareGap';
     }
-    const selectedRaces = Array.from(this.races());
+    const selectedRaces = this.activeRaces();
     if (selectedRaces.length === 1) {
       return selectedRaces[0];
     }
