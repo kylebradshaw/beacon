@@ -4,5 +4,4 @@
 export const environment = {
   production: false,
   mapboxToken: 'pk.REPLACE_ME',
-  bypassAuth: true,
 };

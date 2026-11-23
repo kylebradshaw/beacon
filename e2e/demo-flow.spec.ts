@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
  * Phase 7: End-to-end demo-flow regression test.
  *
  * Exercises the full demo:
- * 1. App loads → password gate bypassed → app opens on map
+ * 1. App loads → app opens on map
  * 2. Layer mode switches to Homecare Gap
  * 3. Click a tract → Homecare section visible with figures (or "?" when unknown)
  * 4. "View methodology →" opens the panel → panel closes via Escape
