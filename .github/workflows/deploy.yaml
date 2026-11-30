@@ -26,6 +26,13 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Inject Mapbox token
+        env:
+          MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
+        run: |
+          test -n "$MAPBOX_TOKEN" || { echo "MAPBOX_TOKEN secret is not set"; exit 1; }
+          sed -i "s|MAPBOX_TOKEN_PLACEHOLDER|$MAPBOX_TOKEN|" src/environments/environment.production.ts
+
       - run: pnpm build
 
       - name: Build and Deploy
